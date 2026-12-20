@@ -2,7 +2,7 @@ name: Обновить данные
 
 on:
   schedule:
-    - cron: "15 */3 * * *"   # каждые 3 часа
+    - cron: "15 */6 * * *"   # каждые 6 часов (бесплатный Airtable: 1000 запросов в месяц)
   workflow_dispatch:          # кнопка «Run workflow» для ручного запуска
 
 permissions:
