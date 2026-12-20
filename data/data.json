@@ -1,0 +1,252 @@
+{
+ "updated": "пример",
+ "sample": true,
+ "events": [
+  {
+   "id": "e1",
+   "title": "Пример: сказки для малышей в библиотеке",
+   "description": "Короткие сказки и песенки для детей 1–3 лет.",
+   "start": "2026-12-16T10:00:00+02:00",
+   "end": "2026-12-16T10:45:00+02:00",
+   "place": "Библиотека (пример)",
+   "district": "Kallio",
+   "free": true,
+   "price": "",
+   "ageMin": 1,
+   "ageMax": 3,
+   "langs": [
+    "fi"
+   ],
+   "where": "indoor",
+   "url": "https://example.com",
+   "amenities": [
+    "Коляска/лифт"
+   ]
+  },
+  {
+   "id": "e2",
+   "title": "Пример: семейная прогулка в парке",
+   "description": "Прогулка с играми на свежем воздухе.",
+   "start": "2026-12-17T11:00:00+02:00",
+   "end": "2026-12-17T12:30:00+02:00",
+   "place": "Парк (пример)",
+   "district": "Tapiola",
+   "free": true,
+   "ageMin": 0,
+   "ageMax": 6,
+   "langs": [
+    "ru",
+    "en"
+   ],
+   "where": "outdoor",
+   "url": "https://example.com",
+   "amenities": []
+  },
+  {
+   "id": "e3",
+   "title": "Пример: мастерская для школьников",
+   "description": "Рисуем и лепим, 7–12 лет.",
+   "start": "2026-12-17T15:00:00+02:00",
+   "end": "2026-12-17T17:00:00+02:00",
+   "place": "Культурный центр (пример)",
+   "district": "Kallio",
+   "free": false,
+   "price": "8 €",
+   "ageMin": 7,
+   "ageMax": 12,
+   "langs": [
+    "en"
+   ],
+   "where": "indoor",
+   "url": "https://example.com",
+   "amenities": []
+  }
+ ],
+ "places": [
+  {
+   "id": "p1",
+   "name": "Пример: игровая с кафе",
+   "type": "Игровая",
+   "district": "Kallio",
+   "address": "Helsinki",
+   "url": "https://example.com",
+   "free": false,
+   "price": "12 €/ребёнок",
+   "where": "indoor",
+   "ageMin": 0,
+   "ageMax": 6,
+   "amenities": [
+    "Коляска/лифт",
+    "Пеленальный столик",
+    "Где покормить"
+   ],
+   "langs": [
+    "fi",
+    "en"
+   ],
+   "hours": "10–18",
+   "notes": "Отдельная зона для ползунков."
+  },
+  {
+   "id": "p2",
+   "name": "Пример: leikkipuisto",
+   "type": "Leikkipuisto",
+   "district": "Tapiola",
+   "address": "Espoo",
+   "free": true,
+   "where": "both",
+   "ageMin": 0,
+   "ageMax": 12,
+   "amenities": [
+    "Коляска/лифт"
+   ],
+   "langs": [
+    "fi"
+   ],
+   "hours": "9–16",
+   "notes": "Летом работает кафе."
+  }
+ ],
+ "specialists": [
+  {
+   "id": "s1",
+   "name": "Пример: Анна",
+   "specialty": "Логопед",
+   "about": "Занятия с детьми 2–7 лет, дома или онлайн.",
+   "langs": [
+    "ru",
+    "fi"
+   ],
+   "langsBasic": [
+    "en"
+   ],
+   "interpreter": true,
+   "district": "Espoo",
+   "online": true,
+   "price": "60 €",
+   "contact": "@example",
+   "url": "https://example.com",
+   "valvira": true,
+   "verified": true
+  },
+  {
+   "id": "s2",
+   "name": "Пример: Laura",
+   "specialty": "Консультант по сну",
+   "about": "Консультации для семей с малышами.",
+   "langs": [
+    "fi",
+    "en"
+   ],
+   "langsBasic": [],
+   "interpreter": true,
+   "district": "Helsinki",
+   "online": true,
+   "price": "80 €",
+   "contact": "",
+   "url": "https://example.com",
+   "valvira": false,
+   "verified": true
+  }
+ ],
+ "nannies": [
+  {
+   "id": "n1",
+   "name": "Пример: Мария",
+   "langs": [
+    "ru",
+    "en"
+   ],
+   "langsBasic": [
+    "fi"
+   ],
+   "districts": [
+    "Kallio",
+    "Sörnäinen"
+   ],
+   "experience": "3",
+   "childAges": "0–6",
+   "ageMin": 0,
+   "ageMax": 6,
+   "rate": "14",
+   "mode": "Работник семьи",
+   "contact": "@example",
+   "badges": {
+    "identity": true,
+    "mll": true,
+    "ea1": true,
+    "education": "",
+    "refs": 2
+   }
+  }
+ ],
+ "tips": [
+  {
+   "topic": "Одежда по погоде",
+   "title": "Пример: зима, −20…−10 °C",
+   "text": "Три слоя: шерсть, флис, тёплый комбинезон. Шапка-шлем и варежки на резинке.",
+   "ageMinM": 0,
+   "ageMaxM": 144,
+   "season": "Зима",
+   "tMin": -20,
+   "tMax": -10,
+   "example": "",
+   "url": "",
+   "ad": false
+  },
+  {
+   "topic": "Одежда по погоде",
+   "title": "Пример: зимний комбинезон на этот сезон",
+   "text": "На что смотреть: непромокаемость, светоотражатели, размер на вырост.",
+   "ageMinM": 12,
+   "ageMaxM": 72,
+   "season": "Зима",
+   "tMin": -15,
+   "tMax": 0,
+   "example": "Пример бренда",
+   "url": "https://example.com",
+   "ad": true
+  },
+  {
+   "topic": "Купить заранее",
+   "title": "Пример: межсезонный комбинезон до осени",
+   "text": "Välikausi-комбинезоны раскупают к сентябрю, удобно брать летом на распродажах.",
+   "ageMinM": 12,
+   "ageMaxM": 144,
+   "season": "Осень",
+   "example": "",
+   "url": "",
+   "ad": false
+  },
+  {
+   "topic": "Развитие",
+   "title": "Пример: что обычно умеет малыш в 9–12 месяцев",
+   "text": "Короткий обзор по материалам neuvola: ползание, первые шаги у опоры, первые слова.",
+   "ageMinM": 9,
+   "ageMaxM": 12,
+   "example": "",
+   "url": "",
+   "ad": false
+  },
+  {
+   "topic": "Игрушки и развивашки",
+   "title": "Пример: игрушки для 1–2 лет",
+   "text": "Сортеры, крупные кубики, книжки с картонными страницами, каталки.",
+   "ageMinM": 12,
+   "ageMaxM": 24,
+   "example": "",
+   "url": "",
+   "ad": false
+  },
+  {
+   "topic": "Игрушки и развивашки",
+   "title": "Пример: настольные игры для 7–12 лет",
+   "text": "Игры на счёт и стратегию, которые можно взять в библиотеке Helmet бесплатно.",
+   "ageMinM": 84,
+   "ageMaxM": 144,
+   "example": "",
+   "url": "",
+   "ad": false
+  }
+ ]
+}

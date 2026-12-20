@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MamaTrip — куда с ребёнком</title>
+  <meta name="description" content="Афиша, места, специалисты и няни для мам с детьми 0–12 в Хельсинки и Эспоо.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">MamaTrip</div>
+    <button class="filter-btn" id="filterToggle" aria-expanded="false">Фильтры <span id="filterCount" class="badge" hidden></span></button>
+  </header>
+
+  <section class="filters" id="filters" hidden>
+    <div class="filter-group">
+      <div class="filter-label">Возраст ребёнка</div>
+      <div class="chips" data-filter="age">
+        <button data-value="0-1">0–1</button>
+        <button data-value="1-3">1–3</button>
+        <button data-value="3-6">3–6</button>
+        <button data-value="7-12">7–12</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Мне удобно на языке</div>
+      <div class="chips" data-filter="lang">
+        <button data-value="ru">Русский</button>
+        <button data-value="en">English</button>
+        <button data-value="fi">Suomi</button>
+        <button data-value="sv">Svenska</button>
+        <button data-value="uk">Українська</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="needInterpreter"> Мне нужен переводчик</label>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Ещё</div>
+      <div class="chips" data-filter="extra">
+        <button data-value="free">Бесплатно</button>
+        <button data-value="indoor">В помещении</button>
+        <button data-value="outdoor">На улице</button>
+        <button data-value="stroller">С коляской</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Район</div>
+      <select id="district"><option value="">Все районы</option></select>
+    </div>
+    <button class="link-btn" id="resetFilters">Сбросить фильтры</button>
+  </section>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="events" class="active"><span class="ico">📅</span>Афиша</button>
+    <button role="tab" data-tab="places"><span class="ico">📍</span>Места</button>
+    <button role="tab" data-tab="moms"><span class="ico">💛</span>Для мам</button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
