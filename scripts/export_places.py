@@ -46,7 +46,7 @@ for q, (typ, free, where) in QUERIES.items():
             hood = next((pick(x.get("name"), "fi") for x in p.get("divisions", []) if x.get("type") == "neighborhood"), "")
             pos = (p.get("position") or {}).get("coordinates") or ["", ""]
             rows.append({
-                "Название": name, "Тип": typ, "Район": hood or city,
+                "Название": name, "Город": city, "Тип": typ, "Район": hood or city,
                 "Адрес": f"{pick(p.get('street_address'), 'fi', 'sv')}, {city}".strip(", "),
                 "Сайт": pick(p.get("info_url"), "fi", "en", "sv"), "Бесплатно": "да" if free else "нет",
                 "Цена": "", "Где": where, "Возраст от": 0, "Возраст до": 12, "Удобства": "",

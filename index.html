@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MamaTrip — куда с ребёнком</title>
-  <meta name="description" content="Афиша, места, специалисты и няни для мам с детьми 0–12 в Хельсинки и Эспоо.">
+  <meta name="description" content="Афиша, места, специалисты и няни для мам с детьми 0–12 в Хельсинки, Эспоо и Хямеенлинне.">
   <link rel="stylesheet" href="style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -15,6 +15,14 @@
   </header>
 
   <section class="filters" id="filters" hidden>
+    <div class="filter-group">
+      <div class="filter-label">Город</div>
+      <div class="chips" data-filter="city">
+        <button data-value="Helsinki">Хельсинки</button>
+        <button data-value="Espoo">Эспоо</button>
+        <button data-value="Hämeenlinna">Хямеенлинна</button>
+      </div>
+    </div>
     <div class="filter-group">
       <div class="filter-label">Возраст ребёнка</div>
       <div class="chips" data-filter="age">

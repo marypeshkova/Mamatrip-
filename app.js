@@ -15,7 +15,7 @@
     sub: "tips",
     topic: "",
     data: null,
-    f: { age: new Set(), lang: new Set(), extra: new Set(), district: "", interpreter: false }
+    f: { city: new Set(JSON.parse(localStorage.getItem("mt_city") || "[]")), age: new Set(), lang: new Set(), extra: new Set(), district: "", interpreter: false }
   };
 
   // ---------- helpers ----------
@@ -65,6 +65,12 @@
     if (e.has("stroller") && !(item.amenities || []).some((a) => /коляск|lift|лифт/i.test(a))) return false;
     return true;
   }
+  function cityOk(item) {
+    if (!state.f.city.size) return true;
+    const list = Array.isArray(item.city) ? item.city : item.city ? [item.city] : [];
+    if (!list.length) return true; // город не указан — показываем везде
+    return list.some((c) => state.f.city.has(c));
+  }
   function districtOk(d) {
     if (!state.f.district) return true;
     const list = Array.isArray(d) ? d : [d];
@@ -76,7 +82,7 @@
     const now = Date.now();
     const list = (state.data.events || [])
       .filter((e) => new Date(e.end || e.start).getTime() >= now)
-      .filter((e) => ageOk(e) && langOk(e.langs, { unknownOk: true }) && extraOk(e) && districtOk(e.district))
+      .filter((e) => cityOk(e) && ageOk(e) && langOk(e.langs, { unknownOk: true }) && extraOk(e) && districtOk(e.district))
       .sort((a, b) => new Date(a.start) - new Date(b.start));
     if (!list.length) return empty("Под эти фильтры событий нет. Попробуйте убрать часть фильтров.");
     let html = "", cur = "";
@@ -102,7 +108,7 @@
 
   function renderPlaces() {
     const list = (state.data.places || [])
-      .filter((p) => ageOk(p) && langOk(p.langs, { unknownOk: true }) && extraOk(p) && districtOk(p.district))
+      .filter((p) => cityOk(p) && ageOk(p) && langOk(p.langs, { unknownOk: true }) && extraOk(p) && districtOk(p.district))
       .sort((a, b) => String(a.name).localeCompare(String(b.name), "ru"));
     if (!list.length) return empty("Мест под эти фильтры пока нет.");
     return list.map((p) => `<article class="card">
@@ -120,7 +126,7 @@
 
   function renderSpecialists() {
     const list = (state.data.specialists || [])
-      .filter((s) => langOk([...(s.langs || []), ...(s.langsBasic || [])], { interpreter: s.interpreter }) && districtOk(s.district))
+      .filter((s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], { interpreter: s.interpreter }) && districtOk(s.district))
       .sort((a, b) => String(a.specialty).localeCompare(String(b.specialty), "ru"));
     const note = `<div class="notice">Специалисты сами отвечают за свои услуги. Мы проверяем, что человек настоящий, а для регулируемых профессий смотрим реестр Valvira.</div>`;
     if (!list.length) return note + empty("Под эти фильтры специалистов пока нет.") + cta("joinSpecialist", "Я специалист — добавить анкету");
@@ -150,7 +156,7 @@
 
   function renderNannies() {
     const list = (state.data.nannies || [])
-      .filter((n) => ageOk(n) && langOk([...(n.langs || []), ...(n.langsBasic || [])]) && districtOk(n.districts || []));
+      .filter((n) => cityOk(n) && ageOk(n) && langOk([...(n.langs || []), ...(n.langsBasic || [])]) && districtOk(n.districts || []));
     const note = `<div class="notice"><b>Как устроен раздел.</b> MamaTrip — каталог, а не агентство: вы договариваетесь с няней напрямую. Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</div>`;
     if (!list.length) return note + empty("Под эти фильтры нянь пока нет.") + cta("joinNanny", "Я няня — добавить анкету");
     return note + list.map((n) => {
@@ -232,7 +238,7 @@
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
     view.innerHTML = VIEWS[state.tab]();
-    const n = state.f.age.size + state.f.lang.size + state.f.extra.size + (state.f.district ? 1 : 0) + (state.f.interpreter ? 1 : 0);
+    const n = state.f.city.size + state.f.age.size + state.f.lang.size + state.f.extra.size + (state.f.district ? 1 : 0) + (state.f.interpreter ? 1 : 0);
     const badge = document.getElementById("filterCount");
     badge.hidden = !n; badge.textContent = n;
   }
@@ -248,7 +254,9 @@
     const btn = ev.target.closest("button"); if (!btn) return;
     const set = state.f[group.dataset.filter], v = btn.dataset.value;
     set.has(v) ? set.delete(v) : set.add(v);
-    btn.classList.toggle("on", set.has(v)); render();
+    btn.classList.toggle("on", set.has(v));
+    if (group.dataset.filter === "city") localStorage.setItem("mt_city", JSON.stringify([...set]));
+    render();
   }));
   document.getElementById("needInterpreter").addEventListener("change", (e) => { state.f.interpreter = e.target.checked; render(); });
   document.getElementById("district").addEventListener("change", (e) => { state.f.district = e.target.value; render(); });
@@ -257,7 +265,7 @@
     e.currentTarget.setAttribute("aria-expanded", String(!p.hidden));
   });
   document.getElementById("resetFilters").addEventListener("click", () => {
-    state.f.age.clear(); state.f.lang.clear(); state.f.extra.clear(); state.f.district = ""; state.f.interpreter = false;
+    state.f.city.clear(); localStorage.removeItem("mt_city"); state.f.age.clear(); state.f.lang.clear(); state.f.extra.clear(); state.f.district = ""; state.f.interpreter = false;
     document.querySelectorAll(".chips button.on").forEach((b) => b.classList.remove("on"));
     document.getElementById("needInterpreter").checked = false;
     document.getElementById("district").value = ""; render();
@@ -280,6 +288,8 @@
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; state.sub = MAP[startTab][1]; } else state.tab = startTab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));
   }
+
+  document.querySelectorAll('.chips[data-filter="city"] button').forEach((b) => b.classList.toggle("on", state.f.city.has(b.dataset.value)));
 
   // ---------- load ----------
   fetch(CFG.dataUrl || "data/data.json", { cache: "no-cache" })

@@ -115,9 +115,18 @@ def airtable_rows(table):
             return rows
 
 
+CITY_NAMES = {"helsinki": "Helsinki", "helsingfors": "Helsinki", "хельсинки": "Helsinki",
+              "espoo": "Espoo", "esbo": "Espoo", "эспоо": "Espoo",
+              "hämeenlinna": "Hämeenlinna", "hameenlinna": "Hämeenlinna", "tavastehus": "Hämeenlinna", "хямеенлинна": "Hämeenlinna"}
+
+
+def cities(v):
+    return [CITY_NAMES.get(x.lower(), x) for x in as_list(v)]
+
+
 def map_place(f):
     return {
-        "id": f["_id"], "name": text(f.get("Название")), "type": first(f.get("Тип")),
+        "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Название")), "type": first(f.get("Тип")),
         "district": first(f.get("Район")), "address": text(f.get("Адрес")), "url": text(f.get("Сайт")),
         "free": yes(f.get("Бесплатно")), "price": text(f.get("Цена")),
         "where": WHERE.get(first(f.get("Где")).lower(), ""),
@@ -130,7 +139,7 @@ def map_place(f):
 
 def map_event(f):
     return {
-        "id": f["_id"], "title": text(f.get("Название")), "description": text(f.get("Описание"))[:300],
+        "id": f["_id"], "city": cities(f.get("Город")), "title": text(f.get("Название")), "description": text(f.get("Описание"))[:300],
         "start": f.get("Начало"), "end": f.get("Конец"), "place": text(f.get("Место")),
         "district": first(f.get("Район")), "free": yes(f.get("Бесплатно")), "price": text(f.get("Цена")),
         "ageMin": num(f.get("Возраст от")), "ageMax": num(f.get("Возраст до")),
@@ -141,7 +150,7 @@ def map_event(f):
 
 def map_specialist(f):
     return {
-        "id": f["_id"], "name": text(f.get("Имя")), "specialty": first(f.get("Специальность")),
+        "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "specialty": first(f.get("Специальность")),
         "about": text(f.get("О себе")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "interpreter": yes(f.get("Работает с переводчиком")),
         "district": first(f.get("Район")), "online": yes(f.get("Онлайн")), "price": text(f.get("Цена от")),
@@ -154,7 +163,7 @@ def map_nanny(f):
     ages = text(f.get("Возраст детей"))
     m = re.match(r"\s*(\d+)\s*[–-]\s*(\d+)", ages)
     return {
-        "id": f["_id"], "name": text(f.get("Имя")), "langs": langs(f.get("Языки свободно")),
+        "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "districts": as_list(f.get("Районы")),
         "experience": text(f.get("Опыт (лет)")), "childAges": ages,
         "ageMin": num(m.group(1)) if m else None, "ageMax": num(m.group(2)) if m else None,
@@ -220,6 +229,7 @@ def city_events():
             pos = (loc.get("position") or {}).get("coordinates") or [None, None]
             out.append({
                 "id": e.get("id"), "title": name,
+                "city": cities(pick(loc.get("address_locality"), "fi", "sv")),
                 "description": strip_html(pick(e.get("short_description"), "en", "fi", "sv"))[:300],
                 "start": e.get("start_time"), "end": e.get("end_time"),
                 "place": pick(loc.get("name"), "en", "fi", "sv"),

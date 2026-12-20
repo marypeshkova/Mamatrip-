@@ -21,6 +21,9 @@
    "url": "https://example.com",
    "amenities": [
     "Коляска/лифт"
+   ],
+   "city": [
+    "Helsinki"
    ]
   },
   {
@@ -40,7 +43,10 @@
    ],
    "where": "outdoor",
    "url": "https://example.com",
-   "amenities": []
+   "amenities": [],
+   "city": [
+    "Espoo"
+   ]
   },
   {
    "id": "e3",
@@ -59,7 +65,10 @@
    ],
    "where": "indoor",
    "url": "https://example.com",
-   "amenities": []
+   "amenities": [],
+   "city": [
+    "Helsinki"
+   ]
   }
  ],
  "places": [
@@ -85,7 +94,10 @@
     "en"
    ],
    "hours": "10–18",
-   "notes": "Отдельная зона для ползунков."
+   "notes": "Отдельная зона для ползунков.",
+   "city": [
+    "Helsinki"
+   ]
   },
   {
    "id": "p2",
@@ -104,7 +116,35 @@
     "fi"
    ],
    "hours": "9–16",
-   "notes": "Летом работает кафе."
+   "notes": "Летом работает кафе.",
+   "city": [
+    "Espoo"
+   ]
+  },
+  {
+   "id": "p3",
+   "city": [
+    "Hämeenlinna"
+   ],
+   "name": "Пример: детская комиссионка с игровой",
+   "type": "Игровая",
+   "district": "Keskusta",
+   "address": "Hämeenlinna",
+   "free": false,
+   "price": "5 €",
+   "where": "indoor",
+   "ageMin": 0,
+   "ageMax": 6,
+   "amenities": [
+    "Коляска/лифт",
+    "Где покормить"
+   ],
+   "langs": [
+    "fi",
+    "ru"
+   ],
+   "hours": "10–17",
+   "notes": "В центре, можно дойти с коляской."
   }
  ],
  "specialists": [
@@ -127,7 +167,10 @@
    "contact": "@example",
    "url": "https://example.com",
    "valvira": true,
-   "verified": true
+   "verified": true,
+   "city": [
+    "Espoo"
+   ]
   },
   {
    "id": "s2",
@@ -146,7 +189,10 @@
    "contact": "",
    "url": "https://example.com",
    "valvira": false,
-   "verified": true
+   "verified": true,
+   "city": [
+    "Helsinki"
+   ]
   }
  ],
  "nannies": [
@@ -177,7 +223,10 @@
     "ea1": true,
     "education": "",
     "refs": 2
-   }
+   },
+   "city": [
+    "Helsinki"
+   ]
   }
  ],
  "tips": [
