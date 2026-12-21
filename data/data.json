@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T05:26+00:00",
+ "updated": "2026-12-21T14:59+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -585,6 +585,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agq4lkosmm",
+   "title": "Välkky at Hiirisuo residents' park",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Come and see what Välkky has to offer!",
+   "start": "2026-12-21T11:00:00Z",
+   "end": "2026-12-21T12:00:00Z",
+   "place": "Hiirisuo residents' park",
+   "address": "Pohjoisentie 1",
+   "district": "Espoo",
+   "lat": 60.30256,
+   "lon": 24.738466,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.espoo.fi/en/culture-and-leisure/libraries/espoos-library-and-culture-bus-valkky",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrf55nlz4",
    "title": "Välipäivien leffanäytökset",
    "city": [
@@ -659,26 +683,26 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agq4lkosmm",
-   "title": "Välkky at Hiirisuo residents' park",
+   "id": "espoo_le:agqli7gyey",
+   "title": "Youth Lounge",
    "city": [
     "Espoo"
    ],
-   "description": "Come and see what Välkky has to offer!",
-   "start": "2026-12-21T11:00:00Z",
-   "end": "2026-12-21T12:00:00Z",
-   "place": "Hiirisuo residents' park",
-   "address": "Pohjoisentie 1",
+   "description": "Activities, gaming, and a place to relax and socialize for children and young people.",
+   "start": "2026-12-21T16:00:00Z",
+   "end": "2026-12-21T17:30:00Z",
+   "place": "Iso Omena Library",
+   "address": "Suomenlahdentie 1",
    "district": "Espoo",
-   "lat": 60.30256,
-   "lon": 24.738466,
+   "lat": 60.160072,
+   "lon": 24.740192,
    "free": true,
    "price": "",
    "ageMin": null,
    "ageMax": null,
    "langs": [],
    "where": "",
-   "url": "https://www.espoo.fi/en/culture-and-leisure/libraries/espoos-library-and-culture-bus-valkky",
+   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -696,30 +720,6 @@
    "district": "Espoo",
    "lat": 60.203636,
    "lon": 24.657864,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agqli7gyey",
-   "title": "Youth Lounge",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Activities, gaming, and a place to relax and socialize for children and young people.",
-   "start": "2026-12-21T16:00:00Z",
-   "end": "2026-12-21T17:30:00Z",
-   "place": "Iso Omena Library",
-   "address": "Suomenlahdentie 1",
-   "district": "Espoo",
-   "lat": 60.160072,
-   "lon": 24.740192,
    "free": true,
    "price": "",
    "ageMin": null,
