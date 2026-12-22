@@ -24,14 +24,27 @@
   // ---------- память телефона ----------
   const read = (k, empty) => { try { return JSON.parse(localStorage.getItem(k)) || empty; } catch (e) { return empty; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* без сохранения */ } };
-  let child = read("mt_child", null); // { name, y, m, d, city, langs, skipped }
+  // Семья: { kids: [{ id, name, y, m, d }], active, city, langs }. Старый формат с одним ребёнком переносим.
+  let fam = read("mt_family", null);
+  if (!fam) {
+    const old = read("mt_child", null);
+    if (old) fam = { kids: old.y ? [{ id: "k1", name: old.name || "", y: old.y, m: old.m, d: old.d }] : [], active: "k1", city: old.city || "", langs: old.langs || [] };
+  }
+  const kids = () => (fam && fam.kids) || [];
+  const kid = () => kids().find((k) => k.id === fam.active) || kids()[0] || null;
+  const kidById = (id) => kids().find((k) => k.id === id) || kid();
+  const kidName = (k) => k.name || (kids().length > 1 ? `Ребёнок ${kids().indexOf(k) + 1}` : "Ваш ребёнок");
   const done = read("mt_done", {});
   if (done.day !== todayKey) { done.day = todayKey; done.ids = []; }
+  // План: off — убранные подсказки, shift — замены на сегодня, own — свои дела (who: all, mom или id ребёнка).
+  const planner = Object.assign({ off: [], own: [], shift: {}, day: todayKey }, read("mt_plan", {}));
+  if (planner.day !== todayKey) { planner.day = todayKey; planner.shift = {}; planner.own = planner.own.filter((x) => x.daily); }
+  const savePlan = () => save("mt_plan", planner);
 
   const ui = {
     weather: [0, 1, 11].includes(month) ? 1 : [2, 10].includes(month) ? 2 : 3,
     buy: month >= 5 && month <= 10 ? "cold" : "warm",
-    stage: null, step: -1, draft: null
+    stage: null, focus: null, step: -1, draft: null, who: "all", daily: false
   };
 
   // ---------- возраст ----------
@@ -104,16 +117,16 @@
 
   const ICON = {
     check: "M5 12.5l4.5 4.5L19 7.5", minus: "M6 12h12", plus: "M6 12h12M12 6v12", close: "M6 6l12 12M18 6L6 18",
-    prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7"
+    prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", swap: "M4 11a8 8 0 0 1 14-4.5l2 2M20 4v4.5h-4.5M20 13a8 8 0 0 1-14 4.5l-2-2M4 20v-4.5h4.5"
   };
   const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
   // ---------- данные под ребёнка ----------
-  const tips = () => (api.state.data.tips || []).filter((t) => {
-    const n = monthsOld(child);
+  const tips = (k = kid()) => (api.state.data.tips || []).filter((t) => {
+    const n = monthsOld(k);
     return n == null ? api.tipAgeOk(t) : (t.ageMinM || 0) <= n && (t.ageMaxM == null ? 999 : t.ageMaxM) >= n;
   });
-  const own = () => tips().filter((t) => !t.ad && !t.author);
+  const own = (k) => tips(k).filter((t) => !t.ad && !t.author);
   const span = (t) => (t.ageMaxM == null ? 216 : t.ageMaxM) - (t.ageMinM || 0);
   const parts = (s) => String(s || "").split(/\s*[;\n]\s*/).filter(Boolean);
   // «Что делать»: каждая строка «Коротко | подробно».
@@ -121,27 +134,29 @@
     const [a, b] = x.split(/\s*\|\s*/); return { short: a, text: b || "" };
   });
   function dressTip() {
-    const w = WEATHER[ui.weather], known = monthsOld(child) != null;
+    const w = WEATHER[ui.weather], known = monthsOld(kid()) != null;
     return own().filter((t) => t.topic === "Одежда по погоде" && t.tMin != null && t.tMax != null && t.tMin <= w.lo && t.tMax >= w.hi)
       .sort((a, b) => (known ? span(a) - span(b) : span(b) - span(a)))[0];
   }
   const stages = () => (api.state.data.tips || []).filter((t) => t.topic === "Развитие" && t.todo && t.ageMinM != null && !t.ad)
     .sort((a, b) => a.ageMinM - b.ageMinM);
-  function stageNow() {
-    const n = monthsOld(child), list = stages();
+  function stageNow(k = kid()) {
+    const n = monthsOld(k), list = stages();
     return n == null || !list.length ? -1 : Math.max(0, list.reduce((k, t, i) => (t.ageMinM <= n ? i : k), 0));
   }
-  const games = () => own().filter((t) => t.topic === "Игры и занятия");
+  const games = (k) => own(k).filter((t) => t.topic === "Игры и занятия");
   const buyList = (k) => own().filter((t) => t.topic === "Купить заранее" && BUY[k].seasons.includes(t.season));
   const advice = () => tips().filter((t) => t.author && !t.ad);
   const people = () => (api.state.data.specialists || []).filter((s) => api.cityOk(s) || s.online).sort((a, b) => api.speaks(b) - api.speaks(a));
 
   // ---------- главная ----------
+  const ava = (k) => `<span class="h-ava a${kids().indexOf(k) % 4}">${api.esc(kidName(k)[0].toUpperCase())}</span>`;
   function hero() {
-    const { esc } = api, n = monthsOld(child), w = WEATHER[ui.weather], t = dressTip();
-    const name = child && child.name;
+    const { esc } = api, k = kid(), n = monthsOld(k), w = WEATHER[ui.weather], t = dressTip();
     const who = n == null ? `<button class="h-me" data-act="setup"><span class="h-ava">+</span><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button>`
-      : `<button class="h-me" data-act="setup" aria-label="Изменить данные ребёнка"><span class="h-ava">${esc((name || "Р")[0].toUpperCase())}</span><span><b>${esc(name || "Ваш ребёнок")}</b>${ageText(n)}</span></button>`;
+      : `<div class="h-family"><button class="h-me" data-act="setup" aria-label="Изменить данные: ${esc(kidName(k))}">${ava(k)}<span><b>${esc(kidName(k))}</b>${ageText(n)}</span></button>
+        ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}
+        <button class="h-other add" data-act="addKid" aria-label="Добавить ребёнка">${icon("plus")}</button></div>`;
     const pram = n != null ? n < 12 : false;
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
     return `<section class="h-hero ${w.key}">${sky(w.key)}${who}
@@ -152,22 +167,47 @@
     </section>`;
   }
 
-  function planItems() {
-    const list = [], s = stages()[stageNow()], g = games();
-    if (s) { const td = todos(s), i = dayNo % td.length; list.push({ id: "grow", kind: "Развитие", title: td[i].short, act: "todo", arg: i, color: "green" }); }
-    if (g.length) list.push({ id: "game", kind: "Игра дня", title: g[dayNo % g.length].title, act: "game", arg: dayNo % g.length, color: "yellow" });
-    if (dressTip()) list.push({ id: "walk", kind: "Прогулка", title: "Выйти на улицу", act: "dress", arg: 0, color: "blue" });
+  function planItems(withHidden) {
+    const list = [], many = kids().length > 1, on = (key) => withHidden || !planner.off.includes(key);
+    const at = (key, len) => (dayNo + (planner.shift[key] || 0)) % len;
+    for (const k of kids()) {
+      const s = stages()[stageNow(k)], g = games(k), grow = `${k.id}:grow`, game = `${k.id}:game`, label = (x) => (many ? `${kidName(k)}, ${x}` : x[0].toUpperCase() + x.slice(1));
+      if (s && on(grow)) { const td = todos(s), i = at(grow, td.length); list.push({ id: grow, who: k.id, kind: label("развитие"), title: td[i].short, act: "todo", arg: `${k.id}:${i}`, swap: td.length > 1 }); }
+      if (g.length && on(game)) { const i = at(game, g.length); list.push({ id: game, who: k.id, kind: label("игра дня"), title: g[i].title, act: "game", arg: `${k.id}:${i}`, swap: g.length > 1 }); }
+    }
+    if (dressTip() && on("walk")) list.push({ id: "walk", who: "all", kind: kids().length > 1 ? "Все вместе" : "Прогулка", title: "Выйти на улицу", act: "dress", arg: 0 });
+    for (const x of planner.own) {
+      const k = kids().find((y) => y.id === x.who);
+      list.push({ id: x.id, who: x.who, kind: (x.who === "mom" ? "Для мамы" : k ? kidName(k) : "Своё дело") + (x.daily ? ", каждый день" : ""), title: x.text, own: true });
+    }
     return list;
   }
   function plan() {
     const { esc } = api, list = planItems();
-    if (list.length < 2) return "";
     const n = list.filter((x) => done.ids.includes(x.id)).length;
-    return `<section class="h-plan"><div class="h-head"><h2>План на сегодня</h2><span>${n === list.length ? "всё готово" : `${n} из ${list.length}`}</span></div>
-      <ul>${list.map((x) => { const on = done.ids.includes(x.id); return `<li class="${x.color}${on ? " on" : ""}">
-        <button class="h-do" data-act="${x.act}" data-arg="${x.arg}"><small>${x.kind}</small><b>${esc(x.title)}</b></button>
-        <button class="h-check" data-act="check" data-arg="${x.id}" aria-pressed="${on}" aria-label="Готово: ${esc(x.title)}">${icon("check")}</button></li>`; }).join("")}</ul></section>`;
+    return `<section class="h-plan"><div class="h-head"><h2>План на сегодня</h2><button class="more" data-act="plan">Изменить</button></div>
+      ${list.length ? `<ul>${list.map((x) => { const on = done.ids.includes(x.id), text = `<small>${esc(x.kind)}</small><b>${esc(x.title)}</b>`; return `<li class="${on ? "on" : ""}">
+        ${x.act ? `<button class="h-do" data-act="${x.act}" data-arg="${esc(x.arg)}">${text}</button>` : `<div class="h-do">${text}</div>`}
+        <button class="h-check" data-act="check" data-arg="${esc(x.id)}" aria-pressed="${on}" aria-label="Готово: ${esc(x.title)}">${icon("check")}</button></li>`; }).join("")}</ul>
+        <div class="h-bar" role="img" aria-label="Готово ${n} из ${list.length}"><i style="width:${n / list.length * 100}%"></i></div>`
+      : `<button class="h-btn wide" data-act="plan">Собрать план</button>`}</section>`;
   }
+  function planSheet(text) {
+    const { esc } = api, list = planItems();
+    const who = [["all", "Все"], ["mom", "Мама"], ...kids().map((k) => [k.id, kidName(k)])];
+    openSheet(`<h2>Изменить план</h2>
+      ${list.length ? `<ul class="p-list">${list.map((x) => `<li><span><small>${esc(x.kind)}</small><b>${esc(x.title)}</b></span>
+        ${x.swap ? `<button data-act="swap" data-arg="${esc(x.id)}" aria-label="Заменить: ${esc(x.title)}">${icon("swap")}</button>` : ""}
+        <button data-act="drop" data-arg="${esc(x.id)}" aria-label="Убрать: ${esc(x.title)}">${icon("close")}</button></li>`).join("")}</ul>` : ""}
+      ${planner.off.length ? `<button class="p-back" data-act="undrop">Вернуть убранные подсказки</button>` : ""}
+      <h3>Добавить своё</h3>
+      <input id="p-text" class="p-text" type="text" maxlength="60" autocomplete="off" aria-label="Что добавить в план" placeholder="Например, бассейн в 17:00" value="${esc(text || "")}">
+      <div class="p-chips">${["Дневной сон", "Почитать книгу", "Время для себя"].map((x) => `<button data-act="idea" data-arg="${x}">${x}</button>`).join("")}</div>
+      <span class="p-label">Для кого</span><div class="p-chips">${who.map(([v, l]) => `<button data-act="who" data-arg="${esc(v)}" aria-pressed="${ui.who === v}">${esc(l)}</button>`).join("")}</div>
+      <button class="p-daily" data-act="daily" role="switch" aria-checked="${ui.daily}">Повторять каждый день<i></i></button>
+      <button class="h-btn wide" data-act="addOwn">Добавить</button>`);
+  }
+  const planText = () => document.getElementById("p-text").value;
 
   function events() {
     const { state, esc, safeUrl, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz } = api;
@@ -207,7 +247,7 @@
   }
 
   window.renderHome = function () {
-    if (!child && ui.step < 0) startSetup();
+    if (!fam && ui.step < 0) startSetup();
     return `<div class="home">${hero()}<div class="h-body">${plan()}${events()}${tiles()}${ad()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
 
@@ -227,7 +267,7 @@
   const careful = `<p class="h-care">Дети развиваются в разном темпе. Если что-то беспокоит, спросите в neuvola.</p>`;
 
   function stageSheet() {
-    const { esc } = api, list = stages(), i = ui.stage == null ? stageNow() : ui.stage, t = list[i];
+    const { esc } = api, list = stages(), i = ui.stage == null ? stageNow(ui.focus || kid()) : ui.stage, t = list[i];
     openSheet(`<div class="h-step"><button data-act="stagePrev" aria-label="Младше"${i ? "" : " disabled"}>${icon("prev")}</button><h2>${esc(t.title.split(":")[0])}</h2><button data-act="stageNext" aria-label="Старше"${i < list.length - 1 ? "" : " disabled"}>${icon("next")}</button></div>
       <p>${esc(t.text)}</p><h3>Что делать</h3><ul class="h-todo">${todos(t).map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>${careful}`);
   }
@@ -239,9 +279,12 @@
   }
 
   // ---------- знакомство ----------
-  function startSetup() {
+  const blank = () => ({ id: "k" + Date.now().toString(36), name: "", y: "", m: "", d: "" });
+  function startSetup(add) {
+    const f = fam || {};
     ui.step = 0;
-    ui.draft = Object.assign({ name: "", y: "", m: "", d: "", city: "", langs: ["ru"] }, child || {});
+    ui.draft = { kids: kids().map((k) => ({ ...k })), i: Math.max(0, kids().indexOf(kid())), city: f.city || "", langs: f.langs && f.langs.length ? [...f.langs] : ["ru"] };
+    if (add === true || !ui.draft.kids.length) { ui.draft.kids.push(blank()); ui.draft.i = ui.draft.kids.length - 1; }
     drawSetup();
   }
   const cityArt = `<svg class="set-art" viewBox="0 0 320 170" aria-hidden="true"><circle cx="262" cy="42" r="26" fill="#e3f56b"/>
@@ -254,36 +297,38 @@
     <path d="M66 96h86a36 36 0 0 1 0 72H30v-36a36 36 0 0 1 36-36z" fill="#e3f56b"/><text x="108" y="142" text-anchor="middle" fill="#17161d">Hello</text></svg>`;
 
   function drawSetup() {
-    const { esc } = api, d = ui.draft;
+    const { esc } = api, D = ui.draft, d = ui.step ? D : D.kids[D.i], edit = kids().length > 0;
     let box = document.getElementById("setup");
     if (!box) { box = document.createElement("div"); box.id = "setup"; document.body.appendChild(box); document.body.classList.add("in-setup"); }
     const opts = (from, to, pick, label, name) => { let h = `<option value="">${label}</option>`; const up = to >= from;
       for (let v = from; up ? v <= to : v >= to; up ? v++ : v--) h += `<option value="${v}"${v === pick ? " selected" : ""}>${name ? name(v) : v}</option>`; return h; };
     const step = [
-      () => `<div class="set-pic">${pramArt()}${childArt("winter")}</div><h1>Кто у вас растёт?</h1>
+      () => `${D.kids.length > 1 ? "" : `<div class="set-pic">${pramArt()}${childArt("winter")}</div>`}<h1>Кто у вас растёт?</h1>
+        ${D.kids.length > 1 ? `<div class="p-chips">${D.kids.map((k, i) => `<button data-act="setKid" data-arg="${i}" aria-pressed="${i === D.i}">${esc(k.name || `Ребёнок ${i + 1}`)}</button>`).join("")}</div>` : ""}
         <label for="s-name">Имя</label><input id="s-name" type="text" maxlength="20" autocomplete="off" value="${esc(d.name)}" placeholder="Можно не указывать">
         <span class="set-label" id="s-born">Дата рождения</span><div class="set-date" role="group" aria-labelledby="s-born">
           <select id="s-d" aria-label="День">${opts(1, 31, d.d, "День")}</select><select id="s-m" aria-label="Месяц">${opts(1, 12, d.m, "Месяц", (v) => MONTHS[v - 1])}</select><select id="s-y" aria-label="Год">${opts(now.getFullYear(), now.getFullYear() - 12, d.y, "Год")}</select></div>
-        <p class="set-err" role="alert"></p>`,
+        <p class="set-err" role="alert"></p>
+        <div class="set-more"><button data-act="setAdd">Добавить ещё ребёнка</button>${D.kids.length > 1 ? `<button data-act="setDel">Удалить</button>` : ""}</div>`,
       () => `${cityArt}<h1>Где вы живёте?</h1><div class="set-opts">${CITIES.map(([v, l]) => `<button data-act="city" data-arg="${v}" aria-pressed="${d.city === v}">${l}</button>`).join("")}</div>`,
       () => `${talkArt}<h1>На каких языках вам удобно?</h1><div class="set-opts two">${LANGS.map(([v, l]) => `<button data-act="lang" data-arg="${v}" aria-pressed="${d.langs.includes(v)}">${l}</button>`).join("")}</div>`
     ][ui.step]();
     box.className = "s" + ui.step;
     box.innerHTML = `<div class="set-in"><div class="set-top">${ui.step ? `<button data-act="setBack" aria-label="Назад">${icon("prev")}</button>` : `<span></span>`}
       <div class="set-dots" role="img" aria-label="Шаг ${ui.step + 1} из 3">${[0, 1, 2].map((i) => `<i class="${i <= ui.step ? "on" : ""}"></i>`).join("")}</div>
-      <button class="set-skip" data-act="setSkip">${child ? "Закрыть" : "Пропустить"}</button></div>
+      <button class="set-skip" data-act="setSkip">${edit ? "Закрыть" : "Пропустить"}</button></div>
       <div class="set-main">${step}</div>
-      <div class="set-foot"><button class="h-btn wide" data-act="setNext"${ui.step === 1 && !d.city ? " disabled" : ""}>${ui.step < 2 ? "Дальше" : "Готово"}</button>
+      <div class="set-foot"><button class="h-btn wide" data-act="setNext"${ui.step === 1 && !d.city ? " disabled" : ""}>${ui.step < 2 && !(edit && !ui.step) ? "Дальше" : "Готово"}</button>${edit && !ui.step ? `<button class="set-alt" data-act="setCity">Изменить город и языки</button>` : ""}
       <p>Ответы останутся только в вашем телефоне</p></div></div>`;
   }
   function endSetup() {
-    ui.step = -1; ui.draft = null; ui.stage = null;
+    ui.step = -1; ui.draft = null; ui.stage = null; ui.focus = null;
     const box = document.getElementById("setup"); if (box) box.remove();
     document.body.classList.remove("in-setup");
     window.scrollTo(0, 0);
   }
   function readStep() {
-    const d = ui.draft, val = (id) => document.getElementById(id).value;
+    const d = ui.draft.kids[ui.draft.i], val = (id) => document.getElementById(id).value;
     d.name = val("s-name").trim(); ["d", "m", "y"].forEach((k) => { d[k] = Number(val("s-" + k)) || ""; });
     const real = d.y && d.m && d.d && new Date(d.y, d.m - 1, d.d).getDate() === d.d;
     const bad = !d.y || !d.m || !d.d ? "Выберите день, месяц и год" : !real ? "Такой даты нет, проверьте день" : monthsOld(d) == null ? "Проверьте дату: приложение для детей до 12 лет" : "";
@@ -291,22 +336,48 @@
     return !bad;
   }
   // Ответы включают фильтры города и возраста во всём приложении.
-  function applyChild() {
-    const n = monthsOld(child);
-    api.setFilter("age", n == null ? [] : [groupFor(n)]);
-    if (child && child.city) api.setFilter("city", [child.city]);
+  function applyFamily() {
+    api.setFilter("age", [...new Set(kids().map(monthsOld).filter((n) => n != null).map(groupFor))]);
+    if (fam.city) api.setFilter("city", [fam.city]);
   }
-  window.homeLangs = () => (child && child.langs) || [];
-  window.homeStart = function (a) { api = a; if (child) applyChild(); };
+  window.homeLangs = () => (fam && fam.langs) || [];
+  window.homeStart = function (a) { api = a; if (kids().length) applyFamily(); };
+  function finish() {
+    const D = ui.draft, bad = D.kids.findIndex((k) => monthsOld(k) == null);
+    if (bad >= 0) { D.i = bad; ui.step = 0; drawSetup(); readStep(); return; }
+    fam = { kids: D.kids, active: D.kids[D.i].id, city: D.city, langs: D.langs }; save("mt_family", fam);
+    const ids = D.kids.map((k) => k.id); // дела удалённого ребёнка убираем из плана
+    planner.own = planner.own.filter((x) => x.who === "all" || x.who === "mom" || ids.includes(x.who)); ui.who = "all"; savePlan();
+    applyFamily(); endSetup(); api.render();
+  }
 
   const ACT = {
-    setup: startSetup,
+    setup: () => startSetup(),
+    addKid: () => startSetup(true),
+    kid: (id) => { fam.active = id; save("mt_family", fam); ui.stage = null; api.render(); },
+    setKid: (i) => { if (readStep()) { ui.draft.i = +i; drawSetup(); } },
+    setAdd: () => { if (readStep()) { ui.draft.kids.push(blank()); ui.draft.i = ui.draft.kids.length - 1; drawSetup(); } },
+    setDel: () => { ui.draft.kids.splice(ui.draft.i, 1); ui.draft.i = 0; drawSetup(); },
+    setCity: () => { if (readStep()) { ui.step = 1; drawSetup(); } },
+    plan: () => planSheet(),
+    swap: (id) => { const t = planText(); planner.shift[id] = (planner.shift[id] || 0) + 1; done.ids = done.ids.filter((x) => x !== id); save("mt_done", done); savePlan(); api.render(); planSheet(t); },
+    drop: (id) => { const t = planText(); if (planner.own.some((x) => x.id === id)) planner.own = planner.own.filter((x) => x.id !== id); else planner.off.push(id); savePlan(); api.render(); planSheet(t); },
+    undrop: () => { const t = planText(); planner.off = []; savePlan(); api.render(); planSheet(t); },
+    idea: (x) => { if (x === "Время для себя") ui.who = "mom"; planSheet(x); },
+    who: (v) => { ui.who = v; planSheet(planText()); },
+    daily: () => { ui.daily = !ui.daily; planSheet(planText()); },
+    addOwn: () => {
+      const text = planText().trim();
+      if (!text) { document.getElementById("p-text").focus(); return; }
+      planner.own.push({ id: "o" + Date.now().toString(36), text, who: ui.who, daily: ui.daily });
+      ui.daily = false; ui.who = "all"; savePlan(); api.render(); planSheet();
+    },
     setBack: () => { ui.step--; drawSetup(); },
-    setSkip: () => { if (!child) { child = { skipped: true, langs: [] }; save("mt_child", child); } endSetup(); api.render(); },
+    setSkip: () => { if (!fam) { fam = { kids: [], active: "", city: "", langs: [] }; save("mt_family", fam); } endSetup(); api.render(); },
     setNext: () => {
       if (ui.step === 0 && !readStep()) return;
-      if (ui.step < 2) { ui.step++; drawSetup(); return; }
-      child = Object.assign({}, ui.draft, { skipped: false }); save("mt_child", child); applyChild(); endSetup(); api.render();
+      if (ui.step < 2 && !(kids().length && !ui.step)) { ui.step++; drawSetup(); return; }
+      finish();
     },
     city: (v) => { ui.draft.city = v; drawSetup(); },
     lang: (v) => { const l = ui.draft.langs; ui.draft.langs = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); drawSetup(); },
@@ -314,11 +385,12 @@
     warmer: () => { ui.weather = Math.min(3, ui.weather + 1); api.render(); },
     check: (id) => { done.ids = done.ids.includes(id) ? done.ids.filter((x) => x !== id) : done.ids.concat(id); save("mt_done", done); api.render(); },
     dress: () => { const t = dressTip(); openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${all("Одежда по погоде", "Все советы по одежде")}`); },
-    todo: (i) => { const x = todos(stages()[stageNow()])[i]; openSheet(`<h2>${api.esc(x.short)}</h2><p>${api.esc(x.text)}</p>${careful}<button class="h-btn wide" data-act="stage">Что ещё в этом возрасте</button>`); },
-    game: (i) => { const t = games()[i]; openSheet(`${playArt}<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${games().length > 1 ? `<button class="h-btn wide" data-act="game" data-arg="${(+i + 1) % games().length}">Другая игра</button>` : ""}`); },
-    stage: () => { ui.stage = null; stageSheet(); },
-    stagePrev: () => { ui.stage = (ui.stage == null ? stageNow() : ui.stage) - 1; stageSheet(); },
-    stageNext: () => { ui.stage = (ui.stage == null ? stageNow() : ui.stage) + 1; stageSheet(); },
+    todo: (a) => { const [id, i] = a.split(":"); ui.focus = kidById(id); const x = todos(stages()[stageNow(ui.focus)])[i]; openSheet(`<h2>${api.esc(x.short)}</h2><p>${api.esc(x.text)}</p>${careful}<button class="h-btn wide" data-act="stageMore">Что ещё в этом возрасте</button>`); },
+    game: (a) => { const [id, i] = a.split(":"), g = games(kidById(id)), t = g[i]; openSheet(`${playArt}<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${g.length > 1 ? `<button class="h-btn wide" data-act="game" data-arg="${id}:${(+i + 1) % g.length}">Другая игра</button>` : ""}`); },
+    stage: () => { ui.stage = null; ui.focus = null; stageSheet(); },
+    stageMore: () => { ui.stage = null; stageSheet(); },
+    stagePrev: () => { ui.stage = (ui.stage == null ? stageNow(ui.focus || kid()) : ui.stage) - 1; stageSheet(); },
+    stageNext: () => { ui.stage = (ui.stage == null ? stageNow(ui.focus || kid()) : ui.stage) + 1; stageSheet(); },
     buy: buySheet,
     buySide: (k) => { ui.buy = k; buySheet(); api.render(); },
     advice: () => { const t = advice()[0]; openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p><p class="h-by"><b>${api.esc(t.author)}</b>${t.authorRole ? ", " + api.esc(t.authorRole) : ""}</p><button class="h-btn wide" data-go="specialists">Все специалисты</button>`); },
@@ -337,7 +409,7 @@
     ACT[act](arg);
     if (!b.isConnected) { // после перерисовки возвращаем фокус на ту же кнопку
       const again = document.querySelector(`[data-act="${act}"]${arg != null ? `[data-arg="${CSS.escape(arg)}"]` : ""}`);
-      if (again && !["setNext", "setSkip", "setBack"].includes(act)) again.focus({ preventScroll: true });
+      if (again && !act.startsWith("set")) again.focus({ preventScroll: true });
     }
   });
 })();
