@@ -7,11 +7,11 @@
 
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
-  const TOPICS = ["Одежда по погоде", "Развитие", "Игрушки и развивашки", "Купить заранее"];
+  const TOPICS = ["Одежда по погоде", "Развитие", "Игры и занятия", "Игрушки и развивашки", "Купить заранее"];
   const SUBS = { tips: "Советы", specialists: "Специалисты", nannies: "Няни" };
 
   const state = {
-    tab: "events",
+    tab: "home",
     sub: "tips",
     topic: "",
     data: null,
@@ -213,8 +213,10 @@
       html += `<article class="card">
         ${t.ad ? '<span class="tag ad">Реклама</span>' : ""}
         <h3>${esc(t.title)}</h3>
+        ${t.author ? `<div class="meta">Советует ${esc(t.author)}${t.authorRole ? ", " + esc(t.authorRole) : ""}</div>` : ""}
         <div class="meta">${[ageLabelM(t), t.season, temp].filter(Boolean).map(esc).join(" · ")}</div>
         ${t.text ? `<p>${esc(t.text)}</p>` : ""}
+        ${t.todo ? `<p><b>Что делать.</b> ${esc(t.todo.replace(/\n+/g, " "))}</p>` : ""}
         ${t.example ? `<p class="meta">Например: ${safeUrl(t.url) ? `<a href="${esc(t.url)}" data-ext="1">${esc(t.example)}</a>` : esc(t.example)}</p>` : ""}
       </article>`;
     }
@@ -233,7 +235,19 @@
   function cta(key, text) { const l = cfgLink(key, text); return l ? `<div class="cta">${l}</div>` : ""; }
 
   // ---------- render ----------
-  const VIEWS = { events: renderEvents, places: renderPlaces, moms: renderMoms };
+  const homeApi = { state, esc, safeUrl, tipAgeOk, ageLabelM, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, toggleAge };
+  function toggleAge(v) {
+    const set = state.f.age;
+    set.has(v) ? set.delete(v) : set.add(v);
+    document.querySelectorAll('.chips[data-filter="age"] button').forEach((b) => b.classList.toggle("on", set.has(b.dataset.value)));
+  }
+  function openTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
+    window.scrollTo(0, 0); render();
+    if (window.plausible) window.plausible("tab", { props: { tab } });
+  }
+  const VIEWS = { home: () => window.renderHome(homeApi), events: renderEvents, places: renderPlaces, moms: renderMoms };
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
@@ -244,12 +258,7 @@
   }
 
   // ---------- events ----------
-  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-    state.tab = b.dataset.tab;
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    window.scrollTo(0, 0); render();
-    if (window.plausible) window.plausible("tab", { props: { tab: state.tab } });
-  }));
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
   document.querySelectorAll(".chips").forEach((group) => group.addEventListener("click", (ev) => {
     const btn = ev.target.closest("button"); if (!btn) return;
     const set = state.f[group.dataset.filter], v = btn.dataset.value;
@@ -271,11 +280,24 @@
     document.getElementById("district").value = ""; render();
   });
   document.getElementById("view").addEventListener("click", (ev) => {
+    const go = ev.target.closest("button[data-go]");
+    if (go) {
+      const [where, topic] = go.dataset.go.split(":");
+      if (SUBS[where]) { state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
+      return;
+    }
+    const btn = ev.target.closest(".home button");
+    if (btn) {
+      const [key, val] = Object.entries(btn.dataset)[0];
+      if (window.homeClick(btn, homeApi)) { render(); const again = document.querySelector(`.home [data-${key}="${val}"]`); if (again) again.focus({ preventScroll: true }); }
+      return;
+    }
     const sub = ev.target.closest("button[data-sub]");
     if (sub) { state.sub = sub.dataset.sub; render(); return; }
     const top = ev.target.closest("button[data-topic]");
     if (top) { state.topic = top.dataset.topic; render(); }
   });
+  window.homeStart(homeApi);
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest("a[data-ext]");
     if (a && tg && tg.openLink) { ev.preventDefault(); tg.openLink(a.href); }
