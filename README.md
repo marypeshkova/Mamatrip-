@@ -51,4 +51,4 @@
 
 ## Ссылки на вкладки
 
-`https://t.me/mama_trip_bot?startapp=nannies` открывает сразу вкладку «Няни». Вкладки: `home`, `events`, `places`, `tips`, `specialists`, `nannies`. Удобно для постов в канале. Для `startapp` нужно один раз создать Mini App в @BotFather (`/newapp`) с тем же адресом.
+`https://t.me/mama_trip_bot?startapp=nannies` открывает сразу вкладку «Няни». Вкладка «Куда сходить» открывается по `events` (события и места) или `places` (только места). Все варианты: `home`, `events`, `places`, `tips`, `specialists`, `nannies`. Удобно для постов в канале. Для `startapp` нужно один раз создать Mini App в @BotFather (`/newapp`) с тем же адресом.

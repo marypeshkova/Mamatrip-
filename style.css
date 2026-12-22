@@ -225,3 +225,14 @@ main { padding-bottom: 120px; }
 .set-opts button { min-height: 60px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); font-size: 19px; font-weight: 500; }
 .set-opts button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .set-foot p { margin: 10px 0 0; text-align: center; font-size: 14px; }
+
+/* ---------- куда сходить ---------- */
+.out-title { margin: 6px 4px 14px; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
+.section-title { font-size: 18px; font-weight: 600; letter-spacing: -.02em; text-transform: none; color: var(--text); margin: 22px 4px 10px; }
+.section-title::first-letter { text-transform: uppercase; }
+.show-all { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--lilac); font-weight: 500; }
+.topics { margin-right: -12px; padding-right: 12px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; padding: 0 16px; }
+.topics.when { gap: 5px; }
+.topics.when button { flex: 1 0 auto; padding: 0 11px; min-height: 44px; }
+.topics.when { margin-right: 0; padding-right: 0; }

@@ -180,7 +180,7 @@
     if (!list.length) return "";
     const part = (d, o) => new Date(d).toLocaleDateString("ru-RU", { ...o, timeZone: tz });
     const today = dayKey(t0), tomorrow = dayKey(t0 + 864e5);
-    return `<section><div class="h-head"><h2>Куда сходить</h2><button class="more" data-go="events">Афиша</button></div>
+    return `<section><div class="h-head"><h2>Куда сходить</h2><button class="more" data-go="events">Все</button></div>
       <div class="h-scroll">${list.map((e, i) => {
         const k = dayKey(e.start), when = k === today ? "сегодня" : k === tomorrow ? "завтра" : part(e.start, { weekday: "short" });
         const price = e.free ? "бесплатно" : e.price && e.price.length < 14 ? e.price : e.price ? "платно" : "";
