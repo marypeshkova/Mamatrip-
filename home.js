@@ -1,4 +1,5 @@
-// Главная: собирает интересное из всех разделов. Данные те же, что и в остальных вкладках.
+// Главная и знакомство: приложение подстраивается под ребёнка.
+// Ответы хранятся только в телефоне мамы (localStorage) и никуда не отправляются.
 (function () {
   "use strict";
 
@@ -9,18 +10,34 @@
     { key: "slush", label: "0…+5°", lo: 0, hi: 5 },
     { key: "mild", label: "+5…+12°", lo: 5, hi: 12 }
   ];
-  const AGES = [["0-1", "до года"], ["1-3", "1–3"], ["3-6", "3–6"], ["7-12", "7–12"]];
   // «Купить заранее»: летом и осенью готовимся к холодам, зимой и весной к теплу.
-  const BUY = { cold: { label: "Холодает", seasons: ["Лето", "Осень"] }, warm: { label: "Теплеет", seasons: ["Зима", "Весна"] } };
+  const BUY = { cold: { label: "К холодам", seasons: ["Лето", "Осень"] }, warm: { label: "К теплу", seasons: ["Зима", "Весна"] } };
+  const CITIES = [["Helsinki", "Хельсинки"], ["Espoo", "Эспоо"], ["Hämeenlinna", "Хямеенлинна"]];
+  const LANGS = [["ru", "Русский"], ["fi", "Suomi"], ["en", "English"], ["sv", "Svenska"], ["uk", "Українська"]];
+  const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 
-  // Дата рождения хранится только в телефоне мамы и никуда не отправляется.
-  function readBirth() { try { return localStorage.getItem("mt_birth") || ""; } catch (e) { return ""; } }
-  function saveBirth(v) { try { v ? localStorage.setItem("mt_birth", v) : localStorage.removeItem("mt_birth"); } catch (e) { /* без сохранения */ } }
-  function monthsOld(birth) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth || "");
-    if (!m) return null;
-    const now = new Date();
-    const n = (now.getFullYear() - m[1]) * 12 + now.getMonth() + 1 - m[2] - (now.getDate() < +m[3] ? 1 : 0);
+  let api = null;
+  const now = new Date(), month = now.getMonth();
+  const todayKey = `${now.getFullYear()}-${month + 1}-${now.getDate()}`;
+  const dayNo = Math.floor((now - now.getTimezoneOffset() * 6e4) / 864e5);
+
+  // ---------- память телефона ----------
+  const read = (k, empty) => { try { return JSON.parse(localStorage.getItem(k)) || empty; } catch (e) { return empty; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* без сохранения */ } };
+  let child = read("mt_child", null); // { name, y, m, d, city, langs, skipped }
+  const done = read("mt_done", {});
+  if (done.day !== todayKey) { done.day = todayKey; done.ids = []; }
+
+  const ui = {
+    weather: [0, 1, 11].includes(month) ? 1 : [2, 10].includes(month) ? 2 : 3,
+    buy: month >= 5 && month <= 10 ? "cold" : "warm",
+    stage: null, step: -1, draft: null
+  };
+
+  // ---------- возраст ----------
+  function monthsOld(c) {
+    if (!c || !c.y) return null;
+    const n = (now.getFullYear() - c.y) * 12 + month + 1 - c.m - (now.getDate() < c.d ? 1 : 0);
     return n >= 0 && n < 156 ? n : null;
   }
   const plural = (n, one, few, many) => {
@@ -33,27 +50,14 @@
   }
   const groupFor = (n) => (n < 12 ? "0-1" : n < 36 ? "1-3" : n < 84 ? "3-6" : "7-12");
 
-  const month = new Date().getMonth();
-  const ui = {
-    weather: [0, 1, 11].includes(month) ? "winter" : [2, 10].includes(month) ? "slush" : "mild",
-    buy: month >= 5 && month <= 10 ? "cold" : "warm",
-    play: 0,
-    stage: null, // что листают стрелками; null — по дате рождения или выбранному возрасту
-    birth: readBirth(),
-    editBirth: false
-  };
-
   // ---------- рисунки ----------
   const OUTFIT = {
-    frost: { suit: "#c4345a", dark: "#a02547", hat: "#ffd35c", mitt: "#ffd35c", boot: "#2b3350", scarf: "#2f6f9f" },
-    winter: { suit: "#c4345a", dark: "#a02547", hat: "#2f6f9f", mitt: "#2f6f9f", boot: "#2b3350" },
-    slush: { suit: "#ffc93c", dark: "#e0a51a", hat: "#c4345a", mitt: "#c4345a", boot: "#2f7d6b", legs: "#2b3350" },
-    mild: { suit: "#2f7d6b", dark: "#22614f", hat: "#c4345a", mitt: "#f6cfae", boot: "#8a4b2a", legs: "#3d5a8c" }
+    frost: { suit: "#ff5a36", dark: "#d9421f", hat: "#17161d", mitt: "#17161d", boot: "#17161d", scarf: "#e3f56b" },
+    winter: { suit: "#ff5a36", dark: "#d9421f", hat: "#e3f56b", mitt: "#17161d", boot: "#17161d" },
+    slush: { suit: "#e3f56b", dark: "#bfd13f", hat: "#ff5a36", mitt: "#ff5a36", boot: "#5b45e0", legs: "#17161d" },
+    mild: { suit: "#5b45e0", dark: "#4331b5", hat: "#ff5a36", mitt: "#f3b58f", boot: "#ffffff", legs: "#17161d" }
   };
-  const face = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f6cfae"/>
-    <circle cx="${x - r * .36}" cy="${y + r * .1}" r="${r * .09}" fill="#22283c"/><circle cx="${x + r * .36}" cy="${y + r * .1}" r="${r * .09}" fill="#22283c"/>
-    <circle cx="${x - r * .58}" cy="${y + r * .42}" r="${r * .17}" fill="#ee9d8c"/><circle cx="${x + r * .58}" cy="${y + r * .42}" r="${r * .17}" fill="#ee9d8c"/>
-    <path d="M${x - r * .22} ${y + r * .42}q${r * .22} ${r * .24} ${r * .44} 0" fill="none" stroke="#22283c" stroke-width="2" stroke-linecap="round"/>`;
+  const face = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f3b58f"/><path d="M${x - r * .97} ${y + r * .25}a${r} ${r} 0 0 0 ${r * 1.94} 0q-${r} ${r * .75}-${r * 1.94} 0z" fill="#e39a72"/>`;
 
   function childArt(kind) {
     const o = OUTFIT[kind], legs = o.legs || o.suit;
@@ -76,189 +80,264 @@
       ${o.scarf ? `<path d="M56 84q29 15 58 0l3 12q-32 16-64 0z" fill="${o.scarf}"/><path d="M98 97l16-5 4 34-15 2z" fill="${o.scarf}"/>` : ""}
     </svg>`;
   }
-  const pramArt = () => `<svg class="art" viewBox="0 0 170 236" aria-hidden="true">
-      <ellipse cx="82" cy="226" rx="68" ry="8" fill="#22283c" opacity=".12"/>
-      <path d="M42 208l64-50M122 208L58 158" stroke="#2b3350" stroke-width="6" stroke-linecap="round"/>
-      <path d="M138 128l18-34h12" fill="none" stroke="#2b3350" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      ${face(64, 102, 23)}
-      <path d="M40 98q0-24 24-24t24 24q-24-9-48 0z" fill="#ffd35c"/><circle cx="64" cy="73" r="6" fill="#fff"/>
-      <path d="M16 118q0-58 58-60l-22 60z" fill="#a02547"/>
-      <path d="M12 116h130q-2 48-46 48H58q-44 0-46-48z" fill="#c4345a"/>
-      <path d="M48 116h94q-1 16-8 27-38 6-70-6-14-8-16-21z" fill="#2f6f9f"/>
-      <path d="M12 116h130v9H12z" fill="#fff" opacity=".45"/>
-      <g fill="#fff" stroke="#2b3350" stroke-width="7"><circle cx="40" cy="208" r="16"/><circle cx="124" cy="208" r="16"/></g>
-    </svg>`;
+  const pramArt = () => `<svg class="art pram" viewBox="0 0 200 210" aria-hidden="true">
+      <path d="M56 178l74-46M146 178L72 132" stroke="#17161d" stroke-width="6" stroke-linecap="round"/>
+      <path d="M168 96l14-34h14" fill="none" stroke="#17161d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      ${face(96, 72, 22)}<path d="M74 68a22 22 0 0 1 44 0z" fill="#e3f56b"/>
+      <path d="M12 92A78 78 0 0 1 90 14v78z" fill="#17161d"/><path d="M38 92A52 78 0 0 1 90 14v78z" fill="#fff" opacity=".12"/>
+      <path d="M12 88h162a62 58 0 0 1-62 58H74a62 58 0 0 1-62-58z" fill="#ff5a36"/><path d="M12 88h162q0 6-1 11H13q-1-5-1-11z" fill="#d9421f"/>
+      <g fill="#fff" stroke="#17161d" stroke-width="7"><circle cx="54" cy="184" r="19"/><circle cx="148" cy="184" r="19"/></g></svg>`;
 
   function sky(kind) {
-    const pts = [[8, 16], [22, 48], [35, 9], [47, 34], [61, 12], [73, 44], [88, 14], [94, 58], [5, 74], [55, 66], [80, 76], [30, 80]];
-    if (kind === "mild") return "";
-    return `<div class="sky" aria-hidden="true">${pts.map(([x, y], i) =>
-      `<i class="${kind === "slush" ? "drop" : "flake"}${i % 3 ? "" : " big"}" style="left:${x}%;top:${y}%"></i>`).join("")}</div>`;
+    const pts = [[6, 40, 9], [30, 30, 5], [46, 62, 12], [62, 20, 6], [90, 34, 11], [95, 74, 6], [22, 86, 7], [54, 92, 5]];
+    return `<div class="sky" aria-hidden="true"><b></b>${kind === "mild" ? "" : pts.map(([x, y, r]) =>
+      kind === "slush" ? `<i class="drop" style="left:${x}%;top:${y}%"></i>` : `<i style="left:${x}%;top:${y}%;width:${r}px;height:${r}px"></i>`).join("")}</div>`;
   }
-  const playArt = `<svg class="play-art" viewBox="0 0 150 104" aria-hidden="true">
-      <path d="M8 58h40v40H8z" fill="#c4345a"/><path d="M8 58h40v10H8z" fill="#fff" opacity=".22"/>
-      <path d="M54 58h40v40H54z" fill="#2f6f9f"/><path d="M54 58h40v10H54z" fill="#fff" opacity=".22"/>
-      <path d="M31 14h40v40H31z" fill="#2f7d6b"/><path d="M31 14h40v10H31z" fill="#fff" opacity=".22"/>
-      <circle cx="122" cy="76" r="22" fill="#fff"/><path d="M122 54a22 22 0 0 1 0 44q-15-22 0-44z" fill="#c4345a"/><path d="M100 76q22-13 44 0" fill="none" stroke="#2b3350" stroke-width="3"/>
-    </svg>`;
+  const playArt = `<svg class="play-art" viewBox="0 0 320 120" aria-hidden="true"><rect width="320" height="120" rx="20" fill="#cdc3ff"/>
+      <path d="M36 60h60v60H36z" fill="#ff5a36"/><path d="M96 60h60v60H96z" fill="#17161d"/><path d="M66 60a30 30 0 0 1 60 0z" fill="#e3f56b"/><circle cx="222" cy="82" r="38" fill="#fff"/><path d="M222 44a38 38 0 0 1 0 76z" fill="#5b45e0"/></svg>`;
+  // Обложки событий: простые фигуры, чередуются.
+  const COVERS = [
+    `<circle cx="172" cy="52" r="46" fill="#ff5a36"/><path d="M126 104a46 46 0 0 1 92 0z" fill="#17161d"/>`,
+    `<path d="M140 104V20a84 84 0 0 1 84 84z" fill="#5b45e0"/><circle cx="196" cy="34" r="17" fill="#ff5a36"/>`,
+    `<path d="M128 104l48-84 48 84z" fill="#e3f56b"/><circle cx="142" cy="38" r="14" fill="#fff"/>`
+  ];
 
-  // ---------- блоки ----------
-  window.renderHome = function (api) {
-    const { state, esc, safeUrl, tipAgeOk, ageLabelM, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta } = api;
-    const tips = (state.data.tips || []).filter(tipAgeOk);
-    const own = tips.filter((t) => !t.ad && !t.author);
-    const more = (go, text) => `<button class="more" data-go="${go}">${text}</button>`;
-    const head = (title, link) => `<div class="h-head"><h2>${title}</h2>${link || ""}</div>`;
-    const span = (t) => (t.ageMaxM == null ? 216 : t.ageMaxM) - (t.ageMinM || 0);
-
-    function ages() {
-      return `<div class="h-ages" role="group" aria-label="Возраст ребёнка"><span>Ребёнку</span>${AGES.map(([v, l]) =>
-        `<button data-homeage="${v}" aria-pressed="${state.f.age.has(v)}">${l}</button>`).join("")}</div>`;
-    }
-
-    function dress() {
-      const wear = own.filter((t) => t.topic === "Одежда по погоде" && t.tMin != null && t.tMax != null);
-      if (!wear.length) return "";
-      const w = WEATHER.find((x) => x.key === ui.weather);
-      const fit = wear.filter((t) => t.tMin <= w.lo && t.tMax >= w.hi)
-        .sort((a, b) => (state.f.age.size ? span(a) - span(b) : span(b) - span(a)));
-      const t = fit[0];
-      const pram = t && t.ageMaxM != null && t.ageMaxM <= 12;
-      return `<section class="h-dress ${w.key}">${sky(w.key)}
-        <h1>Как одеть на прогулку</h1>
-        <div class="h-temps" role="group" aria-label="Температура на улице">${WEATHER.map((x) =>
-          `<button data-weather="${x.key}" aria-pressed="${x === w}">${x.label}</button>`).join("")}</div>
-        <div class="h-dress-row">${pram ? pramArt() : childArt(w.key)}
-          <div>${t ? `<h3>${esc(t.title.replace(/^[^:]*°C:\s*/, "").replace(/^./, (c) => c.toUpperCase()))}</h3><p>${esc(t.text)}</p>`
-            : `<p>Для этой погоды и возраста совета пока нет.</p>`}
-            ${more("tips:Одежда по погоде", "Все советы")}</div>
-        </div>
-      </section>`;
-    }
-
-    function growth() {
-      const stages = (state.data.tips || []).filter((t) => t.topic === "Развитие" && t.todo && t.ageMinM != null && !t.ad)
-        .sort((a, b) => a.ageMinM - b.ageMinM);
-      if (!stages.length) return "";
-      const old = monthsOld(ui.birth);
-      const picked = [...state.f.age][0];
-      const at = old != null ? old : picked ? { "0-1": 0, "1-3": 12, "3-6": 36, "7-12": 84 }[picked] : 0;
-      const auto = Math.max(0, stages.reduce((k, t, i) => (t.ageMinM <= at ? i : k), 0));
-      const i = Math.min(stages.length - 1, Math.max(0, ui.stage == null ? auto : ui.stage));
-      const t = stages[i];
-      const arrow = (dir, label, path, off) => `<button data-stage="${dir}" aria-label="${label}"${off ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-      const today = new Date(), iso = (y) => `${y}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-      const who = old != null && !ui.editBirth
-        ? `<p class="h-born">Вашему ребёнку ${ageText(old)}. <button class="more" data-birth="edit">Изменить</button></p>`
-        : `<div class="h-born"><label for="birth">Дата рождения ребёнка</label><div><input type="date" id="birth" value="${esc(ui.birth)}" min="${iso(today.getFullYear() - 12)}" max="${iso(today.getFullYear())}"><button class="h-btn" data-birth="save">Готово</button></div><p>Подберём советы под точный возраст. Дата останется только в вашем телефоне.</p></div>`;
-      ui.shown = i;
-      return `<section class="h-growth"><h2>Что сейчас с ребёнком</h2>${who}
-        <div class="h-stage">${arrow("prev", "Младше", "M15 5l-7 7 7 7", i === 0)}<b aria-live="polite">${esc(t.title.split(":")[0])}</b>${arrow("next", "Старше", "M9 5l7 7-7 7", i === stages.length - 1)}</div>
-        <article><h3>Что происходит</h3><p>${esc(t.text)}</p>
-          <h3>Что делать</h3><ul>${t.todo.split(/\n+/).filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></article>
-        ${more("tips:Развитие", "Все о развитии")}
-      </section>`;
-    }
-
-    function events() {
-      const now = Date.now(), seen = new Set();
-      const list = (state.data.events || [])
-        .filter((e) => new Date(e.start).getTime() >= now)
-        .filter((e) => cityOk(e) && ageOk(e) && langOk(e.langs, { unknownOk: true }) && extraOk(e) && districtOk(e.district))
-        .sort((a, b) => new Date(a.start) - new Date(b.start))
-        .filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, 8);
-      if (!list.length) return "";
-      const part = (d, o) => new Date(d).toLocaleDateString("ru-RU", { ...o, timeZone: tz });
-      const today = dayKey(now), tomorrow = dayKey(now + 864e5);
-      return `<section>${head("Куда сходить", more("events", "Вся афиша"))}
-        <div class="h-scroll">${list.map((e) => {
-          const k = dayKey(e.start), when = k === today ? "сегодня" : k === tomorrow ? "завтра" : part(e.start, { weekday: "long" });
-          const price = e.free ? "бесплатно" : e.price && e.price.length < 14 ? e.price : e.price ? "платно" : "";
-          const inner = `<div class="h-date"><b>${part(e.start, { day: "numeric" })}</b><span>${part(e.start, { day: "numeric", month: "long" }).replace(/^\d+\s*/, "")}<br>${when}</span></div>
-            <h3>${esc(e.title)}</h3>
-            <p>${esc(fmtTime(e.start))} · ${esc(e.place || e.district || "")}</p>
-            ${price ? `<p class="h-price">${esc(price)}</p>` : ""}`;
-          return safeUrl(e.url) ? `<a class="h-event" href="${esc(e.url)}" data-ext="1">${inner}</a>` : `<div class="h-event">${inner}</div>`;
-        }).join("")}</div></section>`;
-    }
-
-    function play() {
-      const list = own.filter((t) => t.topic === "Игры и занятия");
-      if (!list.length) return "";
-      const t = list[ui.play % list.length];
-      return `<section class="h-play">${playArt}
-        <h2>Во что поиграть</h2>
-        <h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="h-age">${esc(ageLabelM(t))}</p>
-        <div class="h-row">${list.length > 1 ? `<button class="h-btn" data-play="next">Другая идея</button>` : ""}${more("tips:Игры и занятия", "Все игры")}</div>
-      </section>`;
-    }
-
-    function buy() {
-      const all = own.filter((t) => t.topic === "Купить заранее" && t.season);
-      if (!all.length) return "";
-      const list = all.filter((t) => BUY[ui.buy].seasons.includes(t.season)).slice(0, 3);
-      return `<section>${head("Что купить заранее", more("tips:Купить заранее", "Весь список"))}
-        <div class="h-switch" role="group" aria-label="Погода меняется">${Object.entries(BUY).map(([k, v]) =>
-          `<button data-buy="${k}" aria-pressed="${k === ui.buy}">${v.label}</button>`).join("")}</div>
-        ${list.length ? `<ul class="h-list">${list.map((t) => `<li><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></li>`).join("")}</ul>`
-          : `<p class="meta">Для этого возраста пока ничего нет.</p>`}</section>`;
-    }
-
-    function ad() {
-      const t = tips.find((x) => x.ad);
-      if (!t) return "";
-      return `<aside class="h-ad"><span>Реклама</span><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
-        ${safeUrl(t.url) ? `<a class="h-btn" href="${esc(t.url)}" data-ext="1">${esc(t.example || "Подробнее")}</a>` : ""}</aside>`;
-    }
-
-    function experts() {
-      const advice = tips.filter((t) => t.author && !t.ad).slice(0, 2);
-      const people = (state.data.specialists || []).filter((s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], { interpreter: s.interpreter }) && districtOk(s.district)).slice(0, 6);
-      if (!advice.length && !people.length) return "";
-      return `<section class="h-experts">${head("Советуют специалисты", more("specialists", "Все специалисты"))}
-        ${advice.map((t) => `<article><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
-          <p class="h-author"><b>${esc(t.author)}</b>${t.authorRole ? ", " + esc(t.authorRole) : ""}</p></article>`).join("")}
-        ${people.length ? `<div class="h-people">${people.map((s) => `<button data-go="specialists"><b>${esc(s.specialty)}</b><span>${esc(s.name)}</span></button>`).join("")}</div>` : ""}
-      </section>`;
-    }
-
-    const body = dress() + growth() + events() + play() + buy() + ad() + experts();
-    return `<div class="home">${ages()}${body || `<div class="empty">Для этих фильтров пока ничего нет.</div>`}${cta("suggestPlace", "Предложить место или событие")}
-      <p class="h-foot">Советы общие и не заменяют врача. Если что-то беспокоит, обратитесь в вашу neuvola.</p></div>`;
+  const ICON = {
+    check: "M5 12.5l4.5 4.5L19 7.5", minus: "M6 12h12", plus: "M6 12h12M12 6v12", close: "M6 6l12 12M18 6L6 18",
+    prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7"
   };
+  const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
-  // Нажатия внутри главной. Возвращает true, если нужно перерисовать.
-  window.homeClick = function (el, api) {
-    const d = el.dataset;
-    if (d.weather) ui.weather = d.weather;
-    else if (d.buy) ui.buy = d.buy;
-    else if (d.play) ui.play++;
-    else if (d.stage) ui.stage = ui.shown + (d.stage === "next" ? 1 : -1);
-    else if (d.birth === "save") return saveNew(document.getElementById("birth").value, api);
-    else if (d.birth) ui.editBirth = true;
-    else if (d.homeage) {
-      // Возраст выбран вручную: показываем этап для него, а не по дате рождения.
-      const on = api.state.f.age.has(d.homeage);
-      [...api.state.f.age].forEach(api.toggleAge);
-      if (!on) api.toggleAge(d.homeage);
-      ui.play = 0; ui.stage = null;
-      if (!on && ui.birth && groupFor(monthsOld(ui.birth)) !== d.homeage) { ui.birth = ""; saveBirth(""); }
-    }
-    else return false;
-    return true;
-  };
-
-  function saveNew(value, api) {
-    const n = monthsOld(value);
-    if (n == null) return false;
-    ui.birth = value; ui.editBirth = false; ui.stage = null; ui.play = 0; saveBirth(value);
-    [...api.state.f.age].forEach(api.toggleAge);
-    api.toggleAge(groupFor(n));
-    return true;
+  // ---------- данные под ребёнка ----------
+  const tips = () => (api.state.data.tips || []).filter((t) => {
+    const n = monthsOld(child);
+    return n == null ? api.tipAgeOk(t) : (t.ageMinM || 0) <= n && (t.ageMaxM == null ? 999 : t.ageMaxM) >= n;
+  });
+  const own = () => tips().filter((t) => !t.ad && !t.author);
+  const span = (t) => (t.ageMaxM == null ? 216 : t.ageMaxM) - (t.ageMinM || 0);
+  const parts = (s) => String(s || "").split(/\s*[;\n]\s*/).filter(Boolean);
+  // «Что делать»: каждая строка «Коротко | подробно».
+  const todos = (t) => String(t.todo || "").split(/\n+/).filter(Boolean).map((x) => {
+    const [a, b] = x.split(/\s*\|\s*/); return { short: a, text: b || "" };
+  });
+  function dressTip() {
+    const w = WEATHER[ui.weather], known = monthsOld(child) != null;
+    return own().filter((t) => t.topic === "Одежда по погоде" && t.tMin != null && t.tMax != null && t.tMin <= w.lo && t.tMax >= w.hi)
+      .sort((a, b) => (known ? span(a) - span(b) : span(b) - span(a)))[0];
   }
-  // При открытии сразу подставляем возраст по сохранённой дате рождения.
-  window.homeStart = function (api) {
-    const n = monthsOld(ui.birth);
-    if (n != null) api.toggleAge(groupFor(n));
+  const stages = () => (api.state.data.tips || []).filter((t) => t.topic === "Развитие" && t.todo && t.ageMinM != null && !t.ad)
+    .sort((a, b) => a.ageMinM - b.ageMinM);
+  function stageNow() {
+    const n = monthsOld(child), list = stages();
+    return n == null || !list.length ? -1 : Math.max(0, list.reduce((k, t, i) => (t.ageMinM <= n ? i : k), 0));
+  }
+  const games = () => own().filter((t) => t.topic === "Игры и занятия");
+  const buyList = (k) => own().filter((t) => t.topic === "Купить заранее" && BUY[k].seasons.includes(t.season));
+  const advice = () => tips().filter((t) => t.author && !t.ad);
+  const people = () => (api.state.data.specialists || []).filter((s) => api.cityOk(s) || s.online).sort((a, b) => api.speaks(b) - api.speaks(a));
+
+  // ---------- главная ----------
+  function hero() {
+    const { esc } = api, n = monthsOld(child), w = WEATHER[ui.weather], t = dressTip();
+    const name = child && child.name;
+    const who = n == null ? `<button class="h-me" data-act="setup"><span class="h-ava">+</span><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button>`
+      : `<button class="h-me" data-act="setup" aria-label="Изменить данные ребёнка"><span class="h-ava">${esc((name || "Р")[0].toUpperCase())}</span><span><b>${esc(name || "Ваш ребёнок")}</b>${ageText(n)}</span></button>`;
+    const pram = n != null ? n < 12 : false;
+    const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
+    return `<section class="h-hero ${w.key}">${sky(w.key)}${who}
+      ${hasDress ? `<div class="h-temp"><h1><span>На прогулку</span><b aria-live="polite">${w.label}</b></h1>
+          <button data-act="colder" aria-label="Холоднее"${ui.weather ? "" : " disabled"}>${icon("minus")}</button><button data-act="warmer" aria-label="Теплее"${ui.weather < 3 ? "" : " disabled"}>${icon("plus")}</button></div>
+        <div class="h-look">${t ? `<button class="h-items" data-act="dress">${(parts(t.short).length ? parts(t.short) : [t.title]).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join("")}</button>` : `<p>Для этой погоды совета пока нет</p>`}
+        ${pram ? pramArt() : childArt(w.key)}</div>` : ""}
+    </section>`;
+  }
+
+  function planItems() {
+    const list = [], s = stages()[stageNow()], g = games();
+    if (s) { const td = todos(s), i = dayNo % td.length; list.push({ id: "grow", kind: "Развитие", title: td[i].short, act: "todo", arg: i, color: "green" }); }
+    if (g.length) list.push({ id: "game", kind: "Игра дня", title: g[dayNo % g.length].title, act: "game", arg: dayNo % g.length, color: "yellow" });
+    if (dressTip()) list.push({ id: "walk", kind: "Прогулка", title: "Выйти на улицу", act: "dress", arg: 0, color: "blue" });
+    return list;
+  }
+  function plan() {
+    const { esc } = api, list = planItems();
+    if (list.length < 2) return "";
+    const n = list.filter((x) => done.ids.includes(x.id)).length;
+    return `<section class="h-plan"><div class="h-head"><h2>План на сегодня</h2><span>${n === list.length ? "всё готово" : `${n} из ${list.length}`}</span></div>
+      <ul>${list.map((x) => { const on = done.ids.includes(x.id); return `<li class="${x.color}${on ? " on" : ""}">
+        <button class="h-do" data-act="${x.act}" data-arg="${x.arg}"><small>${x.kind}</small><b>${esc(x.title)}</b></button>
+        <button class="h-check" data-act="check" data-arg="${x.id}" aria-pressed="${on}" aria-label="Готово: ${esc(x.title)}">${icon("check")}</button></li>`; }).join("")}</ul></section>`;
+  }
+
+  function events() {
+    const { state, esc, safeUrl, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz } = api;
+    const t0 = Date.now(), seen = new Set();
+    const list = (state.data.events || [])
+      .filter((e) => new Date(e.start).getTime() >= t0)
+      .filter((e) => cityOk(e) && ageOk(e) && langOk(e.langs, { unknownOk: true }) && extraOk(e) && districtOk(e.district))
+      .sort((a, b) => new Date(a.start) - new Date(b.start))
+      .filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, 8);
+    if (!list.length) return "";
+    const part = (d, o) => new Date(d).toLocaleDateString("ru-RU", { ...o, timeZone: tz });
+    const today = dayKey(t0), tomorrow = dayKey(t0 + 864e5);
+    return `<section><div class="h-head"><h2>Куда сходить</h2><button class="more" data-go="events">Афиша</button></div>
+      <div class="h-scroll">${list.map((e, i) => {
+        const k = dayKey(e.start), when = k === today ? "сегодня" : k === tomorrow ? "завтра" : part(e.start, { weekday: "short" });
+        const price = e.free ? "бесплатно" : e.price && e.price.length < 14 ? e.price : e.price ? "платно" : "";
+        const inner = `<div class="h-cover c${i % 3}"><svg viewBox="0 0 224 104" aria-hidden="true">${COVERS[i % 3]}</svg><b>${part(e.start, { day: "numeric" })}</b><span>${part(e.start, { day: "numeric", month: "long" }).replace(/^\d+\s*/, "")}</span></div>
+          <h3>${esc(e.title)}</h3><p>${[`${when}, ${fmtTime(e.start)}`, price].filter(Boolean).map(esc).join(" · ")}</p>`;
+        return safeUrl(e.url) ? `<a class="h-event" href="${esc(e.url)}" data-ext="1">${inner}</a>` : `<div class="h-event">${inner}</div>`;
+      }).join("")}</div></section>`;
+  }
+
+  function tiles() {
+    const { esc } = api, s = stages()[stageNow()], b = buyList(ui.buy), a = advice()[0], p = people()[0], out = [];
+    if (s) out.push(`<button class="lilac" data-act="stage"><small>Сейчас</small><b>${esc(s.short || s.title)}</b></button>`);
+    if (b.length) out.push(`<button class="lime" data-act="buy"><small>Купить ${BUY[ui.buy].label.toLowerCase()}</small><b>${esc(b[0].short || b[0].title)}</b>${b.length > 1 ? `<em>и ещё ${b.length - 1}</em>` : ""}</button>`);
+    if (a) out.push(`<button class="paper" data-act="advice"><small>Советует ${esc(a.authorRole || a.author)}</small><b>${esc(a.short || a.title)}</b></button>`);
+    if (p) out.push(`<button class="ink" data-go="specialists"><small>${api.speaks(p) ? "На вашем языке" : "Специалисты"}</small><b>${esc(p.specialty)}</b>${people().length > 1 ? `<em>и другие рядом</em>` : ""}</button>`);
+    return out.length ? `<section class="h-tiles">${out.join("")}</section>` : "";
+  }
+
+  function ad() {
+    const { esc, safeUrl } = api, t = tips().find((x) => x.ad);
+    if (!t) return "";
+    const inner = `<small>Реклама</small><b>${esc(t.title)}</b><span>${esc(t.short || t.text)}</span>`;
+    return `<section>${safeUrl(t.url) ? `<a class="h-ad" href="${esc(t.url)}" data-ext="1">${inner}</a>` : `<div class="h-ad">${inner}</div>`}</section>`;
+  }
+
+  window.renderHome = function () {
+    if (!child && ui.step < 0) startSetup();
+    return `<div class="home">${hero()}<div class="h-body">${plan()}${events()}${tiles()}${ad()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
+
+  // ---------- подробности: шторка снизу ----------
+  let sheet = null;
+  function openSheet(html) {
+    if (!sheet) {
+      sheet = document.createElement("dialog");
+      sheet.className = "sheet";
+      sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+      document.body.appendChild(sheet);
+    }
+    sheet.innerHTML = `<div class="sheet-in"><button class="sheet-x" data-act="close" aria-label="Закрыть">${icon("close")}</button>${html}</div>`;
+    if (!sheet.open) sheet.showModal();
+  }
+  const all = (topic, text) => `<button class="h-btn wide" data-go="tips:${topic}">${text}</button>`;
+  const careful = `<p class="h-care">Дети развиваются в разном темпе. Если что-то беспокоит, спросите в neuvola.</p>`;
+
+  function stageSheet() {
+    const { esc } = api, list = stages(), i = ui.stage == null ? stageNow() : ui.stage, t = list[i];
+    openSheet(`<div class="h-step"><button data-act="stagePrev" aria-label="Младше"${i ? "" : " disabled"}>${icon("prev")}</button><h2>${esc(t.title.split(":")[0])}</h2><button data-act="stageNext" aria-label="Старше"${i < list.length - 1 ? "" : " disabled"}>${icon("next")}</button></div>
+      <p>${esc(t.text)}</p><h3>Что делать</h3><ul class="h-todo">${todos(t).map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>${careful}`);
+  }
+  function buySheet() {
+    const { esc } = api, list = buyList(ui.buy);
+    openSheet(`<h2>Купить заранее</h2><div class="h-switch" role="group" aria-label="К какой погоде">${Object.entries(BUY).map(([k, v]) =>
+      `<button data-act="buySide" data-arg="${k}" aria-pressed="${k === ui.buy}">${v.label}</button>`).join("")}</div>
+      ${list.length ? `<ul class="h-todo">${list.map((t) => `<li><b>${esc(t.title)}</b>${esc(t.text)}</li>`).join("")}</ul>` : "<p>Для этого возраста пока ничего нет.</p>"}`);
+  }
+
+  // ---------- знакомство ----------
+  function startSetup() {
+    ui.step = 0;
+    ui.draft = Object.assign({ name: "", y: "", m: "", d: "", city: "", langs: ["ru"] }, child || {});
+    drawSetup();
+  }
+  const cityArt = `<svg class="set-art" viewBox="0 0 320 170" aria-hidden="true"><circle cx="262" cy="42" r="26" fill="#e3f56b"/>
+    <path d="M16 60h66v110H16z" fill="#ff5a36"/><path d="M94 92h104v78H94z" fill="#fff"/><path d="M116 92a30 34 0 0 1 60 0z" fill="#5b45e0"/><path d="M144 34h4v28h-4z" fill="#17161d"/>
+    <path d="M210 104h94v66h-94z" fill="#17161d"/><path d="M210 104l47-34 47 34z" fill="#5b45e0"/>
+    <g fill="#17161d"><path d="M30 76h14v18H30zM54 76h14v18H54zM30 108h14v18H30zM54 108h14v18H54zM108 112h12v26h-12zM172 112h12v26h-12z"/></g><path d="M132 170v-34a14 14 0 0 1 28 0v34z" fill="#ff5a36"/><path d="M226 122h20v20h-20zM268 122h20v20h-20z" fill="#e3f56b"/></svg>`;
+  const talkArt = `<svg class="set-art" viewBox="0 0 320 170" aria-hidden="true" font-family="Onest, sans-serif" font-weight="600" font-size="30">
+    <path d="M36 4h112a36 36 0 0 1 0 72H0V40A36 36 0 0 1 36 4z" fill="#ff5a36"/><text x="92" y="50" text-anchor="middle" fill="#17161d">Привет</text>
+    <path d="M220 48h64a36 36 0 0 1 36 36v36H220a36 36 0 0 1 0-72z" fill="#17161d"/><text x="252" y="94" text-anchor="middle" fill="#fff">Moi</text>
+    <path d="M66 96h86a36 36 0 0 1 0 72H30v-36a36 36 0 0 1 36-36z" fill="#e3f56b"/><text x="108" y="142" text-anchor="middle" fill="#17161d">Hello</text></svg>`;
+
+  function drawSetup() {
+    const { esc } = api, d = ui.draft;
+    let box = document.getElementById("setup");
+    if (!box) { box = document.createElement("div"); box.id = "setup"; document.body.appendChild(box); document.body.classList.add("in-setup"); }
+    const opts = (from, to, pick, label, name) => { let h = `<option value="">${label}</option>`; const up = to >= from;
+      for (let v = from; up ? v <= to : v >= to; up ? v++ : v--) h += `<option value="${v}"${v === pick ? " selected" : ""}>${name ? name(v) : v}</option>`; return h; };
+    const step = [
+      () => `<div class="set-pic">${pramArt()}${childArt("winter")}</div><h1>Кто у вас растёт?</h1>
+        <label for="s-name">Имя</label><input id="s-name" type="text" maxlength="20" autocomplete="off" value="${esc(d.name)}" placeholder="Можно не указывать">
+        <span class="set-label" id="s-born">Дата рождения</span><div class="set-date" role="group" aria-labelledby="s-born">
+          <select id="s-d" aria-label="День">${opts(1, 31, d.d, "День")}</select><select id="s-m" aria-label="Месяц">${opts(1, 12, d.m, "Месяц", (v) => MONTHS[v - 1])}</select><select id="s-y" aria-label="Год">${opts(now.getFullYear(), now.getFullYear() - 12, d.y, "Год")}</select></div>
+        <p class="set-err" role="alert"></p>`,
+      () => `${cityArt}<h1>Где вы живёте?</h1><div class="set-opts">${CITIES.map(([v, l]) => `<button data-act="city" data-arg="${v}" aria-pressed="${d.city === v}">${l}</button>`).join("")}</div>`,
+      () => `${talkArt}<h1>На каких языках вам удобно?</h1><div class="set-opts two">${LANGS.map(([v, l]) => `<button data-act="lang" data-arg="${v}" aria-pressed="${d.langs.includes(v)}">${l}</button>`).join("")}</div>`
+    ][ui.step]();
+    box.className = "s" + ui.step;
+    box.innerHTML = `<div class="set-in"><div class="set-top">${ui.step ? `<button data-act="setBack" aria-label="Назад">${icon("prev")}</button>` : `<span></span>`}
+      <div class="set-dots" role="img" aria-label="Шаг ${ui.step + 1} из 3">${[0, 1, 2].map((i) => `<i class="${i <= ui.step ? "on" : ""}"></i>`).join("")}</div>
+      <button class="set-skip" data-act="setSkip">${child ? "Закрыть" : "Пропустить"}</button></div>
+      <div class="set-main">${step}</div>
+      <div class="set-foot"><button class="h-btn wide" data-act="setNext"${ui.step === 1 && !d.city ? " disabled" : ""}>${ui.step < 2 ? "Дальше" : "Готово"}</button>
+      <p>Ответы останутся только в вашем телефоне</p></div></div>`;
+  }
+  function endSetup() {
+    ui.step = -1; ui.draft = null; ui.stage = null;
+    const box = document.getElementById("setup"); if (box) box.remove();
+    document.body.classList.remove("in-setup");
+    window.scrollTo(0, 0);
+  }
+  function readStep() {
+    const d = ui.draft, val = (id) => document.getElementById(id).value;
+    d.name = val("s-name").trim(); ["d", "m", "y"].forEach((k) => { d[k] = Number(val("s-" + k)) || ""; });
+    const real = d.y && d.m && d.d && new Date(d.y, d.m - 1, d.d).getDate() === d.d;
+    const bad = !d.y || !d.m || !d.d ? "Выберите день, месяц и год" : !real ? "Такой даты нет, проверьте день" : monthsOld(d) == null ? "Проверьте дату: приложение для детей до 12 лет" : "";
+    document.querySelector(".set-err").textContent = bad;
+    return !bad;
+  }
+  // Ответы включают фильтры города и возраста во всём приложении.
+  function applyChild() {
+    const n = monthsOld(child);
+    api.setFilter("age", n == null ? [] : [groupFor(n)]);
+    if (child && child.city) api.setFilter("city", [child.city]);
+  }
+  window.homeLangs = () => (child && child.langs) || [];
+  window.homeStart = function (a) { api = a; if (child) applyChild(); };
+
+  const ACT = {
+    setup: startSetup,
+    setBack: () => { ui.step--; drawSetup(); },
+    setSkip: () => { if (!child) { child = { skipped: true, langs: [] }; save("mt_child", child); } endSetup(); api.render(); },
+    setNext: () => {
+      if (ui.step === 0 && !readStep()) return;
+      if (ui.step < 2) { ui.step++; drawSetup(); return; }
+      child = Object.assign({}, ui.draft, { skipped: false }); save("mt_child", child); applyChild(); endSetup(); api.render();
+    },
+    city: (v) => { ui.draft.city = v; drawSetup(); },
+    lang: (v) => { const l = ui.draft.langs; ui.draft.langs = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); drawSetup(); },
+    colder: () => { ui.weather = Math.max(0, ui.weather - 1); api.render(); },
+    warmer: () => { ui.weather = Math.min(3, ui.weather + 1); api.render(); },
+    check: (id) => { done.ids = done.ids.includes(id) ? done.ids.filter((x) => x !== id) : done.ids.concat(id); save("mt_done", done); api.render(); },
+    dress: () => { const t = dressTip(); openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${all("Одежда по погоде", "Все советы по одежде")}`); },
+    todo: (i) => { const x = todos(stages()[stageNow()])[i]; openSheet(`<h2>${api.esc(x.short)}</h2><p>${api.esc(x.text)}</p>${careful}<button class="h-btn wide" data-act="stage">Что ещё в этом возрасте</button>`); },
+    game: (i) => { const t = games()[i]; openSheet(`${playArt}<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${games().length > 1 ? `<button class="h-btn wide" data-act="game" data-arg="${(+i + 1) % games().length}">Другая игра</button>` : ""}`); },
+    stage: () => { ui.stage = null; stageSheet(); },
+    stagePrev: () => { ui.stage = (ui.stage == null ? stageNow() : ui.stage) - 1; stageSheet(); },
+    stageNext: () => { ui.stage = (ui.stage == null ? stageNow() : ui.stage) + 1; stageSheet(); },
+    buy: buySheet,
+    buySide: (k) => { ui.buy = k; buySheet(); api.render(); },
+    advice: () => { const t = advice()[0]; openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p><p class="h-by"><b>${api.esc(t.author)}</b>${t.authorRole ? ", " + api.esc(t.authorRole) : ""}</p><button class="h-btn wide" data-go="specialists">Все специалисты</button>`); },
+    close: () => sheet.close()
+  };
+  document.addEventListener("input", (ev) => {
+    const err = ev.target.closest("#setup") && document.querySelector(".set-err");
+    if (err) err.textContent = "";
+  });
+  document.addEventListener("click", (ev) => {
+    const go = ev.target.closest("[data-go]");
+    if (go) { if (sheet && sheet.open) sheet.close(); api.go(go.dataset.go); return; }
+    const b = ev.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    const { act, arg } = b.dataset;
+    ACT[act](arg);
+    if (!b.isConnected) { // после перерисовки возвращаем фокус на ту же кнопку
+      const again = document.querySelector(`[data-act="${act}"]${arg != null ? `[data-arg="${CSS.escape(arg)}"]` : ""}`);
+      if (again && !["setNext", "setSkip", "setBack"].includes(act)) again.focus({ preventScroll: true });
+    }
+  });
 })();

@@ -183,7 +183,7 @@ def map_tip(f):
         "ageMinM": num(f.get("Возраст от (мес)")), "ageMaxM": num(f.get("Возраст до (мес)")),
         "season": first(f.get("Сезон")), "tMin": num(f.get("Температура от")), "tMax": num(f.get("Температура до")),
         "example": text(f.get("Пример (бренд/товар)")), "url": text(f.get("Ссылка")), "ad": yes(f.get("Реклама")),
-        "todo": text(f.get("Что делать")), "author": text(f.get("Автор")), "authorRole": text(f.get("Кто автор")),
+        "short": text(f.get("Кратко")), "todo": text(f.get("Что делать")), "author": text(f.get("Автор")), "authorRole": text(f.get("Кто автор")),
     }
 
 

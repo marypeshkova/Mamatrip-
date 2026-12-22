@@ -3,7 +3,10 @@
 
   const CFG = window.MAMATRIP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("#cdc3ff"); tg.setBackgroundColor("#f3f2f7"); } catch (e) { /* старая версия Telegram */ }
+  }
 
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
@@ -127,7 +130,7 @@
   function renderSpecialists() {
     const list = (state.data.specialists || [])
       .filter((s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], { interpreter: s.interpreter }) && districtOk(s.district))
-      .sort((a, b) => String(a.specialty).localeCompare(String(b.specialty), "ru"));
+      .sort((a, b) => speaks(b) - speaks(a) || String(a.specialty).localeCompare(String(b.specialty), "ru"));
     const note = `<div class="notice">Специалисты сами отвечают за свои услуги. Мы проверяем, что человек настоящий, а для регулируемых профессий смотрим реестр Valvira.</div>`;
     if (!list.length) return note + empty("Под эти фильтры специалистов пока нет.") + cta("joinSpecialist", "Я специалист — добавить анкету");
     return note + list.map((s) => {
@@ -156,7 +159,8 @@
 
   function renderNannies() {
     const list = (state.data.nannies || [])
-      .filter((n) => cityOk(n) && ageOk(n) && langOk([...(n.langs || []), ...(n.langsBasic || [])]) && districtOk(n.districts || []));
+      .filter((n) => cityOk(n) && ageOk(n) && langOk([...(n.langs || []), ...(n.langsBasic || [])]) && districtOk(n.districts || []))
+      .sort((a, b) => speaks(b) - speaks(a));
     const note = `<div class="notice"><b>Как устроен раздел.</b> MamaTrip — каталог, а не агентство: вы договариваетесь с няней напрямую. Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</div>`;
     if (!list.length) return note + empty("Под эти фильтры нянь пока нет.") + cta("joinNanny", "Я няня — добавить анкету");
     return note + list.map((n) => {
@@ -210,15 +214,13 @@
     for (const t of list) {
       if (!state.topic && t.topic !== cur) { cur = t.topic; html += `<div class="section-title">${esc(cur || "Разное")}</div>`; }
       const temp = t.tMin != null || t.tMax != null ? `${t.tMin ?? ""}…${t.tMax ?? ""} °C` : "";
-      html += `<article class="card">
-        ${t.ad ? '<span class="tag ad">Реклама</span>' : ""}
-        <h3>${esc(t.title)}</h3>
+      html += `<details class="card tip"><summary>${t.ad ? '<span class="tag ad">Реклама</span>' : ""}<h3>${esc(t.title)}</h3></summary>
         ${t.author ? `<div class="meta">Советует ${esc(t.author)}${t.authorRole ? ", " + esc(t.authorRole) : ""}</div>` : ""}
         <div class="meta">${[ageLabelM(t), t.season, temp].filter(Boolean).map(esc).join(" · ")}</div>
         ${t.text ? `<p>${esc(t.text)}</p>` : ""}
-        ${t.todo ? `<p><b>Что делать.</b> ${esc(t.todo.replace(/\n+/g, " "))}</p>` : ""}
+        ${t.todo ? `<p><b>Что делать.</b> ${esc(t.todo.split(/\n+/).map((x) => x.split("|").pop().trim()).join(" "))}</p>` : ""}
         ${t.example ? `<p class="meta">Например: ${safeUrl(t.url) ? `<a href="${esc(t.url)}" data-ext="1">${esc(t.example)}</a>` : esc(t.example)}</p>` : ""}
-      </article>`;
+      </details>`;
     }
     return html + `<p class="meta">Советы общие и не заменяют врача. Если что-то в развитии или здоровье ребёнка беспокоит, обратитесь в вашу neuvola.</p>`;
   }
@@ -235,22 +237,29 @@
   function cta(key, text) { const l = cfgLink(key, text); return l ? `<div class="cta">${l}</div>` : ""; }
 
   // ---------- render ----------
-  const homeApi = { state, esc, safeUrl, tipAgeOk, ageLabelM, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, toggleAge };
-  function toggleAge(v) {
-    const set = state.f.age;
-    set.has(v) ? set.delete(v) : set.add(v);
-    document.querySelectorAll('.chips[data-filter="age"] button').forEach((b) => b.classList.toggle("on", set.has(b.dataset.value)));
+  // Говорит ли человек на языке, выбранном при знакомстве.
+  const speaks = (p) => { const l = [...(p.langs || []), ...(p.langsBasic || [])]; return Number(window.homeLangs().some((x) => l.includes(x))); };
+  function setFilter(name, values) {
+    state.f[name] = new Set(values);
+    document.querySelectorAll(`.chips[data-filter="${name}"] button`).forEach((b) => b.classList.toggle("on", state.f[name].has(b.dataset.value)));
+    if (name === "city") localStorage.setItem("mt_city", JSON.stringify(values));
   }
+  function go(target) {
+    const [where, topic] = target.split(":");
+    if (SUBS[where]) { state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
+  }
+  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, setFilter, go, render: () => render() };
   function openTab(tab) {
     state.tab = tab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
     window.scrollTo(0, 0); render();
     if (window.plausible) window.plausible("tab", { props: { tab } });
   }
-  const VIEWS = { home: () => window.renderHome(homeApi), events: renderEvents, places: renderPlaces, moms: renderMoms };
+  const VIEWS = { home: () => window.renderHome(), events: renderEvents, places: renderPlaces, moms: renderMoms };
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
+    document.body.classList.toggle("on-home", state.tab === "home");
     view.innerHTML = VIEWS[state.tab]();
     const n = state.f.city.size + state.f.age.size + state.f.lang.size + state.f.extra.size + (state.f.district ? 1 : 0) + (state.f.interpreter ? 1 : 0);
     const badge = document.getElementById("filterCount");
@@ -280,18 +289,6 @@
     document.getElementById("district").value = ""; render();
   });
   document.getElementById("view").addEventListener("click", (ev) => {
-    const go = ev.target.closest("button[data-go]");
-    if (go) {
-      const [where, topic] = go.dataset.go.split(":");
-      if (SUBS[where]) { state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
-      return;
-    }
-    const btn = ev.target.closest(".home button");
-    if (btn) {
-      const [key, val] = Object.entries(btn.dataset)[0];
-      if (window.homeClick(btn, homeApi)) { render(); const again = document.querySelector(`.home [data-${key}="${val}"]`); if (again) again.focus({ preventScroll: true }); }
-      return;
-    }
     const sub = ev.target.closest("button[data-sub]");
     if (sub) { state.sub = sub.dataset.sub; render(); return; }
     const top = ev.target.closest("button[data-topic]");
