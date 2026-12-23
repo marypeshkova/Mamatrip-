@@ -4,6 +4,10 @@
 Источники:
   1. Airtable (места, события, специалисты, няни, советы) — только записи со статусом «Опубликовано».
   2. Открытый API событий Хельсинки и Эспоо (Linked Events) — детские события на 14 дней вперёд.
+     Картинки событий уменьшаются и складываются в data/img (нужен Pillow, без него картинок не будет).
+
+Погода (Норвежский метеоинститут, CC BY 4.0) складывается в data/weather.json для списка городов.
+Приложение само выбирает ближайший город, поэтому координаты мамы никуда не уходят из телефона.
 
 Переменные окружения:
   AIRTABLE_TOKEN    — личный токен Airtable только на чтение (data.records:read)
@@ -11,15 +15,25 @@
 Без них скрипт соберёт только события города.
 """
 import datetime as dt
+import hashlib
 import html
+import io
 import json
 import os
 import re
 import sys
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    Image = None
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "data.json")
+WEATHER_OUT = os.path.join(os.path.dirname(OUT), "weather.json")
+IMG_DIR = os.path.join(os.path.dirname(OUT), "img")
 TABLES = {
     "places": os.getenv("T_PLACES", "Места"),
     "events": os.getenv("T_EVENTS", "События"),
@@ -137,6 +151,14 @@ def map_place(f):
     }
 
 
+def picture(v):
+    """Картинка из Airtable: загруженный файл или ссылка. Возвращает (постоянный ключ, адрес)."""
+    if isinstance(v, list) and v and isinstance(v[0], dict):
+        return v[0].get("id") or v[0].get("url"), v[0].get("url")
+    url = text(v)
+    return (url, url) if url else None
+
+
 def map_event(f):
     return {
         "id": f["_id"], "city": cities(f.get("Город")), "title": text(f.get("Название")), "description": text(f.get("Описание"))[:300],
@@ -145,6 +167,7 @@ def map_event(f):
         "ageMin": num(f.get("Возраст от")), "ageMax": num(f.get("Возраст до")),
         "langs": langs(f.get("Язык события")), "where": WHERE.get(first(f.get("Где")).lower(), ""),
         "url": text(f.get("Ссылка")), "amenities": as_list(f.get("Удобства")), "source": "manual",
+        "_img": picture(f.get("Картинка")),
     }
 
 
@@ -184,6 +207,7 @@ def map_tip(f):
         "season": first(f.get("Сезон")), "tMin": num(f.get("Температура от")), "tMax": num(f.get("Температура до")),
         "example": text(f.get("Пример (бренд/товар)")), "url": text(f.get("Ссылка")), "ad": yes(f.get("Реклама")),
         "short": text(f.get("Кратко")), "todo": text(f.get("Что делать")), "author": text(f.get("Автор")), "authorRole": text(f.get("Кто автор")),
+        "_img": picture(f.get("Картинка")),
     }
 
 
@@ -203,6 +227,15 @@ def pick(d, *langs_order):
 
 def strip_html(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def event_picture(e):
+    """Первая картинка, которую разрешено показывать рядом с событием, и её автор."""
+    for i in e.get("images") or []:
+        if i.get("license") in ("cc_by", "event_only") and i.get("url"):
+            who = re.sub(r"^\s*(kuva|photo|foto|valokuva)\s*:\s*", "", i.get("photographer_name") or "", flags=re.I)
+            return (i["url"], i["url"]), who.strip()[:80] if len(who.strip()) > 2 else ""
+    return None, ""
 
 
 def city_events():
@@ -228,8 +261,9 @@ def city_events():
             offers = e.get("offers") or [{}]
             hood = next((pick(x.get("name"), "fi") for x in loc.get("divisions", []) if x.get("type") == "neighborhood"), "")
             pos = (loc.get("position") or {}).get("coordinates") or [None, None]
+            img, photo = event_picture(e)
             out.append({
-                "id": e.get("id"), "title": name,
+                "id": e.get("id"), "title": name, "_img": img, "photo": photo,
                 "city": cities(pick(loc.get("address_locality"), "fi", "sv")),
                 "description": strip_html(pick(e.get("short_description"), "en", "fi", "sv"))[:300],
                 "start": e.get("start_time"), "end": e.get("end_time"),
@@ -247,7 +281,115 @@ def city_events():
     return out
 
 
+# ---------- картинки ----------
+def add_images(items):
+    """Делает из больших фотографий лёгкие обложки. Уже готовые не скачивает, лишние удаляет."""
+    os.makedirs(IMG_DIR, exist_ok=True)
+    used, failed = set(), set()
+    for x in items:
+        key, url = x.pop("_img", None) or (None, None)
+        if not url or not re.match(r"https?://", url):
+            continue
+        name = hashlib.sha1(key.encode()).hexdigest()[:16] + ".webp"
+        path = os.path.join(IMG_DIR, name)
+        if name in failed:
+            continue
+        if not os.path.exists(path) and not make_cover(url, path):
+            failed.add(name)
+            continue
+        used.add(name)
+        x["img"] = f"data/img/{name}"
+    for name in os.listdir(IMG_DIR):
+        if name.endswith(".webp") and name not in used:
+            os.remove(os.path.join(IMG_DIR, name))
+
+
+def make_cover(url, path):
+    if Image is None:
+        return False
+    try:
+        req = urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#+,;@"), headers={"User-Agent": "mamatrip-build"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read(15_000_000)
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+        ImageOps.fit(img, (560, 330), centering=(0.5, 0.4)).save(path, "WEBP", quality=72)
+        return True
+    except Exception as e:  # одна битая картинка не должна ломать сборку
+        print(f"Картинка не загрузилась: {url}: {e}", file=sys.stderr)
+        return False
+
+
+# ---------- погода ----------
+MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+TZ = ZoneInfo("Europe/Helsinki")
+POINTS = [
+    ("Helsinki", "Хельсинки", 60.17, 24.94), ("Espoo", "Эспоо", 60.21, 24.66), ("Hämeenlinna", "Хямеенлинна", 60.99, 24.46),
+    ("", "Вантаа", 60.29, 25.04), ("", "Кирконумми", 60.12, 24.44), ("", "Ярвенпяа", 60.47, 25.09), ("", "Порвоо", 60.39, 25.66),
+    ("", "Хювинкяа", 60.63, 24.86), ("", "Лохья", 60.25, 24.07), ("", "Лахти", 60.98, 25.66), ("", "Тампере", 61.50, 23.76),
+    ("", "Турку", 60.45, 22.27), ("", "Пори", 61.49, 21.80), ("", "Котка", 60.47, 26.95), ("", "Лаппеенранта", 61.06, 28.19),
+    ("", "Миккели", 61.69, 27.27), ("", "Йювяскюля", 62.24, 25.75), ("", "Вааса", 63.10, 21.62), ("", "Куопио", 62.89, 27.68),
+    ("", "Йоэнсуу", 62.60, 29.76), ("", "Оулу", 65.01, 25.47), ("", "Рованиеми", 66.50, 25.73),
+]
+
+
+def feels(t, wind):
+    """Ощущаемая температура с учётом ветра (обычная формула для холода)."""
+    kmh = wind * 3.6
+    if t > 10 or kmh < 4.8:
+        return t
+    return 13.12 + 0.6215 * t - 11.37 * kmh ** 0.16 + 0.3965 * t * kmh ** 0.16
+
+
+def forecast(series, now, old_days):
+    """Почасовой прогноз на двое суток и по одной строке на день. Прошедшие дни берём из прошлого файла."""
+    hours, by_day = [], {}
+    for x in series:
+        at = dt.datetime.fromisoformat(x["time"].replace("Z", "+00:00")).astimezone(TZ)
+        d = x["data"]
+        now_ = d["instant"]["details"]
+        ahead = d.get("next_1_hours") or d.get("next_6_hours") or {}
+        t = now_["air_temperature"]
+        row = {"t": t, "f": feels(t, now_.get("wind_speed", 0)), "s": (ahead.get("summary") or {}).get("symbol_code", ""),
+               "mm": (ahead.get("details") or {}).get("precipitation_amount", 0)}
+        if "next_1_hours" in d and len(hours) < 48:
+            hours.append({"h": x["time"], "t": round(t), "f": round(row["f"]), "s": row["s"]})
+        if 8 <= at.hour <= 20:  # время прогулок
+            by_day.setdefault(at.date().isoformat(), []).append(row)
+    today = now.date().isoformat()
+    days = {d["d"]: d for d in old_days if d["d"] < today or (d["d"] == today and now.hour >= 11)}
+    for day, rows in by_day.items():
+        if day not in days:
+            mean = lambda k: round(sum(r[k] for r in rows) / len(rows), 1)
+            days[day] = {"d": day, "t": mean("t"), "f": mean("f"), "wet": sum(r["mm"] for r in rows) >= 1}
+    return hours, [days[k] for k in sorted(days)][-24:]
+
+
+def build_weather():
+    now = dt.datetime.now(TZ)
+    try:
+        with open(WEATHER_OUT, encoding="utf-8") as fh:
+            old = {p["name"]: p for p in json.load(fh)["points"]}
+    except (OSError, ValueError, KeyError):
+        old = {}
+    points = []
+    for city, name, lat, lon in POINTS:
+        try:
+            series = get_json(f"{MET_URL}?lat={lat}&lon={lon}")["properties"]["timeseries"]
+            hours, days = forecast(series, now, old.get(name, {}).get("days", []))
+            points.append({"city": city, "name": name, "lat": lat, "lon": lon, "hours": hours, "days": days})
+        except Exception as e:
+            print(f"Погода: {name}: {e}", file=sys.stderr)
+            if name in old:
+                points.append(old[name])
+    if points:
+        os.makedirs(os.path.dirname(WEATHER_OUT), exist_ok=True)
+        with open(WEATHER_OUT, "w", encoding="utf-8") as fh:
+            json.dump({"updated": now.isoformat(timespec="minutes"), "source": "MET Norway, CC BY 4.0", "points": points}, fh, ensure_ascii=False, separators=(",", ":"))
+    print({"weather": len(points)})
+
+
 def main():
+    build_weather()
     data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}
     data["places"] = [map_place(f) for f in airtable_rows(TABLES["places"])]
     data["specialists"] = [map_specialist(f) for f in airtable_rows(TABLES["specialists"]) if consent_ok(f)]
@@ -258,6 +400,7 @@ def main():
     if total == 0 and os.path.exists(OUT):
         print("Ничего не получили — оставляем прежние данные.", file=sys.stderr)
         return
+    add_images(data["events"] + data["tips"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)

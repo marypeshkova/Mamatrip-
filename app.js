@@ -10,15 +10,21 @@
 
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
-  const TOPICS = ["Одежда по погоде", "Развитие", "Игры и занятия", "Игрушки и развивашки", "Купить заранее"];
-  const SUBS = { tips: "Советы", specialists: "Специалисты", nannies: "Няни" };
+  const TOPICS = ["Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", "Игрушки и развивашки", "Купить заранее"];
+  const SUBS = { tips: "Советы", specialists: "Специалисты и няни" };
+  const NANNY = "Няня";
+  // Теги раздела. Специальность из таблицы, которой здесь нет, добавится сама.
+  const KINDS = [NANNY, "Логопед", "Психолог", "Педиатр", "Консультант по сну", "Грудное вскармливание", "Дефектолог", "Физиотерапевт", "Эрготерапевт", "Массажист", "Детский стоматолог", "Репетитор"];
 
   const state = {
     tab: "home",
     sub: "tips",
     when: "all",
     topic: "",
+    kinds: new Set(),
+    allKinds: false,
     data: null,
+    weather: null,
     f: { city: new Set(JSON.parse(localStorage.getItem("mt_city") || "[]")), age: new Set(), lang: new Set(), extra: new Set(), district: "", interpreter: false }
   };
 
@@ -97,9 +103,9 @@
     const age = e.ageMin != null || e.ageMax != null ? `${e.ageMin ?? 0}–${e.ageMax ?? "…"} лет` : "";
     const time = ongoing ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}`
       : fmtTime(e.start) + (e.end && dayKey(e.end) === dayKey(e.start) ? "–" + fmtTime(e.end) : "");
-    return `<article class="card">
-        <h3>${esc(e.title)}</h3>
-        <div class="meta">${[time, e.place, e.district].filter(Boolean).map(esc).join(" · ")}</div>
+    return `<article class="card event">
+        <div class="event-top"><div><h3>${esc(e.title)}</h3>
+        <div class="meta">${[time, e.place, e.district].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(e, e.title, "", "event-pic")}</div>
         ${e.description ? `<p>${esc(e.description)}</p>` : ""}
         <div class="tags">
           ${e.free ? '<span class="tag good">бесплатно</span>' : e.price && !safeUrl(e.price) ? `<span class="tag">${esc(e.price)}</span>` : ""}
@@ -107,7 +113,8 @@
           ${(e.langs || []).length ? `<span class="tag">язык: ${esc(langList(e.langs))}</span>` : ""}
           ${e.where === "outdoor" ? '<span class="tag">на улице</span>' : e.where === "indoor" ? '<span class="tag">в помещении</span>' : ""}
         </div>
-        <div class="actions">${link(e.url, "Подробнее")}${mapLink(e)}</div>
+        <div class="actions">${link(e.url, "Подробнее")}${mapLink(e)}${window.homePlus(e)}</div>
+        ${e.img && (e.photo || "").length > 2 ? `<div class="meta photo-by">Фото: ${esc(e.photo)}</div>` : ""}
       </article>`;
   }
   function placeCard(p) {
@@ -157,15 +164,32 @@
     return nav + html + cta("suggestPlace", "Знаете, куда ещё сходить? Предложить");
   }
 
-  function renderSpecialists() {
-    const list = (state.data.specialists || [])
-      .filter((s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], { interpreter: s.interpreter }) && districtOk(s.district))
-      .sort((a, b) => speaks(b) - speaks(a) || String(a.specialty).localeCompare(String(b.specialty), "ru"));
-    const note = `<div class="notice">Специалисты сами отвечают за свои услуги. Мы проверяем, что человек настоящий, а для регулируемых профессий смотрим реестр Valvira.</div>`;
-    if (!list.length) return note + empty("Под эти фильтры специалистов пока нет.") + cta("joinSpecialist", "Я специалист — добавить анкету");
-    return note + list.map((s) => {
-      const langMatch = !state.f.lang.size || [...state.f.lang].some((l) => (s.langs || []).concat(s.langsBasic || []).includes(l));
-      return `<article class="card">
+  // Специалисты и няни в одном списке, выбор по тегам.
+  const kindOf = (s) => (s.nanny ? NANNY : KINDS.find((k) => k.toLowerCase() === String(s.specialty).toLowerCase()) || s.specialty || "Другое");
+  function allPeople() {
+    return (state.data.specialists || []).concat((state.data.nannies || []).map((n) => ({ ...n, nanny: true, specialty: NANNY })));
+  }
+  function renderPeople() {
+    const fits = (s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], s.nanny ? undefined : { interpreter: s.interpreter })
+      && (s.nanny ? ageOk(s) && districtOk(s.districts || []) : districtOk(s.district));
+    const everyone = allPeople(), here = everyone.filter(fits), count = (k) => here.filter((s) => kindOf(s) === k).length;
+    const kinds = [...new Set([...KINDS, ...everyone.map(kindOf)])].sort((a, b) => Boolean(count(b)) - Boolean(count(a)));
+    const shown = state.allKinds ? kinds : kinds.filter((k, i) => i < 7 || state.kinds.has(k));
+    const list = here.filter((s) => !state.kinds.size || state.kinds.has(kindOf(s)))
+      .sort((a, b) => speaks(b) - speaks(a) || kindOf(a).localeCompare(kindOf(b), "ru"));
+    const nannies = state.kinds.has(NANNY);
+    const nav = `<div class="kinds"><button data-kind="" aria-pressed="${!state.kinds.size}">Все</button>${shown.map((k) =>
+      `<button data-kind="${esc(k)}" aria-pressed="${state.kinds.has(k)}">${esc(k)}${count(k) ? ` <small>${count(k)}</small>` : ""}</button>`).join("")}
+      ${kinds.length > 7 ? `<button class="kinds-more" data-kinds-more aria-expanded="${state.allKinds}">${state.allKinds ? "Свернуть" : "Ещё"}</button>` : ""}</div>`;
+    const note = `<details class="notice"${nannies ? " open" : ""}><summary>Что мы проверяем</summary>
+      <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги. Мы проверяем, что человек настоящий, а для регулируемых профессий смотрим реестр Valvira.</p>
+      <p><b>Няни.</b> Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</p></details>`;
+    return nav + note + (list.map((s) => (s.nanny ? nannyCard(s) : specialistCard(s))).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
+      + interpreterHelp() + cta("joinSpecialist", "Я специалист: добавить анкету") + cta("joinNanny", "Я няня: добавить анкету");
+  }
+  function specialistCard(s) {
+    const langMatch = !state.f.lang.size || [...state.f.lang].some((l) => (s.langs || []).concat(s.langsBasic || []).includes(l));
+    return `<article class="card">
         <h3>${esc(s.name)}</h3>
         <div class="meta">${esc(s.specialty || "")}${s.district ? " · " + esc(s.district) : ""}${s.online ? " · онлайн" : ""}${s.price ? " · от " + esc(s.price) : ""}</div>
         ${s.about ? `<p>${esc(s.about)}</p>` : ""}
@@ -179,7 +203,6 @@
         </div>
         <div class="actions">${link(s.url, "Сайт / запись")}${s.contact ? `<span class="btn">${esc(s.contact)}</span>` : ""}</div>
       </article>`;
-    }).join("") + interpreterHelp() + cta("joinSpecialist", "Я специалист — добавить анкету");
   }
 
   function interpreterHelp() {
@@ -187,17 +210,11 @@
     return `<div class="notice"><b>Если нужен переводчик.</b> Можно прийти с подругой или родственником, который знает язык, или нанять платного устного переводчика. В городских службах (neuvola и др.) переводчика обычно организует сама служба: скажите об этом при записи.</div>`;
   }
 
-  function renderNannies() {
-    const list = (state.data.nannies || [])
-      .filter((n) => cityOk(n) && ageOk(n) && langOk([...(n.langs || []), ...(n.langsBasic || [])]) && districtOk(n.districts || []))
-      .sort((a, b) => speaks(b) - speaks(a));
-    const note = `<div class="notice"><b>Как устроен раздел.</b> MamaTrip — каталог, а не агентство: вы договариваетесь с няней напрямую. Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</div>`;
-    if (!list.length) return note + empty("Под эти фильтры нянь пока нет.") + cta("joinNanny", "Я няня — добавить анкету");
-    return note + list.map((n) => {
+  function nannyCard(n) {
       const b = n.badges || {};
       return `<article class="card">
         <h3>${esc(n.name)}</h3>
-        <div class="meta">${esc((n.districts || []).join(", "))}${n.experience ? " · опыт " + esc(n.experience) + " лет" : ""}${n.rate ? " · " + esc(n.rate) + " €/ч" : ""}</div>
+        <div class="meta">${[NANNY, ...(n.districts || [])].map(esc).join(" · ")}${n.experience ? " · опыт (лет): " + esc(n.experience) : ""}${n.rate ? " · " + esc(n.rate) + " €/ч" : ""}</div>
         <div class="tags">
           ${(n.langs || []).length ? `<span class="tag">свободно: ${esc(langList(n.langs))}</span>` : ""}
           ${(n.langsBasic || []).length ? `<span class="tag">базово: ${esc(langList(n.langsBasic))}</span>` : ""}
@@ -211,7 +228,6 @@
         ${n.mode ? `<p class="meta">${esc(n.mode === "Предприниматель" ? "Работает как предприниматель (Y-tunnus)." : "Если платите напрямую, работодатель — семья.")}</p>` : ""}
         <div class="actions">${n.contact ? `<span class="btn">${esc(n.contact)}</span>` : ""}${cfgLink("report", "Пожаловаться")}</div>
       </article>`;
-    }).join("") + cta("joinNanny", "Я няня — добавить анкету");
   }
 
   function tipAgeOk(t) {
@@ -258,7 +274,7 @@
   function renderMoms() {
     const nav = `<div class="subnav">${Object.entries(SUBS).map(([k, v]) =>
       `<button data-sub="${k}" class="${state.sub === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
-    const body = state.sub === "specialists" ? renderSpecialists() : state.sub === "nannies" ? renderNannies() : renderTips();
+    const body = state.sub === "specialists" ? renderPeople() : renderTips();
     return nav + body;
   }
 
@@ -277,6 +293,7 @@
   function go(target) {
     const [where, topic] = target.split(":");
     if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; openTab("out"); }
+    else if (where === "nannies") { state.kinds = new Set([NANNY]); state.sub = "specialists"; openTab("moms"); }
     else if (SUBS[where]) { state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
   }
   const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, setFilter, go, render: () => render() };
@@ -291,7 +308,11 @@
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
     document.body.classList.toggle("on-home", state.tab === "home");
+    // Ленты с карточками после перерисовки остаются там, где их прокрутили.
+    const strips = view.dataset.tab === state.tab ? [...view.querySelectorAll(".h-scroll")].map((x) => x.scrollLeft) : [];
     view.innerHTML = VIEWS[state.tab]();
+    view.dataset.tab = state.tab;
+    view.querySelectorAll(".h-scroll").forEach((x, i) => { if (strips[i]) x.scrollLeft = strips[i]; });
     const n = state.f.city.size + state.f.age.size + state.f.lang.size + state.f.extra.size + (state.f.district ? 1 : 0) + (state.f.interpreter ? 1 : 0);
     const badge = document.getElementById("filterCount");
     badge.hidden = !n; badge.textContent = n;
@@ -322,6 +343,13 @@
   document.getElementById("view").addEventListener("click", (ev) => {
     const when = ev.target.closest("button[data-when]");
     if (when) { state.when = when.dataset.when; window.scrollTo(0, 0); render(); return; }
+    const kind = ev.target.closest("button[data-kind]");
+    if (kind) {
+      const k = kind.dataset.kind;
+      if (!k) state.kinds.clear(); else if (!state.kinds.delete(k)) state.kinds.add(k);
+      render(); return;
+    }
+    if (ev.target.closest("[data-kinds-more]")) { state.allKinds = !state.allKinds; render(); return; }
     const sub = ev.target.closest("button[data-sub]");
     if (sub) { state.sub = sub.dataset.sub; render(); return; }
     const top = ev.target.closest("button[data-topic]");
@@ -335,7 +363,8 @@
 
   // Открыть нужную вкладку по ссылке: ...?tab=nannies или t.me/mama_trip_bot?startapp=nannies
   const startTab = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tab");
-  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "nannies"], tips: ["moms", "tips"] };
+  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"] };
+  if (startTab === "nannies") state.kinds.add(NANNY);
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; state[state.tab === "out" ? "when" : "sub"] = MAP[startTab][1]; } else state.tab = startTab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));
@@ -344,16 +373,16 @@
   document.querySelectorAll('.chips[data-filter="city"] button').forEach((b) => b.classList.toggle("on", state.f.city.has(b.dataset.value)));
 
   // ---------- load ----------
-  fetch(CFG.dataUrl || "data/data.json", { cache: "no-cache" })
-    .then((r) => r.json())
-    .then((data) => {
-      state.data = data;
+  const load = (url) => fetch(url, { cache: "no-cache" }).then((r) => r.json());
+  Promise.all([load(CFG.dataUrl || "data/data.json"), load("data/weather.json").catch(() => null)])
+    .then(([data, weather]) => {
+      state.data = data; state.weather = weather;
       const districts = new Set();
       ["events", "places", "specialists"].forEach((k) => (data[k] || []).forEach((x) => x.district && districts.add(x.district)));
       (data.nannies || []).forEach((n) => (n.districts || []).forEach((d) => districts.add(d)));
       const sel = document.getElementById("district");
       [...districts].sort().forEach((d) => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
-      render();
+      render(); window.homeLocate();
     })
     .catch(() => { document.getElementById("view").innerHTML = empty("Не получилось загрузить данные. Попробуйте позже."); });
   render();
