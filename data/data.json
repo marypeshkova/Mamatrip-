@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T22:58+00:00",
+ "updated": "2026-12-23T05:52+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -204,483 +204,6 @@
    "langs": [],
    "where": "",
    "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-trumpetti",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrhrd22wa",
-   "title": "Leikkipuisto Hillerin joulunaika",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Aamupäivän tuokio pikkulapsiperheille, iltapäivän tuokio koululaisille. Tiistaina 22.12. klo 10 Tonttudisko ja klo 13 lautapeli-olympialaiset",
-   "start": "2026-12-22T07:00:00Z",
-   "end": "2026-12-22T14:00:00Z",
-   "place": "Playground Hilleri",
-   "address": "Hillerikuja 6",
-   "district": "Herttoniemi",
-   "lat": 60.20965,
-   "lon": 25.044352,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrfbrp2ge",
-   "title": "Emilia Erfving: Kasa ja kuusi -näyttely",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Kuvittaja ja kuvakirjailija Emilia Erfvingin näyttely Jätkäsaaren kirjastossa.",
-   "start": "2026-12-22T07:00:00Z",
-   "end": "2026-12-22T18:00:00Z",
-   "place": "Jätkäsaari Library",
-   "address": "Tyynenmerenkatu 1",
-   "district": "Länsisatama",
-   "lat": 60.159977,
-   "lon": 24.920868,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqbrvm26q",
-   "title": "Lammen musiikkihetki",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Lammen musiikkihetki joka tiistai 0-6-vuotiaille yhdessä vanhemman kanssa. Laulua, rytmisoittimia sekä tanssia.",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T09:00:00Z",
-   "place": "Playground Lampi",
-   "address": "Sakara 3",
-   "district": "Mellunkylä",
-   "lat": 60.242634,
-   "lon": 25.076818,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrfjvofva",
-   "title": "Vauva- ja taaperotreffit",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Vauva- ja taaperotreffit",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T09:00:00Z",
-   "place": "Playground Lehdokki",
-   "address": "Kasöörinkatu 3",
-   "district": "Pasila",
-   "lat": 60.198586,
-   "lon": 24.942585,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrf6r4eom",
-   "title": "Perheaamu",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Yhdessäoloa ja ohjattua tekemistä perheille Leikkipuisto Sepässä.",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T09:30:00Z",
-   "place": "Playground Seppä",
-   "address": "Sepänkatu 2",
-   "district": "Punavuori",
-   "lat": 60.158875,
-   "lon": 24.939482,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-seppa",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agq7groccq",
-   "title": "Puuhapaja: Kädentaitoa ja taiteilua kaikenikäisille",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Leikkipuiston puuhapajaan ovat kaikki tervetulleita! Puuhapajassa taiteillaan ja askarrellaan monipuolisesti vaihtuvilla teemoilla.",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T09:30:00Z",
-   "place": "Playground Kiikku",
-   "address": "Kiikku 6",
-   "district": "Mellunkylä",
-   "lat": 60.23576,
-   "lon": 25.075289,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "en",
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqcgtkbam",
-   "title": "Taiteiden tiistai",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tervetuloa taiteilemaan vaihtuvin teemoin!",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T08:30:00Z",
-   "place": "Playground Mellunmäki",
-   "address": "Pyhätunturintie 2",
-   "district": "Mellunkylä",
-   "lat": 60.23658,
-   "lon": 25.123106,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrhrsldkm",
-   "title": "Vauva- ja taaperotreffit",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Leikkipuisto Linjassa vauva- ja taaperotreffit klo 10-11, tervetuloa!",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T09:00:00Z",
-   "place": "Playground Linja",
-   "address": "Toinen linja 6",
-   "district": "Kallio",
-   "lat": 60.183006,
-   "lon": 24.943993,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agriq2oswi",
-   "title": "Joulunaika Mäkitorpassa",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Joululomalla Mäkitorppa on avoinna klo 9-16",
-   "start": "2026-12-22T08:00:00Z",
-   "end": "2026-12-22T08:30:00Z",
-   "place": "Playground Mäkitorppa",
-   "address": "Mäkitorpantie 42",
-   "district": "Oulunkylä",
-   "lat": 60.22859,
-   "lon": 24.95954,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agriq2b3di",
-   "title": "Musiikkihetki",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Leikkipuiston musiikkituokioihin ovat kaikki tervetulleita! Lauletaan, musisoidaan ja lorutellaan - rytmi tarttuu varpaisiin ja sormiin.",
-   "start": "2026-12-22T08:30:00Z",
-   "end": "2026-12-22T09:00:00Z",
-   "place": "Playground Iso-Antti",
-   "address": "Valkovuokonpolku 20",
-   "district": "Vartiokylä",
-   "lat": 60.206165,
-   "lon": 25.084549,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": 6,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrbn6v2y4",
-   "title": "Laulu/loru tuokio",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tervetuloa laulu/loru tuokioon puiston sisälle.",
-   "start": "2026-12-22T08:30:00Z",
-   "end": "2026-12-22T09:00:00Z",
-   "place": "Playground Filpus",
-   "address": "Ampujantie 3",
-   "district": "Malmi",
-   "lat": 60.24943,
-   "lon": 25.017963,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-filpus",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrf55nni4",
-   "title": "Välipäivien leffanäytökset",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tervetuloa leffaan välipäivinä! Leffat alkavat aina klo 13. Lasten ja nuorten leffat maanantaisin, aikuisten tiistaisin.",
-   "start": "2026-12-22T11:00:00Z",
-   "end": "2026-12-22T13:00:00Z",
-   "place": "Myllypuro Library",
-   "address": "Kiviparintie 2",
-   "district": "Vartiokylä",
-   "lat": 60.224144,
-   "lon": 25.073244,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrgix3cyy",
-   "title": "Talviset tonttutarinat",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Leikkipuisto Linjassa talviset tonttutarinat - teemalla mukavaa yhteistä tekemistä.",
-   "start": "2026-12-22T11:00:00Z",
-   "end": "2026-12-22T13:00:00Z",
-   "place": "Playground Linja",
-   "address": "Toinen linja 6",
-   "district": "Kallio",
-   "lat": 60.183006,
-   "lon": 24.943993,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agq2xazrf4",
-   "title": "Joululoman askartelut Itiksen kirjastossa",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Joululoman aluksi askarrellaan talvisia koristeita.",
-   "start": "2026-12-22T11:00:00Z",
-   "end": "2026-12-22T12:00:00Z",
-   "place": "Itäkeskus Library",
-   "address": "Turunlinnantie 1",
-   "district": "Vartiokylä",
-   "lat": 60.21196,
-   "lon": 25.080221,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrhr3jyl4",
-   "title": "Talviset tonttutarinat",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Linjassa tarjolla koululaisille tekemistä tarinoiden parissa. Sisätiloissa voi myös leikkiä ja pelailla, tervetuloa! Omat eväät mukaan.",
-   "start": "2026-12-22T11:00:00Z",
-   "end": "2026-12-22T13:00:00Z",
-   "place": "Playground Linja",
-   "address": "Toinen linja 6",
-   "district": "Kallio",
-   "lat": 60.183006,
-   "lon": 24.943993,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqlhkscqm",
-   "title": "Pelipäivä ",
-   "city": [
-    "Vantaa"
-   ],
-   "description": "Syksyn 2026 pelipäivät",
-   "start": "2026-12-22T12:00:00Z",
-   "end": "2026-12-22T14:00:00Z",
-   "place": "Koivukylä Library",
-   "address": "Ojalehdonkuja 1",
-   "district": "Vantaa",
-   "lat": 60.32388,
-   "lon": 25.057426,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agq4uabjvm",
-   "title": "Lukukoira Ebba Kallion kirjastossa",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Haluaisitko harjoitella ääneen lukemista? Lukukoira on kärsivällinen kuuntelija, jonka kanssa lukemista ei tarvitse jännittää.",
-   "start": "2026-12-22T12:00:00Z",
-   "end": "2026-12-22T13:15:00Z",
-   "place": "Kallio Library",
-   "address": "Viides linja 11",
-   "district": "Kallio",
-   "lat": 60.18372,
-   "lon": 24.95356,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": 0,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agqfznzxsi",
-   "title": "Library club",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Come do your homework, read, play boardgames, color, and relax in a safe and welcoming space!",
-   "start": "2026-12-22T13:30:00Z",
-   "end": "2026-12-22T14:30:00Z",
-   "place": "Tapiola Library",
-   "address": "Espoon kulttuurikeskus, Kulttuuriaukio 2",
-   "district": "Espoo",
-   "lat": 60.178085,
-   "lon": 24.804646,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agqli7gxya",
-   "title": "Youth Lounge",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Activities, gaming, and a place to relax and socialize for children and young people.",
-   "start": "2026-12-22T16:00:00Z",
-   "end": "2026-12-22T17:30:00Z",
-   "place": "Iso Omena Library",
-   "address": "Suomenlahdentie 1",
-   "district": "Espoo",
-   "lat": 60.160072,
-   "lon": 24.740192,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -3206,6 +2729,84 @@
    "langs": [],
    "where": "",
    "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqcgwc7cy",
+   "title": "Pihapuuhat",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Leikkipuiston pihalle saa aina tulla leikkimään! Pihapuuha-tuokiossa leikitään vaihtuvilla leluilla ja teemoilla osallistujien toiveiden mukaan.",
+   "start": "2027-01-06T08:00:00Z",
+   "end": "2027-01-06T08:30:00Z",
+   "place": "Playground Mellunmäki",
+   "address": "Pyhätunturintie 2",
+   "district": "Mellunkylä",
+   "lat": 60.23658,
+   "lon": 25.123106,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqgcmnoay",
+   "title": "Crafts and Creativity",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Crafting and changing handicrafts for small children and their guardians.",
+   "start": "2027-01-06T08:00:00Z",
+   "end": "2027-01-06T08:45:00Z",
+   "place": "Playground Roihuvuori",
+   "address": "Prinssintie 1",
+   "district": "Herttoniemi",
+   "lat": 60.20303,
+   "lon": 25.061544,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrhuiuawe",
+   "title": "Christmas Holiday at Museum Leikki",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Spend the Christmas holidays at Leikki – the Museum of Play! Enjoy workshops, play, games and a 90s party for the whole family on New Year’s Eve!",
+   "start": "2027-01-06T08:00:00Z",
+   "end": "2027-01-06T15:00:00Z",
+   "place": "Leikki - the Museum of Play",
+   "address": "Ahertajantie 3",
+   "district": "Espoo",
+   "lat": 60.178833,
+   "lon": 24.796572,
+   "free": false,
+   "price": "15 €",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://museoleikki.fi/en/christmas-holiday-at-museum-leikki/",
    "amenities": [],
    "source": "linkedevents"
   }
