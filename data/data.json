@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T05:52+00:00",
+ "updated": "2026-12-23T13:37+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -489,32 +489,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "helsinki:agq4v7j73y",
-   "title": "Tänään tavataan -kahvila",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tänään tavataan -kahvila on osa leikkipuistojen ja perhetalojen vauva- ja lapsiperhetoimintaa. Tänään tavataan -kahvilat ovat kaikille avoimia.",
-   "start": "2026-12-24T08:00:00Z",
-   "end": "2026-12-24T09:00:00Z",
-   "place": "Playground Pihlajisto",
-   "address": "Salpausseläntie 1 A",
-   "district": "Malmi",
-   "lat": 60.2318,
-   "lon": 25.004797,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "espoo_le:agqli7gxji",
    "title": "Youth Lounge",
    "city": [
@@ -561,32 +535,6 @@
    ],
    "where": "",
    "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agq4wan4lq",
-   "title": "Vauvatreffit",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Vauvatreffeillä leikitään, liikutaan ja tavataan alueen muita vauvaperheitä. Vauvatreffit on suunnattu alle 1 -vuotiaille vauvoille.",
-   "start": "2026-12-25T08:00:00Z",
-   "end": "2026-12-25T09:30:00Z",
-   "place": "Playground Pihlajisto",
-   "address": "Salpausseläntie 1 A",
-   "district": "Malmi",
-   "lat": 60.2318,
-   "lon": 25.004797,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -1861,32 +1809,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "helsinki:agq4v7ka34",
-   "title": "Tänään tavataan -kahvila",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tänään tavataan -kahvila on osa leikkipuistojen ja perhetalojen vauva- ja lapsiperhetoimintaa. Tänään tavataan -kahvilat ovat kaikille avoimia.",
-   "start": "2026-12-31T08:00:00Z",
-   "end": "2026-12-31T09:00:00Z",
-   "place": "Playground Pihlajisto",
-   "address": "Salpausseläntie 1 A",
-   "district": "Malmi",
-   "lat": 60.2318,
-   "lon": 25.004797,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrhrxpgmm",
    "title": "Uudenvuoden juhlintaa",
    "city": [
@@ -2087,32 +2009,6 @@
    ],
    "where": "",
    "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agq4wan5ja",
-   "title": "Vauvatreffit",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Vauvatreffeillä leikitään, liikutaan ja tavataan alueen muita vauvaperheitä. Vauvatreffit on suunnattu alle 1 -vuotiaille vauvoille.",
-   "start": "2027-01-01T08:00:00Z",
-   "end": "2027-01-01T09:30:00Z",
-   "place": "Playground Pihlajisto",
-   "address": "Salpausseläntie 1 A",
-   "district": "Malmi",
-   "lat": 60.2318,
-   "lon": 25.004797,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
