@@ -148,6 +148,7 @@ def map_place(f):
         "amenities": as_list(f.get("Удобства")), "langs": langs(f.get("Языки персонала")),
         "hours": text(f.get("Часы работы")), "lat": num(f.get("Широта")), "lon": num(f.get("Долгота")),
         "notes": text(f.get("Заметки")),
+        "room": text(f.get("Комната матери и ребёнка")), "play": text(f.get("Игровая зона")),
     }
 
 
@@ -207,7 +208,7 @@ def map_tip(f):
         "season": first(f.get("Сезон")), "tMin": num(f.get("Температура от")), "tMax": num(f.get("Температура до")),
         "example": text(f.get("Пример (бренд/товар)")), "url": text(f.get("Ссылка")), "ad": yes(f.get("Реклама")),
         "short": text(f.get("Кратко")), "todo": text(f.get("Что делать")), "author": text(f.get("Автор")), "authorRole": text(f.get("Кто автор")),
-        "_img": picture(f.get("Картинка")),
+        "kind": text(f.get("Что это")), "_img": picture(f.get("Картинка")),
     }
 
 

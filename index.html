@@ -12,11 +12,13 @@
 <body>
   <header class="top">
     <div class="brand">MamaTrip</div>
-    <button class="filter-btn" id="filterToggle" aria-expanded="false">Фильтры <span id="filterCount" class="badge" hidden></span></button>
+    <button class="filter-btn" id="filterToggle" aria-haspopup="dialog">Фильтры <span id="filterCount" class="badge" hidden></span></button>
   </header>
 
-  <section class="filters" id="filters" hidden>
-    <div class="filter-group">
+  <dialog class="sheet filters" id="filters" aria-label="Фильтры"><div class="sheet-in">
+    <button class="sheet-x" id="closeFilters" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Фильтры</h2>
+    <div class="filter-group" data-for="out people">
       <div class="filter-label">Город</div>
       <div class="chips" data-filter="city">
         <button data-value="Helsinki">Хельсинки</button>
@@ -33,7 +35,7 @@
         <button data-value="7-12">7–12</button>
       </div>
     </div>
-    <div class="filter-group">
+    <div class="filter-group" data-for="out people">
       <div class="filter-label">Мне удобно на языке</div>
       <div class="chips" data-filter="lang">
         <button data-value="ru">Русский</button>
@@ -42,23 +44,37 @@
         <button data-value="sv">Svenska</button>
         <button data-value="uk">Українська</button>
       </div>
-      <label class="toggle"><input type="checkbox" id="needInterpreter"> Мне нужен переводчик</label>
+      <label class="toggle" data-for="people"><input type="checkbox" id="needInterpreter"> Мне нужен переводчик</label>
     </div>
-    <div class="filter-group">
+    <div class="filter-group" data-for="out">
+      <div class="filter-label">Цена</div>
+      <div class="chips one">
+        <button data-price="0">Бесплатно</button>
+        <button data-price="10">до 10 €</button>
+        <button data-price="20">до 20 €</button>
+      </div>
+    </div>
+    <div class="filter-group" data-for="out">
+      <div class="filter-label">Сначала показывать</div>
+      <div class="chips one">
+        <button data-cheap="0">Ближайшие по времени</button>
+        <button data-cheap="1">Дешевле</button>
+      </div>
+    </div>
+    <div class="filter-group" data-for="out">
       <div class="filter-label">Ещё</div>
       <div class="chips" data-filter="extra">
-        <button data-value="free">Бесплатно</button>
         <button data-value="indoor">В помещении</button>
         <button data-value="outdoor">На улице</button>
         <button data-value="stroller">С коляской</button>
       </div>
     </div>
-    <div class="filter-group">
+    <div class="filter-group" data-for="out people">
       <div class="filter-label">Район</div>
       <select id="district"><option value="">Все районы</option></select>
     </div>
-    <button class="link-btn" id="resetFilters">Сбросить фильтры</button>
-  </section>
+    <div class="filters-foot"><button class="p-back" id="resetFilters">Сбросить</button><button class="h-btn" id="applyFilters">Показать</button></div>
+  </div></dialog>
 
   <main id="view" aria-live="polite"></main>
 
@@ -70,6 +86,7 @@
 
   <script src="config.js"></script>
   <script src="home.js"></script>
+  <script src="map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
