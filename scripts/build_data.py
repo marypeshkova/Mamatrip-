@@ -175,7 +175,7 @@ def map_event(f):
 def map_specialist(f):
     return {
         "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "specialty": first(f.get("Специальность")),
-        "also": (as_list(f.get("Специальность"))[1:] + as_list(f.get("Ещё теги"))), "courses": text(f.get("Курсы и услуги")), "_img": picture(f.get("Фото")),
+        "also": (as_list(f.get("Специальность"))[1:] + as_list(f.get("Ещё теги"))), "courses": text(f.get("Курсы и услуги")), "_img": picture(f.get("Фото")), "_face": True,
         "about": text(f.get("О себе")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "interpreter": yes(f.get("Работает с переводчиком")),
         "district": first(f.get("Район")), "online": yes(f.get("Онлайн")), "price": text(f.get("Цена от")),
@@ -190,7 +190,7 @@ def map_nanny(f):
     return {
         "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "districts": as_list(f.get("Районы")),
-        "experience": text(f.get("Опыт (лет)")), "childAges": ages,
+        "experience": text(f.get("Опыт (лет)")), "childAges": ages, "_img": picture(f.get("Фото")), "_face": True,
         "ageMin": num(m.group(1)) if m else None, "ageMax": num(m.group(2)) if m else None,
         "rate": text(f.get("Ставка €/ч")), "mode": first(f.get("Как работает")),
         "contact": text(f.get("Контакт")),
@@ -290,13 +290,14 @@ def add_images(items):
     used, failed = set(), set()
     for x in items:
         key, url = x.pop("_img", None) or (None, None)
+        size = (240, 240) if x.pop("_face", False) else (560, 330)  # у людей квадратный портрет
         if not url or not re.match(r"https?://", url):
             continue
         name = hashlib.sha1(key.encode()).hexdigest()[:16] + ".webp"
         path = os.path.join(IMG_DIR, name)
         if name in failed:
             continue
-        if not os.path.exists(path) and not make_cover(url, path):
+        if not os.path.exists(path) and not make_cover(url, path, size):
             failed.add(name)
             continue
         used.add(name)
@@ -306,7 +307,7 @@ def add_images(items):
             os.remove(os.path.join(IMG_DIR, name))
 
 
-def make_cover(url, path):
+def make_cover(url, path, size=(560, 330)):
     if Image is None:
         return False
     try:
@@ -314,7 +315,7 @@ def make_cover(url, path):
         with urllib.request.urlopen(req, timeout=30) as r:
             raw = r.read(15_000_000)
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
-        ImageOps.fit(img, (560, 330), centering=(0.5, 0.4)).save(path, "WEBP", quality=72)
+        ImageOps.fit(img, size, centering=(0.5, 0.4)).save(path, "WEBP", quality=72)
         return True
     except Exception as e:  # одна битая картинка не должна ломать сборку
         print(f"Картинка не загрузилась: {url}: {e}", file=sys.stderr)
