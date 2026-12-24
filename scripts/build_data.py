@@ -206,6 +206,7 @@ def map_tip(f):
     return {
         "topic": first(f.get("Тема")), "title": text(f.get("Заголовок")), "text": text(f.get("Текст")),
         "ageMinM": num(f.get("Возраст от (мес)")), "ageMaxM": num(f.get("Возраст до (мес)")),
+        "weekMin": num(f.get("Неделя от")), "weekMax": num(f.get("Неделя до")),
         "season": first(f.get("Сезон")), "tMin": num(f.get("Температура от")), "tMax": num(f.get("Температура до")),
         "example": text(f.get("Пример (бренд/товар)")), "url": text(f.get("Ссылка")), "ad": yes(f.get("Реклама")),
         "short": text(f.get("Кратко")), "todo": text(f.get("Что делать")), "author": text(f.get("Автор")), "authorRole": text(f.get("Кто автор")),
