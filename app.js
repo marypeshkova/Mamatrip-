@@ -12,7 +12,7 @@
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
   const GOODS = "Что купить"; // две темы про покупки показываем вместе, внутри выбор по типу
-  const TOPICS = ["Что волнует", "Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", GOODS];
+  const TOPICS = ["Жду малыша", "Что волнует", "Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", GOODS];
   const SUBS = { tips: "Советы", specialists: "Специалисты и няни" };
   const NANNY = "Няня";
   // Группы и теги раздела. Специальность из таблицы, которой здесь нет, сама встанет в «Для ребёнка».
@@ -278,7 +278,7 @@
       <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги. Мы проверяем, что человек настоящий, а врачей, акушерок, физиотерапевтов и психологов ищем в государственном реестре медработников.</p>
       <p><b>Няни.</b> Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</p></details>`;
     return nav + (list.map(personCard).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
-      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + cta("joinSpecialist", "Я специалист: добавить анкету") + cta("joinNanny", "Я няня: добавить анкету");
+      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + window.joinBlock() + cta("joinNanny", "Я няня: добавить анкету");
   }
   // Карточка в списке короткая: кто, где, цена, язык и первый курс. Остальное открывается по нажатию.
   const bare = (name) => String(name || "").replace(/^Пример:\s*/, "");
@@ -296,7 +296,7 @@
       </button>`;
   }
   function personPage(id) {
-    const s = allPeople().find((x) => String(x.id) === id); if (!s) return "";
+    const s = typeof id === "object" ? id : allPeople().find((x) => String(x.id) === id); if (!s) return "";
     const c = courses(s), n = s.badges || {}, at = /^@(\w{4,})$/.exec(s.contact || "");
     const checks = [s.verified || n.identity ? "личность проверена" : "", s.valvira ? "есть в государственном реестре медработников" : "", n.mll ? "курс MLL" : "", n.ea1 ? "первая помощь EA1" : "", n.education || "", n.refs ? `рекомендаций: ${n.refs}` : ""].filter(Boolean);
     const row = (name, text) => (text ? `<div><dt>${name}</dt><dd>${esc(text)}</dd></div>` : "");
@@ -337,7 +337,7 @@
   // «Советы»: сверху одна крупная тема, которая волнует в этом возрасте, ниже короткий список.
   function tipList() {
     const { topics } = window.homeGoods, topicOf = (t) => (topics.includes(t.topic) ? GOODS : t.topic);
-    return (state.data.tips || []).filter(tipAgeOk).map((t) => ({ t, topic: topicOf(t) }));
+    return (state.data.tips || []).filter((t) => tipAgeOk(t) && (t.topic !== window.homeWait.topic || window.homeWait.fits(t))).map((t) => ({ t, topic: topicOf(t) }));
   }
   // Советы не по сезону опускаем вниз: сначала этот сезон и следующий.
   const SEASONS = ["Зима", "Весна", "Лето", "Осень"];
@@ -349,9 +349,9 @@
       `<button data-topic="${esc(t)}" class="${state.topic === t ? "on" : ""}">${esc(t || "Все темы")}</button>`).join("")}</div>`;
     if (state.topic === GOODS && kinds.length > 1) html += `<div class="kinds small">${["", ...kinds].map((k) => `<button data-good="${esc(k)}" aria-pressed="${state.good === k}">${esc(k || "Всё")}</button>`).join("")}</div>`;
     const list = all.filter((x) => (!state.topic || x.topic === state.topic) && (state.topic !== GOODS || !state.good || (!x.t.ad && window.homeGoods.kind(x.t) === state.good)))
-      .sort((a, b) => topics.indexOf(a.topic) - topics.indexOf(b.topic) || late(a.t) - late(b.t) || window.homeWeatherFits(b.t) - window.homeWeatherFits(a.t) || (a.t.ageMinM ?? 0) - (b.t.ageMinM ?? 0) || (a.t.tMin ?? 0) - (b.t.tMin ?? 0));
+      .sort((a, b) => topics.indexOf(a.topic) - topics.indexOf(b.topic) || late(a.t) - late(b.t) || window.homeWeatherFits(b.t) - window.homeWeatherFits(a.t) || (a.t.ageMinM ?? 0) - (b.t.ageMinM ?? 0) || (a.t.weekMin ?? 0) - (b.t.weekMin ?? 0) || (a.t.tMin ?? 0) - (b.t.tMin ?? 0));
     if (!list.length) return html + empty("Советов под этот возраст и тему пока нет.");
-    const row = ({ t }) => window.homeTipRow(t, state.data.tips.indexOf(t), [ageLabelM(t), t.season].filter(Boolean).join(" · "));
+    const row = ({ t }) => window.homeTipRow(t, state.data.tips.indexOf(t), [t.topic === window.homeWait.topic ? window.homeWait.label(t) : ageLabelM(t), t.season].filter(Boolean).join(" · "));
     if (state.topic) html += `<div class="tip-list">${list.map(row).join("")}</div>`;
     else for (const k of topics) { // в общем списке по три совета на тему, остальное внутри темы
       const part = list.filter((x) => x.topic === k);
@@ -383,10 +383,12 @@
     const [where, topic] = target.split(":");
     if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; openTab("out"); }
     else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; state.sub = "specialists"; openTab("moms"); }
+    else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; state.sub = "specialists"; openTab("moms"); }
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); state.sub = "specialists"; openTab("moms"); }
     else if (SUBS[where]) { state.good = ""; state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
   }
   const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
   function openTab(tab) {
     state.tab = tab; state.picked = [];
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
@@ -489,7 +491,8 @@
 
   // Открыть нужную вкладку по ссылке: ...?tab=nannies или t.me/mama_trip_bot?startapp=nannies
   const startTab = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tab");
-  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"] };
+  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"], join: ["moms", "specialists"] };
+  if (startTab === "join") setTimeout(() => window.joinOpen());
   if (startTab === "nannies") state.group = "Няни";
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; state[state.tab === "out" ? "when" : "sub"] = MAP[startTab][1]; } else state.tab = startTab;
