@@ -738,6 +738,7 @@
         ${list.length ? `<h3>Что делать</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
         ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${t.topic === WAIT ? `<p class="h-care">Совет общий. О своём самочувствии спрашивайте в neuvola.</p>${t.kind ? `<button class="h-btn wide" data-go="kind:${esc(t.kind)}">Найти специалиста</button>` : ""}` : ""}${safeUrl(t.url) ? `<a class="h-btn wide${t.kind && t.topic === WAIT ? " soft" : ""}" href="${esc(t.url)}" data-ext="1">Посмотреть</a>` : ""}`);
     },
+    agency: (id) => openSheet(api.agencyPage(id)),
     person: (id) => openSheet(api.personPage(id)),
     wide: () => { ui.wide = true; api.render(); },
     locate: () => locate(() => api.render()),

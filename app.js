@@ -264,6 +264,30 @@
       ${link("https://www.hel.fi/en/health-and-social-services/health-care/other-health-care-services/rehabilitation-and-therapies/physiotherapy/physiotherapy-for-people-who-have-recently-given-birth", "Подробнее на hel.fi")}</details>` : "";
     return free + `<p class="meta tip-note">Каталог не заменяет врача. При опасности для жизни звоните 112.</p>`;
   }
+  // Агентства и городские службы нянь: agencies.json, цены и языки с их сайтов.
+  const agencies = () => ((state.agencies || {}).list || []).filter((a) => cityOk(a) && (!a.langs.length || langOk(a.langs, { unknownOk: true }))).sort((a, b) => a.public - b.public || speaks(b) - speaks(a));
+  const agencyDate = () => new Date(state.agencies.checked + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/\s*г\.$/, "");
+  function agencyCard(a) {
+    return `<button class="person" data-act="agency" data-arg="${esc(a.id)}">
+        <span class="p-top">${face(a)}<span><b>${esc(a.name)}</b><small>${a.public ? "Городская служба" : "Агентство"}</small></span>${a.price ? `<em>${esc(a.price)}</em>` : ""}</span>
+        <span class="tags">${a.langs.filter((l) => window.homeLangs().includes(l)).map((l) => `<span class="tag good">${esc(LANG_NAMES[l] || l)}</span>`).join("")}${a.public ? "" : `<span class="tag">${esc(a.city.join(" · "))}</span>`}</span>
+      </button>`;
+  }
+  function agencyPage(id) {
+    const a = agencies().find((x) => x.id === id); if (!a) return "";
+    const row = (name, text) => (text ? `<div><dt>${name}</dt><dd>${esc(text)}</dd></div>` : "");
+    return `<div class="p-page"><h2>${esc(a.name)}</h2><p>${esc(a.about)}</p>
+      <dl>${row("Цена", a.price)}${row("Условия", a.how)}${row("Язык", a.langs.length ? langList(a.langs) : a.public ? "" : "на сайте не указан, спросите")}${row("Где", a.city.join(" · "))}</dl>
+      <p class="h-care">Данные с сайта ${a.public ? "службы" : "агентства"}, ${agencyDate()}. MamaTrip не сотрудничает с ним и не отвечает за нянь.</p>
+      <div class="p-book"><a class="h-btn" href="${esc(a.url)}" data-ext="1">Сайт</a>${a.phone ? `<a class="h-btn soft" href="tel:${a.phone.replace(/^0/, "+358").replace(/\s/g, "")}">Позвонить</a>` : ""}</div></div>`;
+  }
+  function renderNannies(list) {
+    const all = agencies(), firms = all.filter((a) => !a.public), city = all.filter((a) => a.public);
+    return (firms.length ? `<h2 class="tip-head">Агентства</h2>${firms.map(agencyCard).join("")}<p class="meta tip-note">Часть цены можно вернуть через налоговый вычет kotitalousvähennys.</p>` : "")
+      + (city.length ? `<h2 class="tip-head">Помощь от города</h2>${city.map(agencyCard).join("")}` : "")
+      + `<h2 class="tip-head">Няни о себе</h2><p class="meta p-self">Эти анкеты няни заполнили сами. MamaTrip их не проверял.</p>`
+      + (list.map(personCard).join("") || empty("Анкет пока нет."));
+  }
   function renderPeople() {
     const here = peopleHere(), inGroup = (s) => !state.group || kindsOf(s).some((k) => groupOf(k) === state.group);
     const mine = here.filter(inGroup), count = (k) => mine.filter((s) => kindsOf(s).includes(k)).length;
@@ -275,10 +299,10 @@
     const nav = `<div class="topics">${["", ...Object.keys(GROUPS)].map((g) => `<button data-group="${g}" class="${state.group === g ? "on" : ""}">${g || "Все"}</button>`).join("")}</div>
       ${kinds.length > 1 ? `<div class="topics pick">${kinds.map((k) => `<button data-kind="${esc(k)}" aria-pressed="${state.kinds.has(k)}" class="${state.kinds.has(k) ? "on" : ""}">${esc(k)}</button>`).join("")}</div>` : ""}`;
     const note = `<details class="notice"${nannies ? " open" : ""}><summary>Что мы проверяем</summary>
-      <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги. Мы проверяем, что человек настоящий, а врачей, акушерок, физиотерапевтов и психологов ищем в государственном реестре медработников.</p>
-      <p><b>Няни.</b> Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</p></details>`;
-    return nav + (list.map(personCard).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
-      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + window.joinBlock() + cta("joinNanny", "Я няня: добавить анкету");
+      <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги.${nannies ? "" : " Мы проверяем, что специалист настоящий, а врачей, акушерок, физиотерапевтов и психологов ищем в государственном реестре медработников."}</p>
+      <p><b>Няни.</b> Анкеты няни заполняют сами, мы их не проверяем. Попросите документ и контакты двух семей, а первую встречу проведите при себе.</p></details>`;
+    return nav + (nannies ? renderNannies(list) : list.map(personCard).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
+      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + window.joinBlock(nannies);
   }
   // Карточка в списке короткая: кто, где, цена, язык и первый курс. Остальное открывается по нажатию.
   const bare = (name) => String(name || "").replace(/^Пример:\s*/, "");
@@ -298,15 +322,16 @@
   function personPage(id) {
     const s = typeof id === "object" ? id : allPeople().find((x) => String(x.id) === id); if (!s) return "";
     const c = courses(s), n = s.badges || {}, at = /^@(\w{4,})$/.exec(s.contact || "");
-    const checks = [s.verified || n.identity ? "личность проверена" : "", s.valvira ? "есть в государственном реестре медработников" : "", n.mll ? "курс MLL" : "", n.ea1 ? "первая помощь EA1" : "", n.education || "", n.refs ? `рекомендаций: ${n.refs}` : ""].filter(Boolean);
+    const checks = [!s.nanny && s.verified ? "личность проверена" : "", s.valvira ? "есть в государственном реестре медработников" : "", n.mll ? "курс MLL" : "", n.ea1 ? "первая помощь EA1" : "", n.education || "", n.refs ? `рекомендаций: ${n.refs}` : ""].filter(Boolean);
     const row = (name, text) => (text ? `<div><dt>${name}</dt><dd>${esc(text)}</dd></div>` : "");
     return `<div class="p-page"><div class="p-top">${face(s)}<span><h2>${esc(s.name)}</h2><small>${esc(s.specialty || "")}</small></span></div>
       ${s.about ? `<p>${esc(s.about)}</p>` : ""}
       ${c.length ? `<h3>Курсы и услуги</h3><ul class="p-list">${c.map((x) => `<li><span><b>${esc(x.title)}</b>${esc(x.how)}</span>${x.price ? `<em>${esc(x.price)}</em>` : ""}</li>`).join("")}</ul>` : ""}
       <dl>${row("Язык", [langList(s.langs), (s.langsBasic || []).length ? `базово ${langList(s.langsBasic)}` : "", s.interpreter ? "можно с переводчиком" : ""].filter(Boolean).join(", "))}
         ${row("Где", personWhere(s))}${row(s.nanny ? "Цена" : "Приём", personPrice(s))}${row("Опыт", s.experience ? `${s.experience} года`.replace(/^1 года/, "1 год").replace(/^([5-9]|1\d|\d*0) года/, "$1 лет") : "")}${row("Возраст детей", s.childAges)}</dl>
-      ${checks.length ? `<h3>Что проверено</h3><div class="tags">${checks.map((x) => `<span class="tag good">${esc(x)}</span>`).join("")}</div>` : ""}
+      ${checks.length ? `<h3>${s.nanny ? "Няня указала сама" : "Что проверено"}</h3><div class="tags">${checks.map((x) => `<span class="tag${s.nanny ? "" : " good"}">${esc(x)}</span>`).join("")}</div>` : ""}
       ${kindsOf(s).includes("Доула") ? `<p class="h-care">Доула поддерживает маму, но не заменяет акушерку и врача.</p>` : ""}
+      ${s.nanny ? `<p class="p-warn">Анкету заполнила сама няня, MamaTrip её не проверял. Попросите документ и контакты двух семей, а первую встречу проведите при себе.</p>` : ""}
       ${s.mode ? `<p class="h-care">${s.mode === "Предприниматель" ? "Работает как предприниматель (Y-tunnus)." : "Если платите напрямую, работодатель вы."}</p>` : ""}
       <div class="p-book">${safeUrl(s.url) ? `<a class="h-btn" href="${esc(s.url)}" data-ext="1">Записаться</a>` : ""}${at ? `<a class="h-btn${safeUrl(s.url) ? " soft" : ""}" href="https://t.me/${at[1]}" data-ext="1">Написать</a>` : s.contact ? `<span class="p-contact">${esc(s.contact)}</span>` : ""}</div>
       ${s.nanny ? cfgLink("report", "Пожаловаться") : ""}</div>`;
@@ -387,8 +412,8 @@
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); state.sub = "specialists"; openTab("moms"); }
     else if (SUBS[where]) { state.good = ""; state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
   }
-  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
-  window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
+  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, nannyForm: (CFG.forms || {}).joinNanny, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
   function openTab(tab) {
     state.tab = tab; state.picked = [];
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
@@ -420,7 +445,7 @@
     document.querySelectorAll("#filters [data-cheap]").forEach((x) => x.classList.toggle("on", (x.dataset.cheap === "1") === state.cheap));
     let n;
     if (place === "out") { const o = outLists(); n = o.dated.length + o.ongoing.length + o.places.length; }
-    else n = place === "people" ? peopleHere().filter((s) => (!state.group || kindsOf(s).some((k) => groupOf(k) === state.group)) && (!state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
+    else n = place === "people" ? (state.group === "Няни" ? agencies().length : 0) + peopleHere().filter((s) => (!state.group || kindsOf(s).some((k) => groupOf(k) === state.group)) && (!state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
     const b = document.getElementById("applyFilters");
     b.textContent = n ? `Показать ${n}` : "Ничего не нашлось";
   }
@@ -491,8 +516,8 @@
 
   // Открыть нужную вкладку по ссылке: ...?tab=nannies или t.me/mama_trip_bot?startapp=nannies
   const startTab = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tab");
-  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"], join: ["moms", "specialists"] };
-  if (startTab === "join") setTimeout(() => window.joinOpen());
+  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"], join: ["moms", "specialists"], joinnanny: ["moms", "specialists"] };
+  if (startTab === "join" || startTab === "joinnanny") setTimeout(() => window.joinOpen(startTab === "joinnanny"));
   if (startTab === "nannies") state.group = "Няни";
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; state[state.tab === "out" ? "when" : "sub"] = MAP[startTab][1]; } else state.tab = startTab;
@@ -503,9 +528,9 @@
 
   // ---------- load ----------
   const load = (url) => fetch(url, { cache: "no-cache" }).then((r) => r.json());
-  Promise.all([load(CFG.dataUrl || "data/data.json"), load("data/weather.json").catch(() => null)])
-    .then(([data, weather]) => {
-      state.data = data; state.weather = weather;
+  Promise.all([load(CFG.dataUrl || "data/data.json"), load("data/weather.json").catch(() => null), load("agencies.json").catch(() => null)])
+    .then(([data, weather, agencyList]) => {
+      state.data = data; state.weather = weather; state.agencies = agencyList;
       const districts = new Set();
       ["events", "places", "specialists"].forEach((k) => (data[k] || []).forEach((x) => x.district && districts.add(x.district)));
       (data.nannies || []).forEach((n) => (n.districts || []).forEach((d) => districts.add(d)));

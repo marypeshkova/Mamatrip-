@@ -1,0 +1,129 @@
+{
+ "checked": "2026-12-24",
+ "list": [
+  {
+   "name": "Tuttu",
+   "city": [
+    "Helsinki",
+    "Espoo"
+   ],
+   "langs": [
+    "ru",
+    "fi",
+    "en",
+    "sv",
+    "et"
+   ],
+   "price": "30,62 €/ч",
+   "how": "От 3 часов. Постоянная няня в среднем 26,89 €/ч",
+   "about": "Подбирают няню по языку, среди нянь есть носители русского. Говорят, что проверяют документы, рекомендации и справку о несудимости.",
+   "phone": "045 7838 3028",
+   "url": "https://www.tuttu.co/en",
+   "id": "ag1",
+   "public": false
+  },
+  {
+   "name": "Ilo-nallet",
+   "city": [
+    "Helsinki",
+    "Espoo"
+   ],
+   "langs": [],
+   "price": "38 €/ч",
+   "how": "От 3 часов, дорога отдельно",
+   "about": "Разовая и постоянная помощь. Знакомство перед постоянной работой бесплатное.",
+   "phone": "050 411 8875",
+   "url": "https://ilo-nallet.fi/en/child-care/helsinki",
+   "id": "ag2",
+   "public": false
+  },
+  {
+   "name": "Onni",
+   "city": [
+    "Helsinki",
+    "Espoo"
+   ],
+   "langs": [],
+   "price": "от 37,52 €/ч",
+   "how": "От 3 часов. Вечером и в выходные дороже",
+   "about": "Няня может прийти через 12–72 часа после заявки.",
+   "phone": "09 8564 6540",
+   "url": "https://www.onnion.fi/lastenhoito/hinnasto/",
+   "id": "ag3",
+   "public": false
+  },
+  {
+   "name": "Pilke",
+   "city": [
+    "Helsinki",
+    "Espoo"
+   ],
+   "langs": [],
+   "price": "46,50 €/ч",
+   "how": "От 3 часов, плюс 25 € за дорогу. В субботу 52 €, в воскресенье 70 €",
+   "about": "Берут и срочные заказы.",
+   "phone": "09 4245 5388",
+   "url": "https://pilkelastenhoito.fi/perheille/",
+   "id": "ag4",
+   "public": false
+  },
+  {
+   "name": "Hemby",
+   "city": [
+    "Helsinki",
+    "Espoo",
+    "Hämeenlinna"
+   ],
+   "langs": [],
+   "price": "от 50 €/ч",
+   "how": "Сколько часов минимум, на сайте не указано",
+   "about": "Няня на дом, работают и в Хямеенлинне.",
+   "phone": "010 299 8 299",
+   "url": "https://www.hemby.fi/lastenhoitaja-h%C3%A4meenlinna",
+   "id": "ag5",
+   "public": false
+  },
+  {
+   "name": "Хельсинки: помощь семьям на дому",
+   "public": true,
+   "city": [
+    "Helsinki"
+   ],
+   "langs": [],
+   "price": "",
+   "how": "Плату уточните по телефону",
+   "about": "Временная помощь с детьми, если вы болеете или очень устали. Нужность оценивает город.",
+   "phone": "09 310 15454",
+   "url": "https://hel.fi/home-services-for-families",
+   "id": "ag6"
+  },
+  {
+   "name": "Эспоо: помощь семьям на дому",
+   "public": true,
+   "city": [
+    "Espoo"
+   ],
+   "langs": [],
+   "price": "бесплатно",
+   "how": "Для семей, которым её назначили",
+   "about": "Не дают только из-за работы, учёбы или простуды. Нужность оценивает социальный работник.",
+   "phone": "",
+   "url": "https://www.luvn.fi/en/news/2025/12/significant-decision-county-council-home-services-families-children-become-free-charge",
+   "id": "ag7"
+  },
+  {
+   "name": "Хямеенлинна: помощь семьям на дому",
+   "public": true,
+   "city": [
+    "Hämeenlinna"
+   ],
+   "langs": [],
+   "price": "",
+   "how": "В апреле 2026 решили снова сделать её бесплатной, дату уточните",
+   "about": "Помощь на дому от Oma Häme для семей, которым её назначили.",
+   "phone": "03 6291",
+   "url": "https://omahame.fi/fi/w/aluevaltuusto-paatti-lapsiperheiden-kotipalvelun-maksuttomuudesta",
+   "id": "ag8"
+  }
+ ]
+}
