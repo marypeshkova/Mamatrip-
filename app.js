@@ -11,7 +11,7 @@
 
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
-  const GOODS = "Что купить"; // две темы про покупки показываем вместе, внутри выбор по типу
+  const GOODS = "Рекомендации"; // две темы про покупки показываем вместе, внутри выбор по типу
   const TOPICS = ["Жду малыша", "Что волнует", "Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", GOODS];
   const SUBS = { tips: "Советы", specialists: "Специалисты и няни" };
   const NANNY = "Няня";
@@ -406,7 +406,7 @@
   }
   function go(target) {
     const [where, topic] = target.split(":");
-    if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; openTab("out"); }
+    if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; if (where === "places") state.placeType = topic || ""; openTab("out"); }
     else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; state.sub = "specialists"; openTab("moms"); }
     else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; state.sub = "specialists"; openTab("moms"); }
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); state.sub = "specialists"; openTab("moms"); }

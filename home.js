@@ -127,7 +127,7 @@
       <circle cx="85" cy="144" r="38" fill="#fff" opacity=".2"/>
       <path d="M50 100Q28 124 54 148M120 100q22 24-4 48" fill="none" stroke="${o.dark}" stroke-width="18" stroke-linecap="round"/>
       <circle cx="62" cy="150" r="10" fill="#f3b58f"/><circle cx="108" cy="150" r="10" fill="#f3b58f"/>
-      <path d="M85 158s-13-8-13-17a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 9-13 17-13 17z" fill="${o.suit === "#ff5a36" ? "#e3f56b" : R}"/>
+      <path d="M85 158s-13-8-13-17a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 9-13 17-13 17z" fill="${o.suit === "#ff5a36" ? "#e3f56b" : R}"/>
       ${face(85, 54, 25)}<path d="M59 50Q62 26 85 26t26 24q-20-2-30-14-6 11-22 14z" fill="#17161d"/>
       ${kind === "frost" || kind === "winter" ? `<path d="M58 80q27 15 54 0l3 12q-30 16-60 0z" fill="#fff"/>` : ""}</svg>`;
   }
@@ -178,7 +178,7 @@
   const ICON = {
     check: "M5 12.5l4.5 4.5L19 7.5", minus: "M6 12h12", plus: "M6 12h12M12 6v12", close: "M6 6l12 12M18 6L6 18",
     pin: "M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21zM12 7.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z", down: "M6 9l6 6 6-6",
-    prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7"
+    out: "M8 16L16.5 7.5M9 7h8v8", prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7"
   };
   const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
@@ -370,6 +370,19 @@
     if (!list.length) return "";
     return `<section class="h-dates">${head("Важные даты")}${list.map((x) => { const on = inPlan("d:" + x.id), [day, mon] = new Date(x.date + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: "UTC" }).split(" ");
       return `<div class="h-dayrow"><i><b>${day}</b>${esc(mon.replace(".", ""))}</i><span><b>${esc(x.title)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</span><button class="h-add" data-act="planDate" data-arg="${x.id}" aria-pressed="${on}" aria-label="${on ? "В плане, убрать" : "В план"}: ${esc(x.title)}">${icon(on ? "check" : "plus")}</button></div>`; }).join("")}</section>`;
+  }
+  // Быстрые входы: главные разделы плитками, как в приложениях банков.
+  const TILE = {
+    play: "M4 20V9l5-5 5 5v2h2.5c2 0 3.5 1.5 3.5 3.5V20h-3v-5a1 1 0 0 0-1-1h-2v6h-3v-5H7v5z", book: "M11 6C9 4.5 6 4 3 4.5V18c3-.5 6 0 8 1.5zM13 6c2-1.5 5-2 8-1.5V18c-3-.5-6 0-8 1.5z",
+    museum: "M12 3l9 5v2H3V8zM5 11.5h3V17H5zM10.5 11.5h3V17h-3zM16 11.5h3V17h-3zM3 18.5h18V21H3z", mall: "M8 8V7a4 4 0 0 1 8 0v1h3.5l1 11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2l1-11zm2 0h4V7a2 2 0 0 0-4 0z",
+    nanny: "M8.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 14a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2 20v-2a6 6 0 0 1 11.5-2.5A6 6 0 0 0 12.5 20zM14 20a3.5 3.5 0 0 1 7 0z", doctor: "M12 21S3 15.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12zM11 9v2H9v2h2v2h2v-2h2v-2h-2V9z",
+    tip: "M12 2.5a7 7 0 0 0-4 12.700V17h8v-1.800a7 7 0 0 0-4-12.700zM9 18.5h6V20a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20z", star: "M12 2.5l2.900 6 6.600.9-4.800 4.600 1.200 6.5L12 17.400l-5.900 3.100 1.200-6.5L2.5 9.400l6.600-.9z"
+  };
+  function tiles() {
+    const born = weekOf(kid()) == null;
+    const list = [["play", "Игровые", "places:Игровые"], ["book", "Библиотеки", "places:Библиотеки"], ["museum", "Музеи", "places:Музеи"], ["mall", "Торговые центры", "places:Торговые центры"],
+      ["nanny", "Няни", "nannies"], ["doctor", born ? "Помощь маме" : "Роды", "birth"], ["tip", "Советы", "tips"], ["star", "Рекомен\u00adдации", "tips:Рекомендации"]];
+    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${TILE[i]}"/></svg></i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
     const list = stories();
@@ -567,9 +580,9 @@
   function buyBlock() {
     const { esc } = api, list = shelf(), t0 = api.state.data.tips || [];
     if (!list.length) return "";
-    return `<section class="h-buy">${head("Что купить", "tips:Что купить")}
+    return `<section class="h-buy">${head("Рекомендации", "tips:Рекомендации")}
       <div class="h-scroll">${list.map((t) => `<button class="h-good${t.ad ? " ad" : ""}" data-act="tip" data-arg="${t0.indexOf(t)}">${cover(t, `${t.short} ${t.title}`, "", "h-shot")}
-        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b></button>`).join("")}</div></section>`;
+        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div></section>`;
   }
 
   function experts() {
@@ -582,7 +595,7 @@
 
   window.renderHome = function () {
     if (!fam && ui.step < 0) startSetup();
-    return `<div class="home">${hero()}<div class="h-body">${storyRow()}${weekOf(kid()) != null ? datesBlock() + experts() + plan() + events() + buyBlock() : plan() + events() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
+    return `<div class="home">${hero()}<div class="h-body">${storyRow()}${weekOf(kid()) != null ? datesBlock() + tiles() + experts() + plan() + events() + buyBlock() : tiles() + plan() + events() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
 
   // ---------- подробности: шторка снизу ----------
@@ -736,7 +749,7 @@
       const { esc, safeUrl } = api, t = api.state.data.tips[i], list = todos(t);
       openSheet(`${t.ad ? `<span class="tag ad">Реклама</span>` : ""}<h2>${esc(t.title)}</h2>${t.author ? `<p class="h-care">Советует ${esc([t.author, t.authorRole].filter(Boolean).join(", "))}</p>` : ""}<p>${esc(t.text)}</p>
         ${list.length ? `<h3>Что делать</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
-        ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${t.topic === WAIT ? `<p class="h-care">Совет общий. О своём самочувствии спрашивайте в neuvola.</p>${t.kind ? `<button class="h-btn wide" data-go="kind:${esc(t.kind)}">Найти специалиста</button>` : ""}` : ""}${safeUrl(t.url) ? `<a class="h-btn wide${t.kind && t.topic === WAIT ? " soft" : ""}" href="${esc(t.url)}" data-ext="1">Посмотреть</a>` : ""}`);
+        ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${t.topic === WAIT ? `<p class="h-care">Совет общий. О своём самочувствии спрашивайте в neuvola.</p>${t.kind ? `<button class="h-btn wide" data-go="kind:${esc(t.kind)}">Найти специалиста</button>` : ""}` : ""}${safeUrl(t.url) ? `<a class="h-btn wide${t.kind && t.topic === WAIT ? " soft" : ""}" href="${esc(t.url)}" data-ext="1"${t.ad ? ` rel="sponsored noopener"` : ""}>${SHELF_TOPICS.includes(t.topic) ? "Перейти к товару" : "Подробнее"}</a>` : ""}`);
     },
     agency: (id) => openSheet(api.agencyPage(id)),
     person: (id) => openSheet(api.personPage(id)),
