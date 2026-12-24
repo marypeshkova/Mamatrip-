@@ -192,7 +192,7 @@ def map_nanny(f):
     return {
         "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "districts": as_list(f.get("Районы")),
-        "experience": text(f.get("Опыт (лет)")), "childAges": ages, "_img": picture(f.get("Фото")), "_face": True,
+        "experience": text(f.get("Опыт (лет)")), "childAges": ages, "about": text(f.get("О себе")), "_img": picture(f.get("Фото")), "_face": True,
         "ageMin": num(m.group(1)) if m else None, "ageMax": num(m.group(2)) if m else None,
         "rate": text(f.get("Ставка €/ч")), "mode": first(f.get("Как работает")),
         "contact": text(f.get("Контакт")),
