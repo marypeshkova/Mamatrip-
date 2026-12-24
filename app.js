@@ -152,6 +152,8 @@
     }
     return [...seen.values()];
   }
+  const years = (n) => (n % 10 === 1 && n !== 11 ? "года" : "лет");
+  const ageLine = (e) => (e.ageMax != null ? (e.ageMin ? (e.ageMin === e.ageMax ? `с ${e.ageMin} ${years(e.ageMin)}` : `${e.ageMin}–${e.ageMax} ${e.ageMax < 5 ? "года" : "лет"}`) : `до ${e.ageMax} ${years(e.ageMax)}`) : e.ageMin ? `от ${e.ageMin} ${years(e.ageMin)}` : "");
   const shortDay = (d) => new Date(d).toLocaleDateString("ru-RU", { weekday: "short", timeZone: tz });
   const times = (n) => `ещё ${n} ${n % 10 === 1 && n % 100 !== 11 ? "дата" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? "даты" : "дат"}`;
 
@@ -188,18 +190,19 @@
     return `<div class="h-event">${safeUrl(x.url) ? `<a href="${esc(x.url)}" data-ext="1">${inner}</a>` : `<div>${inner}</div>`}${m.place ? "" : window.homePlus(x)}</div>`;
   }
 
+  // В праздники площадки закрыты, а в городской базе повторы стоят и на эти дни, поэтому их пропускаем.
   // «Каждую неделю рядом»: занятия на площадках, в семейных домах и библиотеках.
   const km = (x) => (state.me && x.lat ? Math.hypot((x.lat - state.me[0]) * 111, (x.lon - state.me[1]) * 55) : null);
   function weeklyList(events, days) {
-    const list = fold(events.filter((e) => e.weekly && dayKey(e.start) >= dayKey(Date.now()) && (!days || days.includes(dayKey(e.start)))));
+    const list = fold(events.filter((e) => e.weekly && dayKey(e.start) >= dayKey(Date.now()) && !HOLIDAYS.some((h) => h[0] === dayKey(e.start).slice(5) && h[0] !== "12-31") && (!days || days.includes(dayKey(e.start)))));
     return state.me ? list.sort((a, b) => (km(a) ?? 1e4) - (km(b) ?? 1e4)) : list;
   }
   const ON_DAY = { "пн": "по понедельникам", "вт": "по вторникам", "ср": "по средам", "чт": "по четвергам", "пт": "по пятницам", "сб": "по субботам", "вс": "по воскресеньям" };
   function weeklyRow(e) {
     const dd = [...new Set(e.dates.map(shortDay))], far = km(e);
     const next = new Date(e.start).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz });
-    const when = e.dates.length > 1 ? `${dd.length === 1 ? ON_DAY[dd[0]] : dd.join(", ")}, ${fmtTime(e.start)}, ближайшее ${next}` : `${dd[0]}, ${next}, ${fmtTime(e.start)}`;
-    const text = `<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${[e.place, far == null ? e.district : `${far < 1 ? Math.max(100, Math.round(far * 10) * 100) + " м" : far.toFixed(1).replace(".", ",") + " км"}`, e.ageMin != null || e.ageMax != null ? `${e.ageMin ?? 0}–${e.ageMax ?? "…"} лет` : ""].filter(Boolean).map(esc).join(" · ")}</small>`;
+    const when = e.dates.length > 1 ? `${dd.length === 1 ? ON_DAY[dd[0]] : dd.join(", ")}, ${fmtTime(e.start)}, с ${next}` : `${dd[0]}, ${next}, ${fmtTime(e.start)}`;
+    const text = `<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${[e.place, far == null ? e.district : `${far < 1 ? Math.max(100, Math.round(far * 10) * 100) + " м" : far.toFixed(1).replace(".", ",") + " км"}`, ageLine(e)].filter(Boolean).map(esc).join(" · ")}</small>`;
     return `<div class="week-row">${safeUrl(e.url) ? `<a href="${esc(e.url)}" data-ext="1">${text}</a>` : `<div>${text}</div>`}${window.homePlus(e)}</div>`;
   }
   function weeklyBlock(list, title, limit) {
@@ -211,7 +214,7 @@
   }
 
   function eventCard(e, ongoing) {
-    const age = e.ageMin != null || e.ageMax != null ? `${e.ageMin ?? 0}–${e.ageMax ?? "…"} лет` : "";
+    const age = ageLine(e);
     const time = ongoing ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}`
       : fmtTime(e.start) + (e.end && dayKey(e.end) === dayKey(e.start) ? "–" + fmtTime(e.end) : "");
     return `<article class="card event">

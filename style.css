@@ -513,3 +513,4 @@ a.h-btn { text-decoration: none; }
 .j-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .p-warn { border-radius: 20px; background: var(--lilac); padding: 13px 16px; font-size: 15px; line-height: 1.4; }
 .p-self { margin: 0 0 10px; }
+#view > .h-scroll { margin: 0 -12px; padding: 0 12px; }
