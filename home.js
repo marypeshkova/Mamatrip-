@@ -535,7 +535,7 @@
   };
   function events() {
     const { esc, safeUrl, fmtTime, dayKey, tz } = api, t0 = Date.now(), names = new Set();
-    const list = nearEvents().filter((e) => !names.has(e.title) && names.add(e.title)).slice(0, 7);
+    const list = nearEvents().filter((e) => !e.weekly && !names.has(e.title) && names.add(e.title)).slice(0, 7);
     if (!list.length) return "";
     const part = (d, o) => new Date(d).toLocaleDateString("ru-RU", { ...o, timeZone: tz });
     const today = dayKey(t0), tomorrow = dayKey(t0 + 864e5);
