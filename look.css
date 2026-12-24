@@ -25,7 +25,7 @@ body { background: var(--page) no-repeat #f3f1fc; min-height: 100vh; }
 .home h2 { font-size: 22px; letter-spacing: -.03em; }
 .h-link .i { width: 22px; height: 22px; margin-top: 2px; color: #a29eb6; }
 .h-event, .h-person, .h-good, .pl-item { background: var(--bg2); }
-.h-event .h-add[aria-pressed="false"] { background: #fff; }
+.h-body .h-event .h-add[aria-pressed="false"] { background: #fff; }
 .h-good.ad { background: var(--bg2); box-shadow: none; }
 .pl-days button { background: var(--bg2); }
 .pl-idea { box-shadow: none; padding-right: 0; min-height: 68px; }
@@ -73,3 +73,5 @@ body { background: var(--page) no-repeat #f3f1fc; min-height: 100vh; }
 .h-look .art.pram { height: auto; margin-bottom: 10px; }
 .h-body { margin-top: 4px; }
 @media (max-width: 350px) { .h-look, .h-look .art:not(.pram) { height: 236px; } }
+.h-event, .h-good { background: #fff; }
+.h-body .h-event, .h-body .h-good { background: var(--bg2); }
