@@ -124,6 +124,10 @@
     const now = Date.now(), at = (n) => dayKey(now + n * DAY);
     if (state.when === "today") return [at(0)];
     if (state.when === "tomorrow") return [at(1)];
+    return weekend();
+  }
+  function weekend() {
+    const now = Date.now(), at = (n) => dayKey(now + n * DAY);
     const wd = new Date(at(0) + "T12:00:00Z").getUTCDay(); // 0 — воскресенье
     return wd === 0 ? [at(0)] : [at(6 - wd), at(7 - wd)];
   }
@@ -139,15 +143,87 @@
   }
   const priceTag = (x) => (x.free ? '<span class="tag good">бесплатно</span>' : x.price && !safeUrl(x.price) ? `<span class="tag">${esc(x.price)}</span>` : '<span class="tag unknown">цена на сайте</span>');
 
+  // Одно занятие в разные дни показываем одной карточкой: ближайшая дата и сколько ещё.
+  function fold(list) {
+    const seen = new Map();
+    for (const e of list) {
+      const k = e.series || e.id;
+      if (seen.has(k)) seen.get(k).dates.push(e.start); else seen.set(k, { ...e, dates: [e.start] });
+    }
+    return [...seen.values()];
+  }
+  const years = (n) => (n % 10 === 1 && n !== 11 ? "года" : "лет");
+  const ageLine = (e) => (e.ageMax != null ? (e.ageMin ? (e.ageMin === e.ageMax ? `с ${e.ageMin} ${years(e.ageMin)}` : `${e.ageMin}–${e.ageMax} ${e.ageMax < 5 ? "года" : "лет"}`) : `до ${e.ageMax} ${years(e.ageMax)}`) : e.ageMin ? `от ${e.ageMin} ${years(e.ageMin)}` : "");
+  const shortDay = (d) => new Date(d).toLocaleDateString("ru-RU", { weekday: "short", timeZone: tz });
+  const times = (n) => `ещё ${n} ${n % 10 === 1 && n % 100 !== 11 ? "дата" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? "даты" : "дат"}`;
+
+  // Погода на день из прогноза: в дождь и сильный холод первыми идут места под крышей.
+  function dayWeather(day) {
+    const all = (state.weather || {}).points || [], p = all.find((x) => x.city && state.f.city.has(x.city)) || all[0];
+    return p && p.days.find((d) => d.d === day);
+  }
+  const roofFirst = (days) => days.some((d) => { const w = dayWeather(d); return w && (w.wet || w.f <= -10); });
+  function weatherLine(days) {
+    const parts = days.map((d) => [d, dayWeather(d)]).filter((x) => x[1]).map(([d, w]) => `${shortDay(d + "T12:00:00Z")} ${w.t > 0 ? "+" : w.t < 0 ? "−" : ""}${Math.abs(Math.round(w.t))}°${w.wet ? ", осадки" : ""}`);
+    return parts.length ? `<p class="out-note">${esc(parts.join(" · "))}${roofFirst(days) ? ". Сначала то, что под крышей" : ""}</p>` : "";
+  }
+
+  // «На выходных»: события субботы и воскресенья, выставки и постоянные места в одной ленте.
+  function weekendMix(events, places) {
+    const days = weekend(), on = (e) => days.filter((d) => dayKey(e.start) <= d && dayKey(e.end || e.start) >= d);
+    const roof = roofFirst(days), dry = (x) => (roof && x.where === "outdoor" ? 1 : 0);
+    const list = fold(events.filter((e) => !e.weekly && on(e).length)).map((e) => {
+      const going = dayKey(e.start) < days[0], dd = [...new Set(e.dates.map(shortDay))].join(" и ");
+      return { x: e, going, title: e.title, line: going ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}` : `${dd}, ${fmtTime(e.start)}` };
+    }).sort((a, b) => a.going - b.going || dry(a.x) - dry(b.x));
+    const open = days.filter((d) => !HOLIDAYS.some((h) => h[0] === d.slice(5))), types = new Set();
+    const spots = !open.length ? [] : places.filter((p) => !/пн.{1,3}пт/i.test(p.hours || "") && placeType(p) !== "Площадки").sort((a, b) => dry(a) - dry(b))
+      .filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 4)
+      .map((p) => ({ x: p, place: true, title: p.name, line: `${open.map((d) => shortDay(d + "T12:00:00Z")).join(" и ")}, часы на сайте` }));
+    const mix = [];
+    while (list.length || spots.length) { mix.push(...list.splice(0, 2)); if (spots.length) mix.push(spots.shift()); }
+    return mix;
+  }
+  function weekendCard(m) {
+    const x = m.x, inner = `${window.homeCover(x, `${m.title} ${x.type || ""}`, `<b class="out-kind">${m.place ? esc(x.type || "Место") : m.going ? "Идёт сейчас" : "Событие"}</b>`, "h-cover")}
+      <h3>${esc(m.title)}</h3><p>${[m.line, x.free ? "бесплатно" : ""].filter(Boolean).map(esc).join(" · ")}</p>`;
+    return `<div class="h-event">${safeUrl(x.url) ? `<a href="${esc(x.url)}" data-ext="1">${inner}</a>` : `<div>${inner}</div>`}${m.place ? "" : window.homePlus(x)}</div>`;
+  }
+
+  // В праздники площадки закрыты, а в городской базе повторы стоят и на эти дни, поэтому их пропускаем.
+  // «Каждую неделю рядом»: занятия на площадках, в семейных домах и библиотеках.
+  const km = (x) => (state.me && x.lat ? Math.hypot((x.lat - state.me[0]) * 111, (x.lon - state.me[1]) * 55) : null);
+  function weeklyList(events, days) {
+    const list = fold(events.filter((e) => e.weekly && dayKey(e.start) >= dayKey(Date.now()) && !HOLIDAYS.some((h) => h[0] === dayKey(e.start).slice(5) && h[0] !== "12-31") && (!days || days.includes(dayKey(e.start)))));
+    return state.me ? list.sort((a, b) => (km(a) ?? 1e4) - (km(b) ?? 1e4)) : list;
+  }
+  const ON_DAY = { "пн": "по понедельникам", "вт": "по вторникам", "ср": "по средам", "чт": "по четвергам", "пт": "по пятницам", "сб": "по субботам", "вс": "по воскресеньям" };
+  function weeklyRow(e) {
+    const dd = [...new Set(e.dates.map(shortDay))], far = km(e);
+    const next = new Date(e.start).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz });
+    const when = e.dates.length > 1 ? `${dd.length === 1 ? ON_DAY[dd[0]] : dd.join(", ")}, ${fmtTime(e.start)}, с ${next}` : `${dd[0]}, ${next}, ${fmtTime(e.start)}`;
+    const text = `<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${[e.place, far == null ? e.district : `${far < 1 ? Math.max(100, Math.round(far * 10) * 100) + " м" : far.toFixed(1).replace(".", ",") + " км"}`, ageLine(e)].filter(Boolean).map(esc).join(" · ")}</small>`;
+    return `<div class="week-row">${safeUrl(e.url) ? `<a href="${esc(e.url)}" data-ext="1">${text}</a>` : `<div>${text}</div>`}${window.homePlus(e)}</div>`;
+  }
+  function weeklyBlock(list, title, limit) {
+    if (!list.length) return "";
+    return `<h2 class="out-h">${title}</h2>
+      ${state.me ? "" : `<button class="near-me" data-me>${esc(state.meText || "Показать ближайшие ко мне")}</button>`}
+      <div class="week">${list.slice(0, limit).map(weeklyRow).join("")}</div>
+      ${list.length > limit ? `<button class="show-all" data-when="weekly">Все занятия: ${list.length}</button>` : ""}`;
+  }
+
   function eventCard(e, ongoing) {
-    const age = e.ageMin != null || e.ageMax != null ? `${e.ageMin ?? 0}–${e.ageMax ?? "…"} лет` : "";
+    const age = ageLine(e);
     const time = ongoing ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}`
       : fmtTime(e.start) + (e.end && dayKey(e.end) === dayKey(e.start) ? "–" + fmtTime(e.end) : "");
     return `<article class="card event">
         <div class="event-top"><div><h3>${esc(e.title)}</h3>
-        <div class="meta">${[time, e.place, e.district].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(e, e.title, "", "event-pic")}</div>
+        <div class="meta">${[time, e.dates && e.dates.length > 1 ? times(e.dates.length - 1) : "", e.place, e.district].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(e, e.title, "", "event-pic")}</div>
         ${e.description ? `<p>${esc(e.description)}</p>` : ""}
+        ${e.translated && e.original ? `<div class="meta">По-фински: ${esc(e.original)}</div>` : ""}
         <div class="tags">
+          ${e.translated === false ? '<span class="tag unknown">без перевода</span>' : ""}
           ${priceTag(e)}
           ${age ? `<span class="tag">${esc(age)}</span>` : ""}
           ${(e.langs || []).length ? `<span class="tag">язык: ${esc(langList(e.langs))}</span>` : ""}
@@ -180,14 +256,17 @@
     const places = state.when === "events" ? [] : (state.data.places || []).filter(fits)
       .filter((p) => !inPlaces || ((!state.placeType || placeType(p) === state.placeType) && (!state.room || hasRoom(p))))
       .sort((a, b) => (state.cheap ? byPrice(a, b) : 0) || useful(b) - useful(a) || String(a.name).localeCompare(String(b.name), "ru"));
-    if (state.when === "places") return { places, dated: [], ongoing: [], days: null, now };
+    if (state.when === "places") return { places, dated: [], ongoing: [], weekly: [], every: [], days: null, now };
     let list = (state.data.events || []).filter((e) => new Date(e.end || e.start).getTime() >= now).filter(fits)
       .sort((a, b) => (state.cheap ? dayKey(a.start).localeCompare(dayKey(b.start)) || byPrice(a, b) : 0) || new Date(a.start) - new Date(b.start));
-    const days = state.when === "all" || state.when === "events" ? null : whenDays();
+    const days = ["all", "events", "weekly"].includes(state.when) ? null : whenDays();
+    const every = list, weekly = weeklyList(list, days);
+    list = list.filter((e) => !e.weekly);
     if (days) list = list.filter((e) => days.some((d) => dayKey(e.start) <= d && dayKey(e.end || e.start) >= d));
     // Выставки и другое, что началось раньше выбранных дней, идут отдельно, чтобы не заслонять события дня.
     const first = days ? days[0] : dayKey(now);
-    return { places, days, now, dated: list.filter((e) => dayKey(e.start) >= first), ongoing: list.filter((e) => dayKey(e.start) < first) };
+    if (state.when === "weekly") list = [];
+    return { places: state.when === "weekly" ? [] : places, days, now, weekly, every, dated: fold(list.filter((e) => dayKey(e.start) >= first)), ongoing: list.filter((e) => dayKey(e.start) < first) };
   }
   function mapCard(x) {
     const when = !x.event ? "" : dayKey(x.start) < dayKey(Date.now()) ? "идёт несколько дней" : `${new Date(x.start).toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: tz })}, ${fmtTime(x.start)}`;
@@ -195,7 +274,7 @@
       <div class="actions">${x.event ? window.homePlus(x) : ""}${link(x.url, "Сайт")}${mapLink(x).replace("На карте", "Маршрут")}</div></div></article>`;
   }
   function drawMap() {
-    const { places, dated, ongoing } = outLists(), all = [...dated, ...ongoing].map((e) => ({ ...e, event: true })).concat(places.map((p) => ({ ...p, title: p.name })));
+    const { places, dated, ongoing, weekly } = outLists(), all = [...dated, ...ongoing, ...weekly].map((e) => ({ ...e, event: true })).concat(places.map((p) => ({ ...p, title: p.name })));
     const items = all.filter((x) => x.lat && x.lon), id = (x) => String(x.id);
     const card = document.querySelector(".map-card");
     const paint = () => {
@@ -217,7 +296,7 @@
   }
   const PRICES = [["0", "Бесплатно"], ["10", "до 10 €"], ["20", "до 20 €"]];
   function renderOut() {
-    const { places, days, dated, ongoing, now } = outLists();
+    const { places, days, dated, ongoing, weekly, every, now } = outLists();
     const nav = `<div class="out-head"><h1 class="out-title">Куда сходить</h1><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}">Список</button><button data-map="1" aria-pressed="${state.map}">Карта</button></div></div>
       <div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>
       ${state.when === "places" ? `<div class="topics">${["", ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>` : ""}
@@ -226,24 +305,33 @@
     if (state.map) return nav + `<div class="map-slot"><button class="map-near" data-near>Рядом со мной</button><div class="map-card" hidden></div></div>
       <p class="map-legend"><i class="event"></i>события <i class="place"></i>места</p>`;
     if (state.when === "places") return nav + holiday() + (places.map(placeCard).join("") || empty("Мест под эти фильтры пока нет.")) + cta("suggestPlace", "Предложить место");
-    const short = state.when === "all", shown = dated.slice(0, short ? 5 : 150);
+    if (state.when === "weekly") return nav + (weeklyBlock(weekly, "Каждую неделю рядом", 200) || empty("Занятий под эти фильтры нет.")) + source();
+    const short = state.when === "all", sat = weekend();
+    const mix = short ? weekendMix(every, places) : [];
+    const later = short ? dated.filter((e) => !sat.includes(dayKey(e.start))) : dated, shown = later.slice(0, short ? 5 : 150);
     let html = "", cur = "";
+    if (mix.length) html += `<h2 class="out-h">На выходных</h2>${weatherLine(sat)}${holiday()}<div class="h-scroll">${mix.slice(0, 12).map(weekendCard).join("")}</div>
+      <button class="show-all" data-when="weekend">Всё на выходные</button>`;
+    if (short && shown.length) html += `<h2 class="out-h">Ближайшие дни</h2>`;
     for (const e of shown) {
       const k = dayKey(e.start);
       if (k !== cur) { cur = k; html += `<div class="section-title">${esc(k === dayKey(now) ? "сегодня" : k === dayKey(now + DAY) ? "завтра" : fmtDay(e.start))}</div>`; }
       html += eventCard(e);
     }
-    if (short && dated.length + ongoing.length > shown.length) html += `<button class="show-all" data-when="events">Все события</button>`;
+    if (short && later.length > shown.length) html += `<button class="show-all" data-when="events">Все события</button>`;
     if (!short && ongoing.length) html += `<div class="section-title">Идёт несколько дней</div>` + ongoing.map((e) => eventCard(e, true)).join("");
+    if (state.when !== "events") html += weeklyBlock(weekly, short ? "Каждую неделю рядом" : "Занятия рядом", short ? 5 : 8);
     if (!html) html = empty(days ? "На этот день событий нет, но можно пойти в одно из мест ниже." : "Под эти фильтры событий нет. Попробуйте убрать часть фильтров.");
     if (places.length && state.when !== "events") {
       const types = new Set(); // по одному месту каждого вида, чтобы был выбор
-      const mix = places.filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
-      html += `<div class="section-title">Можно в любой день</div>${holiday()}` + mix.map(placeCard).join("");
-      if (places.length > mix.length) html += `<button class="show-all" data-when="places">Все места</button>`;
+      const kinds = places.filter((p) => state.when !== "weekend" || !/пн.{1,3}пт/i.test(p.hours || "")).filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
+      html += `<h2 class="out-h">${state.when === "weekend" ? "Места на выходные" : "Можно в любой день"}</h2>${mix.length ? "" : holiday()}` + kinds.map(placeCard).join("");
+      if (places.length > kinds.length) html += `<button class="show-all" data-when="places">Все места</button>`;
     }
-    return nav + html + cta("suggestPlace", "Знаете, куда ещё сходить? Предложить");
+    return nav + html + cta("suggestPlace", "Знаете, куда ещё сходить? Предложить") + source();
   }
+  // Город разрешает брать события, если назвать источник.
+  const source = () => `<p class="out-source">Городские события: <a href="https://hri.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta" data-ext="1">Linked Events</a>, город Хельсинки, CC BY 4.0. Русские названия и описания наши, перед выходом проверьте время на сайте.</p>`;
 
   // Специалисты и няни в одном списке, выбор по тегам.
   // У одного человека может быть несколько тегов: например, доула, которая ведёт подготовку к родам.
@@ -444,7 +532,7 @@
     document.querySelectorAll("#filters [data-price]").forEach((x) => x.classList.toggle("on", x.dataset.price === state.price));
     document.querySelectorAll("#filters [data-cheap]").forEach((x) => x.classList.toggle("on", (x.dataset.cheap === "1") === state.cheap));
     let n;
-    if (place === "out") { const o = outLists(); n = o.dated.length + o.ongoing.length + o.places.length; }
+    if (place === "out") { const o = outLists(); n = o.dated.length + o.ongoing.length + o.weekly.length + o.places.length; }
     else n = place === "people" ? (state.group === "Няни" ? agencies().length : 0) + peopleHere().filter((s) => (!state.group || kindsOf(s).some((k) => groupOf(k) === state.group)) && (!state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
     const b = document.getElementById("applyFilters");
     b.textContent = n ? `Показать ${n}` : "Ничего не нашлось";
@@ -492,6 +580,11 @@
     }
     const near = ev.target.closest("button[data-near]");
     if (near) { window.mapNear((text) => { const b = document.querySelector("[data-near]"); if (b) b.textContent = text || "Рядом со мной"; }); return; }
+    if (ev.target.closest("button[data-me]")) {
+      state.meText = "Определяем…"; render();
+      window.homePosition((lat, lon) => { state.me = [lat, lon]; state.meText = ""; render(); }, () => { state.meText = "Нет доступа к геопозиции. Попробовать ещё раз"; render(); });
+      return;
+    }
     const good = ev.target.closest("button[data-good]");
     if (good) { state.good = good.dataset.good; render(); return; }
     if (when) { state.picked = []; state.when = when.dataset.when; window.scrollTo(0, 0); render(); return; }

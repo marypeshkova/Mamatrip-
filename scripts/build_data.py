@@ -3,7 +3,7 @@
 
 Источники:
   1. Airtable (места, события, специалисты, няни, советы) — только записи со статусом «Опубликовано».
-  2. Открытый API событий Хельсинки и Эспоо (Linked Events) — детские события на 14 дней вперёд.
+  2. Открытый API событий Хельсинки и Эспоо (Linked Events) — события для семей на 30 дней вперёд.
      Картинки событий уменьшаются и складываются в data/img (нужен Pillow, без него картинок не будет).
 
 Погода (Норвежский метеоинститут, CC BY 4.0) складывается в data/weather.json для списка городов.
@@ -42,9 +42,11 @@ TABLES = {
     "tips": os.getenv("T_TIPS", "Советы"),
 }
 PUBLISHED = "Опубликовано"
-DAYS_AHEAD = 14
+DAYS_AHEAD = 30
 LE_URL = "https://api.hel.fi/linkedevents/v1/event/"
-LE_KEYWORD = "yso:p4354"  # «lapset» — дети
+# дети, семьи с детьми, семьи с малышами, малыши, тоддлеры, семьи, семьи с детьми (Эспоо), семейные кафе
+LE_KEYWORD = "yso:p4354,yso:p13050,yso:p20513,yso:p15937,yso:p27455,yso:p4363,espoo_le:aggh5gwmlm,helsinki:agm43z6rei"
+TITLES = os.path.join(os.path.dirname(__file__), "titles_ru.txt")
 
 LANG_CODES = {
     "ru": "ru", "рус": "ru", "русский": "ru", "venäjä": "ru", "russian": "ru",
@@ -241,7 +243,48 @@ def event_picture(e):
     return None, ""
 
 
+def russian_rules():
+    rules = []
+    with open(TITLES, encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip() and not line.startswith("#"):
+                pattern, value = line.rstrip("\n").split(" => ", 1)
+                rules.append((re.compile(pattern), [x.strip() for x in value.split("|")] + [""] * 4))
+    return rules
+
+
+def ages(e, name, note, rule):
+    """Возраст: сначала поля города, потом «0–3-vuotiaat» из текста, потом наше правило."""
+    lo, hi = e.get("audience_min_age"), e.get("audience_max_age")
+    if hi is not None and (hi == 0 or hi > 17):  # «0–0» и «0–99» город ставит, когда возраст любой
+        lo, hi = lo or None, None
+    if lo is None and hi is None:
+        m = re.search(r"(?<![\d.,:])(\d{1,2})\s?[-–]\s?(\d{1,2})\s?-?\s?(?:v\b|vuoti)", f"{name} {note}")
+        if m and int(m[1]) < int(m[2]) <= 17:
+            return int(m[1]), int(m[2])
+        return num(rule[2]) if rule else None, num(rule[3]) if rule else None
+    return lo, hi
+
+
+OUTDOOR = re.compile(r"piha|ulkona|ulkoil|rekiajelu|luistel|jääurheilu|majakanvartijan|spektri", re.I)
+INDOOR = re.compile(r"kirjasto|museo|talo\b|annantalo|caisa|perhetalo|sisällä|sisätil", re.I)
+
+
+def mark_weekly(events):
+    """Повторы одного занятия получают общий номер. Занятие еженедельное, если на площадке,
+    в семейном доме или библиотеке оно проходит хотя бы на двух разных неделях."""
+    groups = {}
+    for e in events:
+        groups.setdefault((e.pop("_name"), e["place"]), []).append(e)
+    for items in groups.values():
+        weeks = {dt.date.fromisoformat(e["start"][:10]).isocalendar()[:2] for e in items}
+        local = re.search(r"leikkipuisto|perhetalo|kirjasto", items[0]["place"], re.I)
+        for e in items:
+            e["series"], e["weekly"] = items[0]["id"], bool(local and len(weeks) > 1)
+
+
 def city_events():
+    rules = russian_rules()
     today = dt.date.today()
     params = {
         "keyword": LE_KEYWORD, "start": today.isoformat(),
@@ -250,7 +293,7 @@ def city_events():
         "super_event_type": "none",
     }
     url, out, pages = f"{LE_URL}?{urllib.parse.urlencode(params)}", [], 0
-    while url and pages < 15:
+    while url and pages < 25:
         try:
             data = get_json(url)
         except Exception as e:
@@ -260,27 +303,35 @@ def city_events():
             name = pick(e.get("name"), "en", "fi", "sv")
             if e.get("event_status") != "EventScheduled" or re.match(r"(PERUTTU|CANCELLED|INSTÄLLT)", name, re.I):
                 continue
+            fi, note = pick(e.get("name"), "fi", "sv", "en"), strip_html(pick(e.get("short_description"), "fi", "sv", "en"))
+            rule = next((v for pattern, v in rules if pattern.search(fi.lower())), None)
+            if rule and rule[0] == "-":
+                continue
+            age_min, age_max = ages(e, fi, note, rule)
+            if (age_min or 0) > 12:
+                continue
             loc = e.get("location") or {}
             offers = e.get("offers") or [{}]
             hood = next((pick(x.get("name"), "fi") for x in loc.get("divisions", []) if x.get("type") == "neighborhood"), "")
             pos = (loc.get("position") or {}).get("coordinates") or [None, None]
             img, photo = event_picture(e)
             out.append({
-                "id": e.get("id"), "title": name, "_img": img, "photo": photo,
+                "id": e.get("id"), "title": rule[0] if rule else name, "original": fi, "_name": fi.lower().strip(), "_img": img, "photo": photo,
                 "city": cities(pick(loc.get("address_locality"), "fi", "sv")),
-                "description": strip_html(pick(e.get("short_description"), "en", "fi", "sv"))[:300],
-                "start": e.get("start_time"), "end": e.get("end_time"),
-                "place": pick(loc.get("name"), "en", "fi", "sv"),
+                "description": rule[1] if rule else strip_html(pick(e.get("short_description"), "en", "fi", "sv"))[:300],
+                "translated": bool(rule), "start": e.get("start_time"), "end": e.get("end_time"),
+                "place": pick(loc.get("name"), "fi", "en", "sv"),
                 "address": pick(loc.get("street_address"), "fi", "sv"),
                 "district": hood or pick(loc.get("address_locality"), "fi", "sv"),
                 "lat": pos[1], "lon": pos[0],
                 "free": bool(offers[0].get("is_free")),
                 "price": pick(offers[0].get("price"), "en", "fi") if not offers[0].get("is_free") else "",
-                "ageMin": e.get("audience_min_age"), "ageMax": e.get("audience_max_age"),
+                "ageMin": age_min, "ageMax": age_max,
                 "langs": [x["@id"].rstrip("/").split("/")[-1].split("?")[0] for x in e.get("in_language", []) if "@id" in x],
-                "where": "", "url": pick(e.get("info_url"), "en", "fi", "sv"), "amenities": [], "source": "linkedevents",
+                "where": "outdoor" if OUTDOOR.search(f"{fi} {note}") and not INDOOR.search(f"{fi} {note}") else "indoor" if INDOOR.search(f"{fi} {note} {pick(loc.get('name'), 'fi')}") else "", "url": pick(e.get("info_url"), "en", "fi", "sv"), "amenities": [], "source": "linkedevents",
             })
         url, pages = data.get("meta", {}).get("next"), pages + 1
+    mark_weekly(out)
     return out
 
 
