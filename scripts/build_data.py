@@ -175,6 +175,7 @@ def map_event(f):
 def map_specialist(f):
     return {
         "id": f["_id"], "city": cities(f.get("Город")), "name": text(f.get("Имя")), "specialty": first(f.get("Специальность")),
+        "also": (as_list(f.get("Специальность"))[1:] + as_list(f.get("Ещё теги"))), "courses": text(f.get("Курсы и услуги")), "_img": picture(f.get("Фото")),
         "about": text(f.get("О себе")), "langs": langs(f.get("Языки свободно")),
         "langsBasic": langs(f.get("Языки базово")), "interpreter": yes(f.get("Работает с переводчиком")),
         "district": first(f.get("Район")), "online": yes(f.get("Онлайн")), "price": text(f.get("Цена от")),
@@ -401,7 +402,7 @@ def main():
     if total == 0 and os.path.exists(OUT):
         print("Ничего не получили — оставляем прежние данные.", file=sys.stderr)
         return
-    add_images(data["events"] + data["tips"])
+    add_images(data["events"] + data["tips"] + data["specialists"] + data["nannies"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)

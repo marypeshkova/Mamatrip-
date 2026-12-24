@@ -15,8 +15,14 @@
   const TOPICS = ["Что волнует", "Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", GOODS];
   const SUBS = { tips: "Советы", specialists: "Специалисты и няни" };
   const NANNY = "Няня";
-  // Теги раздела. Специальность из таблицы, которой здесь нет, добавится сама.
-  const KINDS = [NANNY, "Логопед", "Психолог", "Педиатр", "Консультант по сну", "Грудное вскармливание", "Дефектолог", "Физиотерапевт", "Эрготерапевт", "Массажист", "Детский стоматолог", "Репетитор"];
+  // Группы и теги раздела. Специальность из таблицы, которой здесь нет, сама встанет в «Для ребёнка».
+  const GROUPS = {
+    "Роды и восстановление": ["Подготовка к родам", "Восстановление после родов", "Доула", "Акушерка", "Грудное вскармливание", "Физиотерапевт по тазовому дну", "Психолог для мам"],
+    "Для ребёнка": ["Логопед", "Психолог", "Педиатр", "Консультант по сну", "Дефектолог", "Физиотерапевт", "Эрготерапевт", "Массажист", "Детский стоматолог", "Репетитор"],
+    "Няни": [NANNY]
+  };
+  const KINDS = Object.values(GROUPS).flat();
+  const groupOf = (kind) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(kind)) || "Для ребёнка";
 
   const state = {
     tab: "home",
@@ -31,7 +37,7 @@
     placeType: "",
     room: false,
     kinds: new Set(),
-    allKinds: false,
+    group: "",
     data: null,
     weather: null,
     f: { city: new Set(JSON.parse(localStorage.getItem("mt_city") || "[]")), age: new Set(), lang: new Set(), extra: new Set(), district: "", interpreter: false }
@@ -240,72 +246,75 @@
   }
 
   // Специалисты и няни в одном списке, выбор по тегам.
-  const kindOf = (s) => (s.nanny ? NANNY : KINDS.find((k) => k.toLowerCase() === String(s.specialty).toLowerCase()) || s.specialty || "Другое");
+  // У одного человека может быть несколько тегов: например, доула, которая ведёт подготовку к родам.
+  const kindsOf = (s) => (s.nanny ? [NANNY] : [s.specialty, ...(s.also || [])].filter(Boolean).map((x) => KINDS.find((k) => k.toLowerCase() === String(x).toLowerCase()) || x));
   function allPeople() {
     return (state.data.specialists || []).concat((state.data.nannies || []).map((n) => ({ ...n, nanny: true, specialty: NANNY })));
   }
   const peopleHere = () => {
-    const fits = (s) => cityOk(s) && langOk([...(s.langs || []), ...(s.langsBasic || [])], s.nanny ? undefined : { interpreter: s.interpreter })
-      && (s.nanny ? ageOk(s) && districtOk(s.districts || []) : districtOk(s.district));
+    const fits = (s) => (s.online || cityOk(s)) && langOk([...(s.langs || []), ...(s.langsBasic || [])], s.nanny ? undefined : { interpreter: s.interpreter })
+      && (s.nanny ? ageOk(s) && districtOk(s.districts || []) : s.online || districtOk(s.district));
     return allPeople().filter(fits);
   };
-  function renderPeople() {
-    const everyone = allPeople(), here = peopleHere(), count = (k) => here.filter((s) => kindOf(s) === k).length;
-    const kinds = [...new Set([...KINDS, ...everyone.map(kindOf)])].sort((a, b) => Boolean(count(b)) - Boolean(count(a)));
-    const shown = state.allKinds ? kinds : kinds.filter((k, i) => i < 5 || state.kinds.has(k));
-    const list = here.filter((s) => !state.kinds.size || state.kinds.has(kindOf(s)))
-      .sort((a, b) => speaks(b) - speaks(a) || kindOf(a).localeCompare(kindOf(b), "ru"));
-    const nannies = state.kinds.has(NANNY);
-    const nav = `<div class="kinds"><button data-kind="" aria-pressed="${!state.kinds.size}">Все</button>${shown.map((k) =>
-      `<button data-kind="${esc(k)}" aria-pressed="${state.kinds.has(k)}">${esc(k)}${count(k) ? ` <small>${count(k)}</small>` : ""}</button>`).join("")}
-      ${kinds.length > 5 ? `<button class="kinds-more" data-kinds-more aria-expanded="${state.allKinds}">${state.allKinds ? "Свернуть" : "Ещё"}</button>` : ""}</div>`;
-    const note = `<details class="notice"${nannies ? " open" : ""}><summary>Что мы проверяем</summary>
-      <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги. Мы проверяем, что человек настоящий, а для регулируемых профессий смотрим реестр Valvira.</p>
-      <p><b>Няни.</b> Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</p></details>`;
-    return nav + note + (list.map((s) => (s.nanny ? nannyCard(s) : specialistCard(s))).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
-      + interpreterHelp() + cta("joinSpecialist", "Я специалист: добавить анкету") + cta("joinNanny", "Я няня: добавить анкету");
+  // Что город даёт бесплатно после родов. Проверено на hel.fi 24.12.2026.
+  function birthHelp() {
+    const free = cityOk({ city: ["Helsinki"] }) ? `<details class="notice"><summary>Бесплатно в Хельсинки после родов</summary>
+      <p><b>Физиотерапия.</b> Группы и личный приём бесплатны в течение года после родов. На группу можно записаться в Maisa после послеродового осмотра, на личный приём нужно направление.</p>
+      <p><b>Грустно или нет сил.</b> Расскажите об этом в neuvola, телефон 09 3105 5530.</p>
+      ${link("https://www.hel.fi/en/health-and-social-services/health-care/other-health-care-services/rehabilitation-and-therapies/physiotherapy/physiotherapy-for-people-who-have-recently-given-birth", "Подробнее на hel.fi")}</details>` : "";
+    return free + `<p class="meta tip-note">Каталог не заменяет врача. При опасности для жизни звоните 112.</p>`;
   }
-  function specialistCard(s) {
-    const langMatch = !state.f.lang.size || [...state.f.lang].some((l) => (s.langs || []).concat(s.langsBasic || []).includes(l));
-    return `<article class="card">
-        <h3>${esc(s.name)}</h3>
-        <div class="meta">${esc(s.specialty || "")}${s.district ? " · " + esc(s.district) : ""}${s.online ? " · онлайн" : ""}${s.price ? " · от " + esc(s.price) : ""}</div>
-        ${s.about ? `<p>${esc(s.about)}</p>` : ""}
-        <div class="tags">
-          ${(s.langs || []).length ? `<span class="tag">свободно: ${esc(langList(s.langs))}</span>` : ""}
-          ${(s.langsBasic || []).length ? `<span class="tag">базово: ${esc(langList(s.langsBasic))}</span>` : ""}
-          ${s.interpreter ? '<span class="tag good">работает с переводчиком</span>' : ""}
-          ${!langMatch && s.interpreter ? '<span class="tag">понадобится переводчик</span>' : ""}
-          ${s.verified ? '<span class="tag good">личность проверена</span>' : ""}
-          ${s.valvira ? '<span class="tag good">есть в реестре Valvira</span>' : ""}
-        </div>
-        <div class="actions">${link(s.url, "Сайт / запись")}${s.contact ? `<span class="btn">${esc(s.contact)}</span>` : ""}</div>
-      </article>`;
+  function renderPeople() {
+    const here = peopleHere(), inGroup = (s) => !state.group || kindsOf(s).some((k) => groupOf(k) === state.group);
+    const mine = here.filter(inGroup), count = (k) => mine.filter((s) => kindsOf(s).includes(k)).length;
+    const known = (GROUPS[state.group] || []).concat(allPeople().flatMap(kindsOf).filter((k) => state.group && groupOf(k) === state.group));
+    const kinds = [...new Set(known)].sort((a, b) => Boolean(count(b)) - Boolean(count(a)));
+    const list = mine.filter((s) => !state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))
+      .sort((a, b) => speaks(b) - speaks(a) || String(a.specialty).localeCompare(String(b.specialty), "ru"));
+    const nannies = state.group === "Няни";
+    const nav = `<div class="topics">${["", ...Object.keys(GROUPS)].map((g) => `<button data-group="${g}" class="${state.group === g ? "on" : ""}">${g || "Все"}</button>`).join("")}</div>
+      ${kinds.length > 1 ? `<div class="topics pick">${kinds.map((k) => `<button data-kind="${esc(k)}" aria-pressed="${state.kinds.has(k)}" class="${state.kinds.has(k) ? "on" : ""}">${esc(k)}</button>`).join("")}</div>` : ""}`;
+    const note = `<details class="notice"${nannies ? " open" : ""}><summary>Что мы проверяем</summary>
+      <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги. Мы проверяем, что человек настоящий, а врачей, акушерок, физиотерапевтов и психологов ищем в государственном реестре медработников.</p>
+      <p><b>Няни.</b> Значки показывают, что именно мы проверили. Справку о несудимости частная площадка запросить не может. Первую встречу лучше провести при вас.</p></details>`;
+    return nav + (list.map(personCard).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
+      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + cta("joinSpecialist", "Я специалист: добавить анкету") + cta("joinNanny", "Я няня: добавить анкету");
+  }
+  // Карточка в списке короткая: кто, где, цена, язык и первый курс. Остальное открывается по нажатию.
+  const bare = (name) => String(name || "").replace(/^Пример:\s*/, "");
+  const face = (s) => (/^data\/img\/[\w.-]+$/.test(s.img || "") ? `<i class="face photo"><img src="${s.img}" alt=""></i>` : `<i class="face a${bare(s.name).length % 4}">${esc(bare(s.name)[0] || "")}</i>`);
+  // «Курсы и услуги»: каждая строка «Название | как проходит | цена».
+  const courses = (s) => String(s.courses || "").split(/\n+/).filter((x) => x.trim()).map((x) => { const [title, how, price] = x.split(/\s*\|\s*/); return { title: title.trim(), how: how || "", price: price || "" }; });
+  const personPrice = (s) => (s.nanny ? (s.rate ? `${s.rate} €/ч` : "") : s.price ? `от ${s.price}` : "");
+  const personWhere = (s) => [...(s.nanny ? s.districts || [] : [s.district]), s.online ? "онлайн" : ""].filter(Boolean).join(" · ");
+  function personCard(s) {
+    const c = courses(s);
+    return `<button class="person" data-act="person" data-arg="${esc(s.id)}">
+        <span class="p-top">${face(s)}<span><b>${esc(s.name)}</b><small>${esc(s.specialty || "")}</small></span>${personPrice(s) ? `<em>${esc(personPrice(s))}</em>` : ""}</span>
+        <span class="tags">${(s.langs || []).map((l) => `<span class="tag${window.homeLangs().includes(l) ? " good" : ""}">${esc(LANG_NAMES[l] || l)}</span>`).join("")}${personWhere(s) ? `<span class="tag">${esc(personWhere(s))}</span>` : ""}</span>
+        ${c.length ? `<span class="p-course"><span>${esc(c[0].title)}</span><small>${c.length > 1 ? `и ещё ${c.length - 1}` : esc(c[0].price)}</small></span>` : ""}
+      </button>`;
+  }
+  function personPage(id) {
+    const s = allPeople().find((x) => String(x.id) === id); if (!s) return "";
+    const c = courses(s), n = s.badges || {}, at = /^@(\w{4,})$/.exec(s.contact || "");
+    const checks = [s.verified || n.identity ? "личность проверена" : "", s.valvira ? "есть в государственном реестре медработников" : "", n.mll ? "курс MLL" : "", n.ea1 ? "первая помощь EA1" : "", n.education || "", n.refs ? `рекомендаций: ${n.refs}` : ""].filter(Boolean);
+    const row = (name, text) => (text ? `<div><dt>${name}</dt><dd>${esc(text)}</dd></div>` : "");
+    return `<div class="p-page"><div class="p-top">${face(s)}<span><h2>${esc(s.name)}</h2><small>${esc(s.specialty || "")}</small></span></div>
+      ${s.about ? `<p>${esc(s.about)}</p>` : ""}
+      ${c.length ? `<h3>Курсы и услуги</h3><ul class="p-list">${c.map((x) => `<li><span><b>${esc(x.title)}</b>${esc(x.how)}</span>${x.price ? `<em>${esc(x.price)}</em>` : ""}</li>`).join("")}</ul>` : ""}
+      <dl>${row("Язык", [langList(s.langs), (s.langsBasic || []).length ? `базово ${langList(s.langsBasic)}` : "", s.interpreter ? "можно с переводчиком" : ""].filter(Boolean).join(", "))}
+        ${row("Где", personWhere(s))}${row(s.nanny ? "Цена" : "Приём", personPrice(s))}${row("Опыт", s.experience ? `${s.experience} года`.replace(/^1 года/, "1 год").replace(/^([5-9]|1\d|\d*0) года/, "$1 лет") : "")}${row("Возраст детей", s.childAges)}</dl>
+      ${checks.length ? `<h3>Что проверено</h3><div class="tags">${checks.map((x) => `<span class="tag good">${esc(x)}</span>`).join("")}</div>` : ""}
+      ${kindsOf(s).includes("Доула") ? `<p class="h-care">Доула поддерживает маму, но не заменяет акушерку и врача.</p>` : ""}
+      ${s.mode ? `<p class="h-care">${s.mode === "Предприниматель" ? "Работает как предприниматель (Y-tunnus)." : "Если платите напрямую, работодатель вы."}</p>` : ""}
+      <div class="p-book">${safeUrl(s.url) ? `<a class="h-btn" href="${esc(s.url)}" data-ext="1">Записаться</a>` : ""}${at ? `<a class="h-btn${safeUrl(s.url) ? " soft" : ""}" href="https://t.me/${at[1]}" data-ext="1">Написать</a>` : s.contact ? `<span class="p-contact">${esc(s.contact)}</span>` : ""}</div>
+      ${s.nanny ? cfgLink("report", "Пожаловаться") : ""}</div>`;
   }
 
   function interpreterHelp() {
     if (!state.f.interpreter) return "";
     return `<div class="notice"><b>Если нужен переводчик.</b> Можно прийти с подругой или родственником, который знает язык, или нанять платного устного переводчика. В городских службах (neuvola и др.) переводчика обычно организует сама служба: скажите об этом при записи.</div>`;
-  }
-
-  function nannyCard(n) {
-      const b = n.badges || {};
-      return `<article class="card">
-        <h3>${esc(n.name)}</h3>
-        <div class="meta">${[NANNY, ...(n.districts || [])].map(esc).join(" · ")}${n.experience ? " · опыт (лет): " + esc(n.experience) : ""}${n.rate ? " · " + esc(n.rate) + " €/ч" : ""}</div>
-        <div class="tags">
-          ${(n.langs || []).length ? `<span class="tag">свободно: ${esc(langList(n.langs))}</span>` : ""}
-          ${(n.langsBasic || []).length ? `<span class="tag">базово: ${esc(langList(n.langsBasic))}</span>` : ""}
-          ${n.childAges ? `<span class="tag">дети ${esc(n.childAges)}</span>` : ""}
-          ${b.identity ? '<span class="tag good">личность проверена</span>' : ""}
-          ${b.mll ? '<span class="tag good">курс MLL</span>' : ""}
-          ${b.ea1 ? '<span class="tag good">первая помощь EA1</span>' : ""}
-          ${b.education ? `<span class="tag good">${esc(b.education)}</span>` : ""}
-          ${b.refs ? `<span class="tag good">рекомендаций: ${esc(b.refs)}</span>` : ""}
-        </div>
-        ${n.mode ? `<p class="meta">${esc(n.mode === "Предприниматель" ? "Работает как предприниматель (Y-tunnus)." : "Если платите напрямую, работодатель — семья.")}</p>` : ""}
-        <div class="actions">${n.contact ? `<span class="btn">${esc(n.contact)}</span>` : ""}${cfgLink("report", "Пожаловаться")}</div>
-      </article>`;
   }
 
   function tipAgeOk(t) {
@@ -373,11 +382,11 @@
   function go(target) {
     const [where, topic] = target.split(":");
     if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; openTab("out"); }
-    else if (where === "nannies") { state.kinds = new Set([NANNY]); state.sub = "specialists"; openTab("moms"); }
-    else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.sub = "specialists"; openTab("moms"); }
+    else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; state.sub = "specialists"; openTab("moms"); }
+    else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); state.sub = "specialists"; openTab("moms"); }
     else if (SUBS[where]) { state.good = ""; state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
   }
-  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, setFilter, go, render: () => render() };
+  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
   function openTab(tab) {
     state.tab = tab; state.picked = [];
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
@@ -409,7 +418,7 @@
     document.querySelectorAll("#filters [data-cheap]").forEach((x) => x.classList.toggle("on", (x.dataset.cheap === "1") === state.cheap));
     let n;
     if (place === "out") { const o = outLists(); n = o.dated.length + o.ongoing.length + o.places.length; }
-    else n = place === "people" ? peopleHere().filter((s) => !state.kinds.size || state.kinds.has(kindOf(s))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
+    else n = place === "people" ? peopleHere().filter((s) => (!state.group || kindsOf(s).some((k) => groupOf(k) === state.group)) && (!state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
     const b = document.getElementById("applyFilters");
     b.textContent = n ? `Показать ${n}` : "Ничего не нашлось";
   }
@@ -462,10 +471,11 @@
     const kind = ev.target.closest("button[data-kind]");
     if (kind) {
       const k = kind.dataset.kind;
-      if (!k) state.kinds.clear(); else if (!state.kinds.delete(k)) state.kinds.add(k);
+      if (!state.kinds.delete(k)) state.kinds.add(k);
       render(); return;
     }
-    if (ev.target.closest("[data-kinds-more]")) { state.allKinds = !state.allKinds; render(); return; }
+    const group = ev.target.closest("button[data-group]");
+    if (group) { state.group = group.dataset.group; state.kinds.clear(); render(); return; }
     const sub = ev.target.closest("button[data-sub]");
     if (sub) { state.sub = sub.dataset.sub; render(); return; }
     const top = ev.target.closest("button[data-topic]");
@@ -480,7 +490,7 @@
   // Открыть нужную вкладку по ссылке: ...?tab=nannies или t.me/mama_trip_bot?startapp=nannies
   const startTab = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tab");
   const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"] };
-  if (startTab === "nannies") state.kinds.add(NANNY);
+  if (startTab === "nannies") state.group = "Няни";
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; state[state.tab === "out" ? "when" : "sub"] = MAP[startTab][1]; } else state.tab = startTab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));

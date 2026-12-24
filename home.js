@@ -248,7 +248,11 @@
     return every.length ? every : fit(kid());
   }
   const advice = () => tips().filter((t) => t.author && !t.ad);
-  const people = () => api.people().filter((s) => api.cityOk(s) || s.online).sort((a, b) => api.speaks(b) - api.speaks(a));
+  // Пока младшему нет года, на главной первыми стоят те, кто помогает маме после родов.
+  const people = () => {
+    const young = kids().some((k) => monthsOld(k) != null && monthsOld(k) < 12) ? 1 : 0;
+    return api.people().filter((s) => api.cityOk(s) || s.online).sort((a, b) => young * (api.forBirth(b) - api.forBirth(a)) || api.speaks(b) - api.speaks(a));
+  }
   const worry = () => own().filter((t) => t.topic === "Что волнует" && t.todo).sort((a, b) => span(a) - span(b))[0];
 
   // Заголовок блока. Если есть куда перейти, нажимается весь заголовок со стрелкой.
@@ -504,7 +508,7 @@
     if (!a && !list.length) return "";
     return `<section class="h-people">${head("Специалисты", "specialists")}
       ${a ? `<button class="h-advice" data-act="story" data-arg="advice"><span class="h-who"><i>${esc(a.author[0])}</i><span><b>${esc(a.author)}</b>${esc(a.authorRole || "")}</span></span><strong>${esc(a.short || a.title)}</strong><em>Прочитать совет</em></button>` : ""}
-      ${list.length ? `<div class="h-scroll">${list.map((p, i) => `<button class="h-person" data-go="kind:${esc(p.specialty)}"><i class="a${i % 4}">${esc(p.name.replace(/^Пример:\s*/, "")[0])}</i><b>${esc(p.specialty)}</b><small>${esc(p.name)}</small>${api.speaks(p) ? "<em>на вашем языке</em>" : ""}</button>`).join("")}</div>` : ""}</section>`;
+      ${list.length ? `<div class="h-scroll">${list.map((p) => `<button class="h-person" data-act="person" data-arg="${esc(p.id)}">${api.personFace(p)}<b>${esc(p.specialty)}</b><small>${esc(p.name)}</small><em>${esc(api.personPrice(p))}</em></button>`).join("")}</div>` : ""}</section>`;
   }
 
   window.renderHome = function () {
@@ -654,6 +658,7 @@
         ${list.length ? `<h3>Что делать</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
         ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${safeUrl(t.url) ? `<a class="h-btn wide" href="${esc(t.url)}" data-ext="1">Посмотреть</a>` : ""}`);
     },
+    person: (id) => openSheet(api.personPage(id)),
     wide: () => { ui.wide = true; api.render(); },
     locate: () => locate(() => api.render()),
     setGeo: () => locate((city) => { if (city) ui.draft.city = city.p.city; if (ui.step === 1) drawSetup(); }),
