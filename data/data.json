@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T22:47+00:00",
+ "updated": "2026-12-25T05:51+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -84,32 +84,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "helsinki:agrb252xai",
-   "title": "Liikkuvan varhaiskasvatuksen joulukalenteri",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Käy kurkkaamassa päivän luukku terassin lasiovesta ja siirry joulutunnelmaan metsän eläinten kanssa liikkuen!",
-   "start": "2026-12-01T08:00:00Z",
-   "end": "2026-12-24T08:00:00Z",
-   "place": "Playground Isoneva",
-   "address": "Isonnevantie 16a",
-   "district": "Haaga",
-   "lat": 60.213467,
-   "lon": 24.892067,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrbpzkpiy",
    "title": "90s Corner",
    "city": [
@@ -154,56 +128,6 @@
    "langs": [],
    "where": "",
    "url": "https://hurjaruuth.fi/en/program/winter-circus-colour/",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqcgydsdy",
-   "title": "Tänään tavataan- kahvila!",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Tänään tavataan -kahvila on kulttuurien kohtaamispaikka kaikille vauva- ja lapsiperheille. Rentoa yhdessäoloa.",
-   "start": "2026-12-24T08:00:00Z",
-   "end": "2026-12-24T09:00:00Z",
-   "place": "Playground Mellunmäki",
-   "address": "Pyhätunturintie 2",
-   "district": "Mellunkylä",
-   "lat": 60.23658,
-   "lon": 25.123106,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agqli7gxji",
-   "title": "Youth Lounge",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Activities, gaming, and a place to relax and socialize for children and young people.",
-   "start": "2026-12-24T16:00:00Z",
-   "end": "2026-12-24T17:30:00Z",
-   "place": "Iso Omena Library",
-   "address": "Suomenlahdentie 1",
-   "district": "Espoo",
-   "lat": 60.160072,
-   "lon": 24.740192,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -2478,30 +2402,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrj3mla3a",
    "title": "Tänään tavataan -kahvila: vesivärimaalausta",
    "city": [
@@ -2653,6 +2553,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -2905,6 +2829,509 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqfoui7om",
+   "title": "Perhekahvila",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Perhekahvilassa jutellaan ja leikitään rennossa ilmapiirissä.",
+   "start": "2027-01-08T07:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Kankarepuisto",
+   "address": "Jakomäenpolku 6",
+   "district": "Suurmetsä",
+   "lat": 60.2606,
+   "lon": 25.080193,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": 99,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrjzkztya",
+   "title": "Perheperjantai",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Toimintaa perheille vaihtuvalla teemalla.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:30:00Z",
+   "place": "Playground Mäkitorppa",
+   "address": "Mäkitorpantie 42",
+   "district": "Oulunkylä",
+   "lat": 60.22859,
+   "lon": 24.95954,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqkiyidmi",
+   "title": "Puuha-aamu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Erilaisia ohjattuja tuokioita sisällä tai ulkona vaihtelevilla teemoilla - esimerkiksi laulua, liikettä tai satuja.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T08:45:00Z",
+   "place": "Playground Orava",
+   "address": "Karhutie 11",
+   "district": "Herttoniemi",
+   "lat": 60.19818,
+   "lon": 25.032423,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrjqxbkbi",
+   "title": "PERHEAAMU perhetalo Sahramissa",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa leikkimään, laulamaan, loruilemaan, liikkumaan, taiteilemaan ja tutkimaan perhetalon perheaamuun!",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Family House Sahrami",
+   "address": "Haukilahdenkuja 3",
+   "district": "Hermanni",
+   "lat": 60.197952,
+   "lon": 24.966747,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/perhetalo-sahrami",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqbuog7gm",
+   "title": "Faijojen rento friday & grilli kuumana ",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Kaipaatko vaihtelua arkeen lapsen kanssa? Tule mukaan leikkipuiston perjantaihin – se on isien ja lasten oma juttu!",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:30:00Z",
+   "place": "Playground Kiikku",
+   "address": "Kiikku 6",
+   "district": "Mellunkylä",
+   "lat": 60.23576,
+   "lon": 25.075289,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "en",
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrb2dedhu",
+   "title": "Pienten aamut",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Hauskoja loruleikkejä ja riimien riemua leppoisassa lorutuokiossa (n.30min) 0-3 -v vauvoille ja taaperoille oman aikuisen kanssa.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:30:00Z",
+   "place": "Töölö Library",
+   "address": "Topeliuksenkatu 6",
+   "district": "Taka-Töölö",
+   "lat": 60.183304,
+   "lon": 24.917463,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrj3nyq7y",
+   "title": "Liikutaan yhdessä -tuokio: temppurata sisällä",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa leikkipuisto Strömbergin keltaiseen rakennukseen temppuradalle 8.1. klo 10-11. Mahdollisuus samalla esittää toiveita kevätlukukauden toiminnalle.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Strömberg",
+   "address": "Strömberginpolku 5",
+   "district": "Pitäjänmäki",
+   "lat": 60.21832,
+   "lon": 24.86908,
+   "free": true,
+   "price": "",
+   "ageMin": 0,
+   "ageMax": 0,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://www.hel.fi/varhaiskasvatus/fi/leikkipuistotjaperhetalot/stromberg/",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqcgzq5ce",
+   "title": "Vauvaperheiden aamu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Leikkipuiston vauvatreffeille ovat kaikki vauvaperheet tervetulleita! Ohjatuilla vauvatreffeillä viihtyvät niin köllöttely- ja konttausikäiset lapset.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Mellunmäki",
+   "address": "Pyhätunturintie 2",
+   "district": "Mellunkylä",
+   "lat": 60.23658,
+   "lon": 25.123106,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqdsldchm",
+   "title": "Perheaamu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Rentoa yhdessäoloa ja leikkejä koko perheelle. Ohjattu tuokio klo 10.30, jossa lauluja, loruja ja kädentaitoja.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Trumpetti",
+   "address": "Trumpettikuja 5",
+   "district": "Kaarela",
+   "lat": 60.238144,
+   "lon": 24.866907,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-trumpetti",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agq5ial24i",
+   "title": "Puuha Perjantai",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Leikkejä, lauluja, loruja ja satuja.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Kiiltotähti",
+   "address": "Ilomäentie 8",
+   "district": "Laajasalo",
+   "lat": 60.18091,
+   "lon": 25.058413,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-kiiltotahti",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agqgcnecii",
+   "title": "Movement is Joy",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Guided activities for young children of all ages together with their own adult.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T08:45:00Z",
+   "place": "Playground Roihuvuori",
+   "address": "Prinssintie 1",
+   "district": "Herttoniemi",
+   "lat": 60.20303,
+   "lon": 25.061544,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agq4wan6ei",
+   "title": "Vauvatreffit",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Vauvatreffeillä leikitään, liikutaan ja tavataan alueen muita vauvaperheitä. Vauvatreffit on suunnattu alle 1 -vuotiaille vauvoille.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:30:00Z",
+   "place": "Playground Pihlajisto",
+   "address": "Salpausseläntie 1 A",
+   "district": "Malmi",
+   "lat": 60.2318,
+   "lon": 25.004797,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrifwhmcy",
+   "title": "Vauvojen aamu: vauvahieronta",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa vauvahierontaan Malminkartanon nuorisotalolle (Piianpolku 3-5 c)! Ovi lukossa, soita ovikelloa! Ohjattu osuus klo 10.30. Ota oma pyyhe/viltti mukaan.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Piika",
+   "address": "Arentikuja 5",
+   "district": "Kaarela",
+   "lat": 60.2442,
+   "lon": 24.856575,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrht5w264",
+   "title": "Jumppamaa",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tule tutustumaan liikuntavälineisiin oman aikuisen johdolla.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T08:45:00Z",
+   "place": "Playground Rudolf",
+   "address": "Rudolfintie 8",
+   "district": "Laajasalo",
+   "lat": 60.171467,
+   "lon": 25.039518,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrdwah7na",
+   "title": "Taivallahden tahdit",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Laulua ja musiikkia koululaisille leikkipuiston ulko- tai sisätiloissa",
+   "start": "2027-01-08T08:30:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Taivallahti",
+   "address": "Pohjoinen Hesperiankatu 22",
+   "district": "Etu-Töölö",
+   "lat": 60.17666,
+   "lon": 24.91931,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-taivallahti",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agq2brslie",
+   "title": "Perheaamu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Leikkipuisto Kurranummen perheaamu",
+   "start": "2027-01-08T08:30:00Z",
+   "end": "2027-01-08T09:30:00Z",
+   "place": "Playground Kurranummi",
+   "address": "Kotinummentie 51",
+   "district": "Tapaninkylä",
+   "lat": 60.26774,
+   "lon": 25.016405,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agriq2ohka",
+   "title": "Vauvatreffit",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Vauvatreffeille ovat kaikki vauvaperheet tervetulleita! Vauvatreffeillä viihtyvät niin köllöttely- ja konttausikäiset lapset kuin heidän vanhempansa.",
+   "start": "2027-01-08T08:30:00Z",
+   "end": "2027-01-08T09:00:00Z",
+   "place": "Playground Iso-Antti",
+   "address": "Valkovuokonpolku 20",
+   "district": "Vartiokylä",
+   "lat": 60.206165,
+   "lon": 25.084549,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": 1,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrjqvlnny",
+   "title": "VAUVATREFFIT perhetalo Sahramissa",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Vauvatreffeillä köllöttely- ja konttausikäiset lapset viihtyvät vanhempien seurassa.",
+   "start": "2027-01-08T11:30:00Z",
+   "end": "2027-01-08T12:30:00Z",
+   "place": "Family House Sahrami",
+   "address": "Haukilahdenkuja 3",
+   "district": "Hermanni",
+   "lat": 60.197952,
+   "lon": 24.966747,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrj3oknru",
+   "title": "Children's Friday movie",
+   "city": [
+    "Espoo"
+   ],
+   "description": "On Fridays at 17:00 in the library's youth area Kulma, there is an open cinema screening for children and families. Bring your own drinks and snacks!",
+   "start": "2027-01-08T15:00:00Z",
+   "end": "2027-01-08T22:00:00Z",
+   "place": "Tapiola Library",
+   "address": "Espoon kulttuurikeskus, Kulttuuriaukio 2",
+   "district": "Espoo",
+   "lat": 60.178085,
+   "lon": 24.804646,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agpx67kwym",
+   "title": "Lippulaiva library's movie screening for children",
+   "city": [
+    "Espoo"
+   ],
+   "description": "On Fridays at 17:30 in the library's Salonki, there is an open cinema screening for children and families. Bring your own drinks and snacks!",
+   "start": "2027-01-08T15:30:00Z",
+   "end": "2027-01-08T17:00:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
