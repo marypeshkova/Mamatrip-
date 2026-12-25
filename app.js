@@ -631,6 +631,6 @@
       [...districts].sort().forEach((d) => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
       render(); window.homeLocate();
     })
-    .catch(() => { document.getElementById("view").innerHTML = empty("Не получилось загрузить данные. Попробуйте позже."); });
+    .catch((e) => { console.error(e); document.getElementById("view").innerHTML = empty("Не получилось загрузить данные. Попробуйте позже."); });
   render();
 })();

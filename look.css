@@ -1,6 +1,6 @@
-/* Новый вид: светлый нейтральный фон, крупные белые блоки, объёмные картинки, прозрачное меню.
+/* Новый вид: светлый нейтральный фон, крупные белые блоки, тонкие иконки, прозрачное меню.
    Файл лежит поверх style.css и меняет в том числе его цвета: lilac это спокойная подложка, lime зелёная пометка, violet цвет ссылок. */
-:root { --bg: #ffffff; --bg2: #f4f5f7; --hint: #666a73; --lilac: #eef0f3; --lime: #d6f2dd; --coral: #ffd9d2; --violet: #1f62e0; --soft: 0 1px 2px rgba(20, 24, 34, .04), 0 8px 24px rgba(20, 24, 34, .05); }
+:root { --bg: #ffffff; --bg2: #f4f5f7; --hint: #666a73; --lilac: #eef0f3; --lime: #d6f2dd; --coral: #ffd9d2; --violet: #1f62e0; --tint: #dfe6ee; --soft: 0 1px 2px rgba(20, 24, 34, .04), 0 8px 24px rgba(20, 24, 34, .05); }
 html, body { background: #f4f5f7; }
 body { min-height: 100vh; }
 
@@ -20,8 +20,13 @@ body { min-height: 100vh; }
 .h-ava, .h-pin.on .i { color: #fff; }
 .h-pin.on .i { fill: var(--lime); color: inherit; }
 .h-pin, .h-items span, .h-other .h-ava { box-shadow: var(--soft); }
-.h-look { height: 270px; }
-.h-look .art { height: 256px; margin-bottom: 14px; align-self: end; filter: drop-shadow(0 10px 12px rgba(20, 24, 34, .14)); }
+.h-look { height: auto; min-height: 206px; padding-bottom: 14px; }
+.h-look .art { display: grid; grid-template-columns: repeat(2, 76px); gap: 10px; align-self: start; height: auto; }
+.h-look .art i, .set-art i, .st-art { display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: var(--soft); }
+.h-look .art i { width: 76px; height: 76px; }
+.h-look .art i:nth-child(even) { transform: translateY(22px); }
+.h-look .art .ic { width: 38px; height: 38px; }
+.h-look .art.one { grid-template-columns: 150px; } .h-look .art.one i { width: 150px; height: 150px; } .h-look .art.one .ic { width: 76px; height: 76px; }
 .h-body { margin-top: 4px; padding: 0 12px 8px; background: none; border-radius: 0; }
 .h-body section { margin-bottom: 12px; border-radius: 32px; background: #fff; padding: 20px 16px; box-shadow: var(--soft); }
 .h-body .h-stories { margin-bottom: 12px; background: none; box-shadow: none; padding: 0; }
@@ -52,20 +57,34 @@ body { min-height: 100vh; }
 .h-tiles button { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; padding: 0; color: var(--ink); font-size: 13px; line-height: 1.15; font-weight: 500; text-align: center; }
 .h-tiles span { max-width: 100%; hyphens: manual; }
 .h-tiles i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 22px; background: var(--bg2); }
-.h-tiles img { display: block; width: 42px; height: 42px; }
+.h-tiles .ic { width: 32px; height: 32px; }
 
-/* Картинки */
-.h-story { border-radius: 28px; background: #fff; box-shadow: 0 0 0 2.5px #f4f5f7, 0 0 0 4.5px var(--violet); }
+/* Иконки: линия тоньше на крупных, чуть плотнее на мелких */
+.ic { display: block; color: var(--ink); overflow: visible; }
+.ic-t { fill: var(--tint); }
+.ic-l { fill: currentColor; stroke: currentColor; stroke-width: 3; }
+.h-story .ic-l, .motif .ic-l { stroke-width: 1; } .st-art .ic-l, .focus .ic-l, .art.one .ic-l { stroke: none; }
+.motif { width: auto; }
+.set-art { display: flex; align-items: center; justify-content: center; gap: 14px; height: 130px; }
+.set-art i { width: 76px; height: 76px; } .set-art i:nth-child(2) { width: 116px; height: 116px; }
+.set-art .ic { width: 50%; height: 50%; }
+.h-story { border-radius: 28px; background: #fff; box-shadow: 0 0 0 2.5px #f4f5f7, 0 0 0 4px var(--violet); }
 .h-story.seen { box-shadow: 0 0 0 2.5px #f4f5f7, 0 0 0 4px #d5d8de; }
-.h-story svg { width: 76px; height: 76px; }
+.h-story svg { left: 14px; right: auto; top: 16px; width: 48px; height: 48px; }
 .st { background: linear-gradient(180deg, #e6ebf1, #f7f8f9 60%); }
 .st-text small { background: #fff; }
-.h-pic { padding: 7px; }
+.st .st-art { flex: none; width: 176px; height: 176px; max-height: none; min-height: 0; margin: auto; }
+.st-art .ic { width: 88px; height: 88px; }
+.h-pic { display: grid; place-items: center; padding: 0; }
+.h-pic .ic { width: 28px; height: 28px; }
+.h-shot .motif, .h-cover .motif { height: 56px; }
+.h-cover .motif { right: 20px; bottom: 20px; }
+.event-pic .motif { height: 40px; }
 
 /* Одна тёмная карточка на экран, чтобы глаз сразу её находил */
 .focus, .h-advice, .join { background: linear-gradient(160deg, #2b2e36, #15161a); }
 .focus { box-shadow: var(--soft); min-height: 270px; }
-.focus > svg { right: 6px; top: 44px; width: 112px; }
+.focus > svg { color: #fff; --tint: rgba(255, 255, 255, .16); right: 6px; top: 26px; width: 88px; }
 .focus small { background: rgba(255, 255, 255, .16); color: #fff; }
 .focus .h-btn, .join .h-btn, .home .h-advice em { background: #fff; color: var(--ink); }
 .h-who i { background: var(--lilac); }
@@ -85,5 +104,8 @@ body { min-height: 100vh; }
 #setup { background: linear-gradient(180deg, #e3ebf3, #f4f5f7 50%); }
 .set-geo { background: #fff; }
 .sheet { border-radius: 36px 36px 0 0; }
-@media (max-width: 350px) { .h-tiles i { width: 58px; height: 58px; border-radius: 20px; } .h-tiles button { font-size: 12px; } .h-look { height: 236px; } .h-look .art { height: 224px; margin-right: 0; } }
+@media (max-width: 350px) { .h-tiles i { width: 58px; height: 58px; border-radius: 20px; } .h-tiles button { font-size: 12px; } .h-look { height: auto; } .h-look .art { height: auto; margin-right: 0; grid-template-columns: repeat(2, 62px); gap: 8px; } .h-look .art i { width: 62px; height: 62px; } .h-look .art.one { grid-template-columns: 120px; } .h-look .art.one i { width: 120px; height: 120px; } }
 @media (prefers-reduced-transparency: reduce) { .tabs { background: #fff; } .top { background: #f4f5f7; } }
+.i, .home .i { stroke-width: 1.6; }
+.h-check .i, .h-add .i { stroke-width: 2; }
+.tabs .ico { stroke-width: 1.4; }

@@ -79,58 +79,65 @@
   const groupFor = (n) => (n < 12 ? "0-1" : n < 36 ? "1-3" : n < 84 ? "3-6" : "7-12");
 
   // ---------- картинки ----------
-  // Объёмные предметы лежат в img/. Вставляются внутрь svg, поэтому размер задаёт место, где стоит картинка.
-  const put3d = (name, x = 0, y = 0, size = 104) => `<image href="img/${name}.webp" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
-  const scene = (list, cls = "art", box = "0 0 170 236") => `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${list.map((x) => put3d(...x)).join("")}</svg>`;
-  // Что надеть на улицу: предметы по погоде.
+  // Тонкие иконки лежат в icons.js: у каждой мягкая заливка и линия. Толщину линии и цвет заливки задаёт стиль.
+  const mark = (name) => { const [tint, line] = window.ICONS[name]; return `<path class="ic-t" d="${tint}"/><path class="ic-l" d="${line}"/>`; };
+  const drawn = (name, cls = "ic") => `<svg class="${cls}" viewBox="0 0 256 256" aria-hidden="true">${mark(name)}</svg>`;
+  // Несколько иконок в белых кругах: одежда по погоде, знакомство.
+  const scene = (list, cls) => `<div class="${cls}" aria-hidden="true">${list.map((x) => `<i>${drawn(x)}</i>`).join("")}</div>`;
+  // Что надеть на улицу: четыре вещи по погоде.
   const OUTFIT = {
-    frost: [["coat", 18, 52, 134], ["scarf", 0, 0, 84], ["gloves", 92, 8, 72], ["boot", 78, 164, 72], ["snowman", 0, 160, 74]],
-    winter: [["coat", 18, 52, 134], ["scarf", 0, 0, 84], ["gloves", 92, 8, 72], ["boot", 78, 164, 72], ["sled", 0, 164, 70]],
-    slush: [["umbrella", 40, 0, 126], ["coat", 0, 86, 104], ["boot", 88, 146, 82], ["gloves", 14, 182, 54]],
-    mild: [["coat", 18, 44, 134], ["cap", 0, 0, 80], ["shoe", 84, 160, 80], ["jeans", 4, 166, 68]],
-    warm: [["shirt", 18, 54, 134], ["cap", 4, 0, 82], ["shoe", 84, 162, 80], ["ball", 8, 172, 60]]
+    frost: ["hoodie", "beanie", "boot", "snowflake"], winter: ["hoodie", "beanie", "boot", "sock"], slush: ["umbrella", "hoodie", "boot", "sock"],
+    mild: ["hoodie", "baseball-cap", "pants", "sneaker"], warm: ["t-shirt", "baseball-cap", "sneaker", "sunglasses"]
   };
   function sky(rain, dry) {
     const pts = [[6, 40, 9], [30, 30, 5], [46, 62, 12], [62, 20, 6], [90, 34, 11], [95, 74, 6], [22, 86, 7], [54, 92, 5]];
     return `<div class="sky" aria-hidden="true"><b></b>${dry ? "" : pts.map(([x, y, r]) =>
       rain ? `<i class="drop" style="left:${x}%;top:${y}%"></i>` : `<i style="left:${x}%;top:${y}%;width:${r}px;height:${r}px"></i>`).join("")}</div>`;
   }
-  // Картинка вместо фотографии: выбираем по смыслу названия, чтобы обложка была не случайной.
+  // Иконка вместо фотографии: выбираем по смыслу названия, чтобы обложка была не случайной.
   const MOTIFS = [
+    [/спит|спать|(^|\s)сон|темнот|ноч/i, "moon-stars"],
+    [/птиц/i, "bird"],
+    [/носк/i, "sock"],
+    [/звук/i, "ear"],
+    [/язык|языч|русский и|речь|говор/i, "translate"],
+    [/театр|цирк|teatteri|sirkus/i, "mask-happy"],
     [/vauva|taaper|baby|perhe|малыш|погремуш|мам с/i, "baby"],
-    [/laulu|musiik|music|musik|soin|muskari|музык|песн/i, "music"],
-    [/askart|craft|kädent|paja|maala|taide|taite|art\b|творч|мастер|рисов/i, "art"],
+    [/laulu|musiik|music|musik|soin|muskari|музык|песн/i, "music-notes"],
+    [/askart|craft|kädent|paja|maala|taide|taite|art\b|творч|мастер|рисов/i, "palette"],
     [/satu|story|kirja|luku|lue|reading|сказ|почита|библиот/i, "books"],
-    [/joulu|tontt|christmas|рождест|новый год/i, "tree"],
-    [/sleigh|winter|talvi|lumi|сан[киях]|снег|зим|ледянк/i, "sled"],
-    [/elokuv|leffa|film|movie|кино/i, "cinema"],
-    [/näyttely|exhib|museum|museo|выстав|музе/i, "museum"],
-    [/tanss|jumppa|liik|temp|dance|sport|спорт|танц|мяч|бассейн/i, "ball"],
-    [/лото|мемори|настольн|игра на/i, "dice"],
-    [/сортер|пирамид/i, "matryoshka"],
-    [/игров|leikkip|площадк/i, "slide"],
-    [/партн[её]р/i, "hug"],
-    [/торгов/i, "bags"],
-    [/книг|книж/i, "book"],
-    [/рядом|поддерж/i, "mums"],
+    [/joulu|tontt|christmas|рождест|новый год/i, "tree-evergreen"],
+    [/sleigh|winter|talvi|lumi|сан[киях]|снег|зим|ледянк/i, "snowflake"],
+    [/elokuv|leffa|film|movie|кино/i, "film-slate"],
+    [/näyttely|exhib|museum|museo|выстав|музе/i, "bank"],
+    [/бассейн|uima|плава/i, "swimming-pool"],
+    [/tanss|jumppa|liik|temp|dance|sport|спорт|танц|мяч/i, "volleyball"],
+    [/лото|мемори|настольн|игра на/i, "dice-five"],
+    [/сортер|пирамид/i, "shapes"],
+    [/игров|leikkip|площадк/i, "pinwheel"],
+    [/партн[её]р/i, "storefront"],
+    [/торгов/i, "handbag-simple"],
+    [/книг|книж/i, "book-open"],
+    [/рядом|поддерж|друга/i, "users"],
     [/подготов|первый приём|узи/i, "stethoscope"],
-    [/кормлен/i, "feeding"],
+    [/кормлен/i, "drop-half"],
     [/звонить|телефон/i, "phone"],
-    [/kela|пособи|декрет/i, "papers"],
+    [/kela|пособи|декрет/i, "clipboard-text"],
     [/термос|сумк|дорог[уе]|поездк|рюкзак|самол/i, "backpack"],
-    [/безопас|крепл|заглуш|ворот|светоотр/i, "shield"],
+    [/безопас|крепл|заглуш|ворот|светоотр/i, "shield-check"],
     [/сапог|обув|ботин/i, "boot"],
-    [/шапк|вареж/i, "gloves"],
-    [/комбинез|комплект|куртк|брюк|одежд|плед/i, "coat"]
+    [/шапк|вареж/i, "beanie"],
+    [/комбинез|комплект|куртк|брюк|одежд|плед|холодно/i, "hoodie"],
+    [/машин|скотч/i, "car"]
   ];
   const motif = (text, other) => {
     const m = MOTIFS.find((x) => x[0].test(text));
-    return m ? put3d(m[1]) : other || put3d("puzzle");
+    return m ? m[1] : other || "puzzle-piece";
   };
   // Обложка: настоящая фотография, а если её нет, картинка по теме.
   function cover(x, text, inner, cls) {
     const ok = /^data\/img\/[\w.-]+$/.test(x.img || "");
-    return `<div class="${cls} ${ok ? "photo" : "obj"}">${ok ? `<img src="${x.img}" alt="" loading="lazy">` : `<svg class="motif" viewBox="0 0 104 104" aria-hidden="true">${motif(text)}</svg>`}${inner || ""}${ok && (x.photo || "").length > 2 ? `<cite>${api.esc(x.photo)}</cite>` : ""}</div>`;
+    return `<div class="${cls} ${ok ? "photo" : "obj"}">${ok ? `<img src="${x.img}" alt="" loading="lazy">` : drawn(motif(text), "ic motif")}${inner || ""}${ok && (x.photo || "").length > 2 ? `<cite>${api.esc(x.photo)}</cite>` : ""}</div>`;
   }
   window.homeCover = cover;
 
@@ -244,8 +251,8 @@
 
   // Заголовок блока. Если есть куда перейти, нажимается весь заголовок со стрелкой.
   const head = (title, go) => `<div class="h-head"><h2>${go ? `<button class="h-link" data-go="${go}">${title}${icon("next")}</button>` : title}</h2></div>`;
-  const pic = (x) => `<i class="h-pic ${x.img ? "photo" : "obj"}">${x.img ? `<img src="${x.img}" alt="">` : `<svg viewBox="0 0 104 104" aria-hidden="true">${x.svg}</svg>`}</i>`;
-  const SUN = put3d(month > 9 || month < 3 ? "sled" : "ball"), GROW = put3d("sprout"), HEART = put3d("heart"), TALK = put3d("talk"), COAT = put3d("coat"), TOYS = put3d("teddy"), PLAY = put3d("puzzle");
+  const pic = (x) => `<i class="h-pic ${x.img ? "photo" : "obj"}">${x.img ? `<img src="${x.img}" alt="">` : drawn(x.svg)}</i>`;
+  const SUN = "tree", GROW = "plant", HEART = "heart", TALK = "chat-circle-text", COAT = "hoodie", TOYS = "horse", PLAY = "puzzle-piece";
 
   // ---------- главная ----------
   const ava = (k) => `<span class="h-ava a${kids().indexOf(k) % 4}">${api.esc(kidName(k)[0].toUpperCase())}</span>`;
@@ -255,7 +262,7 @@
       : `<div class="h-family"><button class="h-me" data-act="setup" aria-label="Изменить данные: ${esc(kidName(k))}">${ava(k)}<span><b>${esc(k.due && !k.name ? "Ждём малыша" : kidName(k))}</b>${kidAge(k)}</span></button>
         ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}
         <button class="h-other add" data-act="addKid" aria-label="Добавить ребёнка">${icon("plus")}</button></div>`;
-    const pram = n != null && n < 12, art = scene(wk != null ? [["pregnant", -12, 34, 196]] : pram ? [["baby", 14, 84, 146], ["coat", 6, 0, 78], [w.key === "warm" ? "cap" : "gloves", 96, 6, 66]] : OUTFIT[w.key]);
+    const pram = n != null && n < 12, art = wk != null ? scene(["flower-lotus"], "art one") : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
     const small = W.known && W.same > STEADY && !ui.wide, soon = nextText(W);
     const facts = [W.known && Math.abs(W.now.f - W.now.t) >= 3 ? `ощущается ${deg(W.now.f)}` : "", W.word].filter(Boolean).join(", ");
@@ -295,7 +302,7 @@
       });
       return out;
     }
-    if (w) add("worry", w.short, HEART, worrySlides(w));
+    if (w) add("worry", w.short, motif(`${w.short} ${w.title}`, HEART), worrySlides(w));
     if (s) add("now", `${k.name || "Ребёнок"} сейчас`, GROW, [{ over: ageText(monthsOld(k)), title: s.short, text: s.text }, ...todos(s).map((x) => ({ over: "Что делать", title: x.short, text: x.text })), { over: "Важно помнить", title: "У каждого свой темп", text: CARE }]);
     add("dress", "Как одеть", COAT, [...(t ? [{ over: W0.known ? `Сейчас ${deg(W0.now.t)}` : "По погоде", title: t.title, text: t.text }] : []), ...own(k).filter((x) => x.topic === "Одежда по погоде" && x.tMin == null).map(plain("Полезно знать"))]);
     const turn = (list) => list.map((_, i) => list[(i + dayNo) % list.length]).slice(0, 4);
@@ -328,15 +335,15 @@
   // Быстрые входы: главные разделы плитками, как в приложениях банков.
   function tiles() {
     const born = weekOf(kid()) == null;
-    const list = [["slide", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["museum", "Музеи", "places:Музеи"], ["bags", "Торговые центры", "places:Торговые центры"],
-      ["bottle", "Няни", "nannies"], [born ? "feeding" : "stethoscope", born ? "Помощь маме" : "Роды", "birth"], ["bulb", "Советы", "tips"], ["gift", "Рекомен\u00adдации", "tips:Рекомендации"]];
-    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i><img src="img/${i}.webp" alt=""></i><span>${name}</span></button>`).join("")}</section>`;
+    const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["bank", "Музеи", "places:Музеи"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
+      ["baby-carriage", "Няни", "nannies"], [born ? "hand-heart" : "flower-lotus", born ? "Помощь маме" : "Роды", "birth"], ["lightbulb", "Советы", "tips"], ["gift", "Рекомен\u00adдации", "tips:Рекомендации"]];
+    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${drawn(i)}</i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
     const list = stories();
     if (!list.length) return "";
     return `<section class="h-stories" aria-label="Советы"><div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
-      <svg viewBox="0 0 104 104" aria-hidden="true">${x.svg}</svg><b>${api.esc(x.label)}</b></button>`).join("")}</div></section>`;
+      ${drawn(x.svg)}<b>${api.esc(x.label)}</b></button>`).join("")}</div></section>`;
   }
   const show = { box: null, list: [], i: 0, n: 0 };
   function openStory(id, only) {
@@ -375,7 +382,7 @@
     show.body.innerHTML = `<div class="st"><div class="st-bars">${x.slides.map((_, i) => `<i class="${i < show.n ? "full" : i === show.n ? "now" : ""}"><b style="animation-duration:${sec}s"></b></i>`).join("")}</div>
       <div class="st-top"><span>${esc(x.label)}</span><button data-act="storyClose" aria-label="Закрыть">${icon("close")}</button></div>
       <button class="st-zone prev" data-act="storyStep" data-arg="-1" aria-label="Назад"></button><button class="st-zone next" data-act="storyStep" data-arg="1" aria-label="Дальше"></button>
-      <svg class="st-art" viewBox="0 0 104 104" aria-hidden="true">${x.svg}</svg>
+      <i class="st-art">${drawn(x.svg)}</i>
       <div class="st-text" aria-live="polite"><small>${esc(z.over)}</small><h2>${esc(z.title)}</h2><p>${esc(z.text)}</p></div>
       <div class="st-foot">${z.label ? `<button class="h-btn wide" ${z.go ? `data-go="${z.go}"` : `data-act="${z.act}" data-arg="${z.arg}"`}${added ? " disabled" : ""}>${added ? "Уже в плане" : z.label}</button>` : ""}</div></div>`;
   }
@@ -385,10 +392,10 @@
     if (!k) return `<button class="focus" data-act="setup"><small>Советы под возраст</small><b>Расскажите о ребёнке</b><span class="h-btn">Заполнить</span></button>`;
     if (weekOf(k) != null) {
       const t = own(k).find((x) => x.topic === WAIT);
-      return t ? `<button class="focus" data-act="tip" data-arg="${api.state.data.tips.indexOf(t)}"><svg viewBox="0 0 104 104" aria-hidden="true">${HEART}</svg><small>Сейчас важно · ${kidAge(k)}</small><b>${esc(t.title)}</b><span class="h-btn">Что делать</span></button>` : "";
+      return t ? `<button class="focus" data-act="tip" data-arg="${api.state.data.tips.indexOf(t)}">${drawn(motif(`${t.short} ${t.title}`, HEART))}<small>Сейчас важно · ${kidAge(k)}</small><b>${esc(t.title)}</b><span class="h-btn">Что делать</span></button>` : "";
     }
     if (!w) return "";
-    return `<button class="focus" data-act="worry"><svg viewBox="0 0 104 104" aria-hidden="true">${HEART}</svg><small>Сейчас волнует · ${esc(k.name || "ребёнок")}, ${ageText(monthsOld(k))}</small><b>${esc(w.title)}</b><span class="h-btn">Что помогает</span></button>`;
+    return `<button class="focus" data-act="worry">${drawn(motif(`${w.short} ${w.title}`, HEART))}<small>Сейчас волнует · ${esc(k.name || "ребёнок")}, ${ageText(monthsOld(k))}</small><b>${esc(w.title)}</b><span class="h-btn">Что помогает</span></button>`;
   };
   // Строка списка советов: рисунок по теме, заголовок, подробности в шторке.
   const LOOK = { "Одежда по погоде": COAT, "Развитие": GROW, "Игры и занятия": PLAY, "На прогулке": SUN, "Что волнует": HEART, "Игрушки и развивашки": TOYS };
@@ -445,7 +452,7 @@
     const who = many ? `, ${kidName(k)}` : "", s = stages()[stageNow(k)];
     const set = slot === "am" ? walks(b).map((t) => ({ kind: "На прогулке", title: t.title, text: t.text, who: "all", svg: motif(t.title, SUN) }))
       : slot === "day" ? games(k, b).map((t) => ({ kind: "Поиграть дома" + who, title: t.title, text: t.text, who: k.id, svg: motif(t.title, PLAY) }))
-      : s ? todos(s).map((t) => ({ kind: "Полезно в этом возрасте" + who, title: t.short, text: t.text, who: k.id, svg: GROW })) : [];
+      : s ? todos(s).map((t) => ({ kind: "Полезно в этом возрасте" + who, title: t.short, text: t.text, who: k.id, svg: motif(t.short, GROW) })) : [];
     if (k.due && slot === "day") set.push(...own(k).filter((t) => t.topic === WAIT).map((t) => ({ kind: "Для будущей мамы", title: t.title, text: t.text, who: "mom", svg: motif(`${t.short} ${t.title}`) })));
     const free = set.filter((x) => !taken(x.title));
     return list.concat(free.map((_, i) => free[(i + no) % free.length]).map((x) => ({ ...x, item: { ref: "t:" + x.title, text: x.title, who: x.who, date: day, slot, note: x.text } })));
@@ -568,8 +575,8 @@
     if (add === true || !ui.draft.kids.length) { ui.draft.kids.push(blank()); ui.draft.i = ui.draft.kids.length - 1; }
     drawSetup();
   }
-  const SET = { baby: ["teddy", "baby", "child"], due: ["sprout", "pregnant", "teddy"], city: ["house", "city", "tree"], talk: ["talk", "hand", "talk"] };
-  const setPic = (key) => scene(SET[key].map((n, i) => (i === 1 ? [n, 90, 10, 140] : [n, i ? 222 : 0, 62, 98])), "set-art", "0 0 320 160");
+  const SET = { baby: ["horse", "baby", "pinwheel"], due: ["plant", "flower-lotus", "heart"], city: ["tree-evergreen", "house-line", "buildings"], talk: ["chat-circle-text", "translate", "hand-waving"] };
+  const setPic = (key) => scene(SET[key], "set-art");
 
   function drawSetup() {
     const { esc } = api, D = ui.draft, d = ui.step ? D : D.kids[D.i], edit = kids().length > 0;
@@ -684,7 +691,7 @@
     ownDay: (d) => { readOwn(); ui.form.date = d; ownSheet(); },
     slot: (k) => { readOwn(); ui.form.slot = k; ui.form.time = ""; ownSheet(); },
     story: (id) => openStory(id),
-    worry: () => { const w = worry(); openStory("worry", [{ id: "worry", label: "Сейчас волнует", svg: HEART, slides: worrySlides(w) }]); },
+    worry: () => { const w = worry(); openStory("worry", [{ id: "worry", label: "Сейчас волнует", svg: motif(`${w.short} ${w.title}`, HEART), slides: worrySlides(w) }]); },
     storyStep: (d) => stepStory(Number(d)),
     storyClose: () => show.box.close(),
     tip: (i) => {
