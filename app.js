@@ -6,7 +6,7 @@
   if (tg) {
     tg.ready(); tg.expand();
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); // иначе прокрутка карты и сторис закрывает приложение
-    try { tg.setHeaderColor("#cdc3ff"); tg.setBackgroundColor("#f3f2f7"); } catch (e) { /* старая версия Telegram */ }
+    try { tg.setHeaderColor("#e3ebf3"); tg.setBackgroundColor("#f4f5f7"); } catch (e) { /* старая версия Telegram */ }
   }
 
   const LANG_NAMES = { ru: "русский", en: "английский", fi: "финский", sv: "шведский", uk: "украинский", et: "эстонский" };
