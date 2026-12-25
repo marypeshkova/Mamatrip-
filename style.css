@@ -138,7 +138,6 @@ main { padding-bottom: 120px; }
 .h-items { position: relative; z-index: 1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; background: none; padding: 0; color: inherit; text-align: left; }
 .h-items span { background: #fff; border-radius: 18px; padding: 8px 14px; font-size: 15px; line-height: 1.2; font-weight: 500; }
 .h-look .art { justify-self: end; height: 285px; max-width: none; }
-.h-look .art.pram { height: auto; width: 116%; align-self: end; margin: 0 -6% 38px 0; }
 
 .h-body { position: relative; z-index: 2; margin-top: -28px; padding: 24px 16px 8px; border-radius: 30px 30px 0 0; background: var(--bg2); }
 .h-body section { margin-bottom: 32px; }
@@ -148,7 +147,7 @@ main { padding-bottom: 120px; }
 .h-do { flex: 1; min-width: 0; min-height: 76px; border: 0; background: none; color: inherit; padding: 12px 4px 12px 20px; text-align: left; display: flex; align-items: center; gap: 14px; }
 .h-pic { flex: none; width: 54px; height: 54px; border-radius: 18px; padding: 8px; }
 .home .h-empty { border-radius: 26px; box-shadow: inset 0 0 0 1.5px #dddbe6; padding: 18px 20px; color: var(--hint); font-size: 15px; }
-.lilac { background: var(--lilac); } .lime { background: var(--lime); } .coral { background: var(--coral); }
+.obj { background: var(--lilac); }
 .h-do small, .h-do b { display: block; }
 .h-do small { color: var(--hint); margin-bottom: 2px; }
 .h-do b { font-weight: 600; font-size: 18px; line-height: 1.2; letter-spacing: -.02em; }
@@ -205,8 +204,6 @@ main { padding-bottom: 120px; }
 .set-dots i.on { background: var(--ink); }
 .set-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 14px 0; }
 .set-main h1 { margin: 0 0 14px; font-size: 38px; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
-.set-pic { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 176px; margin-bottom: 18px; }
-.set-pic .art { width: auto; height: 100%; margin: 0; }
 .set-art { width: 100%; max-width: 340px; margin: 0 auto 24px; }
 .set-main label, .set-label { font-weight: 500; margin-bottom: 6px; }
 .set-main input, .set-main select { width: 100%; height: 54px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); padding: 0 14px; font: inherit; }
@@ -291,7 +288,6 @@ a.h-btn { text-decoration: none; }
 .h-event .h-add[aria-pressed="false"] { background: var(--bg2); color: var(--ink); }
 .h-pic img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .h-pic.photo { padding: 0; }
-.h-pic.ink { background: var(--ink); }
 #toast { position: fixed; z-index: 30; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100% - 24px), 420px); display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 22px; background: var(--violet); color: #fff; padding: 8px 8px 8px 18px; font-size: 15px; font-weight: 500; line-height: 1.2; animation: up .2s ease-out; }
 #toast button { flex: none; min-height: 44px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); padding: 0 16px; font-weight: 500; }
 
@@ -301,15 +297,12 @@ a.h-btn { text-decoration: none; }
 .h-story.seen { box-shadow: 0 0 0 2.5px var(--bg2), 0 0 0 4px #d3d0de; }
 .h-story svg { position: absolute; right: 10px; top: 12px; width: 70px; height: 70px; }
 .h-story b { font-size: 16px; line-height: 1.12; font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.ink { background: var(--ink); } .air { background: #a9d3ff; }
-.h-story.ink, .st.ink { color: #fff; }
 .story { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ink); overflow: hidden; }
 .story > div:first-child { height: 100%; }
 .story::backdrop { background: var(--ink); }
-.st { position: relative; height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; color: var(--ink); padding: max(12px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+.st { background: var(--lilac); position: relative; height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; color: var(--ink); padding: max(12px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
 .st-bars { display: flex; gap: 5px; }
 .st-bars i { flex: 1; height: 5px; border-radius: 3px; background: rgba(23, 22, 29, .2); overflow: hidden; }
-.st.ink .st-bars i { background: rgba(255, 255, 255, .28); }
 .st-bars b { display: block; height: 100%; width: 0; border-radius: 3px; background: currentColor; }
 .st-bars .full b { width: 100%; }
 .st-bars .now b { animation: fill linear forwards; }
@@ -325,7 +318,6 @@ a.h-btn { text-decoration: none; }
 .st-text h2 { margin: 12px 0 10px; font-size: clamp(30px, 9.4vw, 42px); line-height: 1; font-weight: 600; letter-spacing: -.045em; overflow-wrap: break-word; }
 .st-text p { margin: 0; font-size: 18px; line-height: 1.4; }
 .st-foot { position: relative; z-index: 2; min-height: 58px; margin-top: 22px; }
-.st.ink .h-btn { background: var(--lime); color: var(--ink); }
 .st .h-btn:disabled { background: rgba(255, 255, 255, .5); color: var(--ink); }
 
 /* ---------- мой план ---------- */
@@ -423,7 +415,7 @@ a.h-btn { text-decoration: none; }
 .topics.pick button.on { background: var(--lime); box-shadow: none; color: var(--ink); }
 .tag.unknown { background: none; padding-left: 0; color: var(--hint); }
 .filters .chips.one button { flex: none; }
-@media (max-width: 350px) { .h-look { height: 236px; } .h-look .art:not(.pram) { height: 236px; margin-right: -14px; } .h-items span { padding: 7px 12px; font-size: 14px; } }
+@media (max-width: 350px) { .h-look { height: 236px; } .h-look .art { height: 236px; margin-right: -14px; } .h-items span { padding: 7px 12px; font-size: 14px; } }
 .out-head { flex-wrap: nowrap; }
 .out-head .out-title { font-size: 26px; white-space: nowrap; }
 .holiday { margin: 0 0 12px; border-radius: 20px; background: var(--lilac); padding: 12px 16px; font-size: 15px; line-height: 1.35; }

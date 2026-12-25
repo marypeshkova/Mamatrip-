@@ -1,40 +1,48 @@
-/* Новый вид: мягкий сиреневый фон, крупные белые блоки, плитки разделов, прозрачное меню.
-   Файл лежит поверх style.css: если вернуть прежний вид, достаточно убрать его из index.html. */
-:root { --bg2: #f4f2fb; --hint: #69667a; --page: linear-gradient(180deg, #dcd5ff 0, #ece8ff 420px, #f3f1fc 900px); --soft: 0 1px 2px rgba(58, 42, 140, .04), 0 10px 30px rgba(58, 42, 140, .06); }
-html { background: #f3f1fc; }
-body { background: var(--page) no-repeat #f3f1fc; min-height: 100vh; }
+/* Новый вид: светлый нейтральный фон, крупные белые блоки, объёмные картинки, прозрачное меню.
+   Файл лежит поверх style.css и меняет в том числе его цвета: lilac это спокойная подложка, lime зелёная пометка, violet цвет ссылок. */
+:root { --bg: #ffffff; --bg2: #f4f5f7; --hint: #666a73; --lilac: #eef0f3; --lime: #d6f2dd; --coral: #ffd9d2; --violet: #1f62e0; --soft: 0 1px 2px rgba(20, 24, 34, .04), 0 8px 24px rgba(20, 24, 34, .05); }
+html, body { background: #f4f5f7; }
+body { min-height: 100vh; }
 
 /* Шапка и меню: стекло */
-.top { background: linear-gradient(180deg, rgba(226, 220, 255, .94), rgba(226, 220, 255, .7) 70%, rgba(226, 220, 255, 0)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding-bottom: 12px; }
+.top { background: linear-gradient(180deg, rgba(244, 245, 247, .96), rgba(244, 245, 247, .8) 70%, rgba(244, 245, 247, 0)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding-bottom: 12px; }
 .filter-btn { box-shadow: var(--soft); }
-.tabs { border-radius: 34px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 0 0 1px rgba(255, 255, 255, .8) inset, 0 12px 36px rgba(41, 28, 110, .2); }
-.tabs button { border-radius: 28px; color: #5d5a6e; }
-.tabs button.active { background: rgba(91, 69, 224, .12); color: var(--ink); }
-.tabs button.active .ico { stroke: var(--violet); fill: rgba(91, 69, 224, .22); }
+.tabs { border-radius: 34px; background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, .8) inset, 0 12px 36px rgba(20, 24, 34, .16); }
+.tabs button { border-radius: 28px; color: #5f636c; }
+.tabs button.active { background: rgba(23, 22, 29, .07); color: var(--ink); }
+.tabs button.active .ico { stroke: var(--ink); fill: rgba(23, 22, 29, .14); }
 
 /* Главная: каждый раздел это белый блок */
-.h-hero, .h-hero.frost, .h-hero.slush, .h-hero.mild, .h-hero.warm { background: linear-gradient(180deg, var(--sky, #cdc3ff), rgba(255, 255, 255, 0)); }
-.h-hero.frost { --sky: #b5d8ff; } .h-hero.slush { --sky: #c3c4e2; } .h-hero.mild { --sky: #ffcfc0; } .h-hero.warm { --sky: #ffe39a; }
-.sky b { opacity: .5; background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, .2) 72%); }
+.h-hero, .h-hero.frost, .h-hero.slush, .h-hero.mild, .h-hero.warm { background: linear-gradient(180deg, var(--sky, #e3ebf3), #f4f5f7); }
+.h-hero.frost { --sky: #dbe9f7; } .h-hero.slush { --sky: #e2e6eb; } .h-hero.mild { --sky: #e9edf0; } .h-hero.warm { --sky: #e3f0fa; }
+.sky b { opacity: .55; background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, .2) 72%); }
+.sky .drop { background: #7d94b3; }
+.h-ava, .h-pin.on .i { color: #fff; }
+.h-pin.on .i { fill: var(--lime); color: inherit; }
 .h-pin, .h-items span, .h-other .h-ava { box-shadow: var(--soft); }
-.h-look .art { filter: drop-shadow(0 14px 16px rgba(41, 28, 110, .2)); }
-.h-body { margin-top: -34px; padding: 0 12px 8px; background: none; border-radius: 0; }
+.h-look { height: 270px; }
+.h-look .art { height: 256px; margin-bottom: 14px; align-self: end; filter: drop-shadow(0 10px 12px rgba(20, 24, 34, .14)); }
+.h-body { margin-top: 4px; padding: 0 12px 8px; background: none; border-radius: 0; }
 .h-body section { margin-bottom: 12px; border-radius: 32px; background: #fff; padding: 20px 16px; box-shadow: var(--soft); }
 .h-body .h-stories { margin-bottom: 12px; background: none; box-shadow: none; padding: 0; }
 .h-stories .h-scroll { margin: 0 -12px; padding: 0 12px; scroll-padding: 12px; }
 .home h2 { font-size: 22px; letter-spacing: -.03em; }
-.h-link .i { width: 22px; height: 22px; margin-top: 2px; color: #a29eb6; }
-.h-event, .h-person, .h-good, .pl-item { background: var(--bg2); }
+.h-link .i { width: 22px; height: 22px; margin-top: 2px; color: #9a9ea8; }
+.h-event, .h-good { background: #fff; }
+.h-person, .pl-item, .h-body .h-event, .h-body .h-good { background: var(--bg2); }
 .h-body .h-event .h-add[aria-pressed="false"] { background: #fff; }
-.h-good.ad { background: var(--bg2); box-shadow: none; }
+.h-good.ad { box-shadow: none; }
+.h-body .obj { background: #fff; }
 .pl-days button { background: var(--bg2); }
 .pl-idea { box-shadow: none; padding-right: 0; min-height: 68px; }
 .pl-idea .h-do { padding-left: 0; }
+.pl-idea .h-pic.obj { background: var(--bg2); }
 .pl-idea .h-add { background: var(--bg2); color: var(--ink); }
 .pl-slot { gap: 6px; margin-bottom: 10px; }
 .pl-slot h3 { padding-left: 0; }
 .pl-own { background: none; color: var(--violet); min-height: 48px; margin-bottom: -8px; }
 .h-dayrow { background: none; padding: 6px 0; margin-top: 4px; }
+.h-dayrow i { background: var(--bg2); }
 .h-dayrow .h-add[aria-pressed="false"] { background: var(--bg2); color: var(--ink); }
 .home .h-good em { display: inline-flex; align-items: center; gap: 2px; margin: auto 10px 0; padding-top: 8px; color: var(--violet); font-weight: 500; }
 .h-good em .i { width: 18px; height: 18px; }
@@ -43,35 +51,39 @@ body { background: var(--page) no-repeat #f3f1fc; min-height: 100vh; }
 .h-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
 .h-tiles button { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; padding: 0; color: var(--ink); font-size: 13px; line-height: 1.15; font-weight: 500; text-align: center; }
 .h-tiles span { max-width: 100%; hyphens: manual; }
-.h-tiles i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 22px; background: linear-gradient(155deg, #fbfaff, #e6e0ff); box-shadow: 0 1px 0 #fff inset, 0 6px 14px rgba(91, 69, 224, .13); }
-.h-tiles svg { width: 30px; height: 30px; fill: var(--violet); }
+.h-tiles i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 22px; background: var(--bg2); }
+.h-tiles img { display: block; width: 42px; height: 42px; }
 
-/* Объём у рисунков и цветных карточек */
-.h-story, .h-shot, .h-pic, .h-cover:not(.photo), .event-pic:not(.photo), .face:not(.photo) { background-image: linear-gradient(150deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 62%); }
-.h-story.ink, .h-pic.ink { background-image: linear-gradient(150deg, #4a3f86, #17161d 70%); }
-.h-story svg, .h-shot .motif, .h-cover .motif, .event-pic .motif, .st-art { filter: drop-shadow(0 7px 8px rgba(23, 22, 29, .22)); }
-.h-story { border-radius: 28px; box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--violet); }
-.h-story.seen { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px #d3cfe6; }
-.focus, .h-advice, .join { background: radial-gradient(120% 90% at 100% 0, #6a55ea 0, #2d2463 46%, #17161d 100%); }
+/* Картинки */
+.h-story { border-radius: 28px; background: #fff; box-shadow: 0 0 0 2.5px #f4f5f7, 0 0 0 4.5px var(--violet); }
+.h-story.seen { box-shadow: 0 0 0 2.5px #f4f5f7, 0 0 0 4px #d5d8de; }
+.h-story svg { width: 76px; height: 76px; }
+.st { background: linear-gradient(180deg, #e6ebf1, #f7f8f9 60%); }
+.st-text small { background: #fff; }
+.h-pic { padding: 7px; }
+
+/* Одна тёмная карточка на экран, чтобы глаз сразу её находил */
+.focus, .h-advice, .join { background: linear-gradient(160deg, #2b2e36, #15161a); }
 .focus { box-shadow: var(--soft); min-height: 270px; }
-.focus > svg { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
+.focus > svg { right: 6px; top: 44px; width: 112px; }
+.focus small { background: rgba(255, 255, 255, .16); color: #fff; }
+.focus .h-btn, .join .h-btn, .home .h-advice em { background: #fff; color: var(--ink); }
+.h-who i { background: var(--lilac); }
 
 /* Остальные экраны */
+.face, .face.a1, .face.a2, .face.a3 { background: var(--lilac); }
 .card, .person, .tip-list, .subnav, .view-switch { box-shadow: var(--soft); }
 .card, .person, .tip-list, .focus, .join { border-radius: 30px; }
 .subnav { background: rgba(255, 255, 255, .7); }
 .tip-head { font-size: 21px; }
 .tip-row + .tip-row { border-top: 0; }
-.notice, .holiday { background: rgba(255, 255, 255, .62); border-radius: 26px; }
+.notice, .holiday { background: #fff; border-radius: 26px; }
 .show-all { background: #fff; color: var(--violet); box-shadow: var(--soft); }
-#setup { background: linear-gradient(180deg, #cdc3ff, #ece8ff); }
+.pin.event, .map-legend i:not(.place) { background: #d93a3f; color: #fff; }
+.pin.many { color: #fff; }
+#toast { background: var(--ink); }
+#setup { background: linear-gradient(180deg, #e3ebf3, #f4f5f7 50%); }
+.set-geo { background: #fff; }
 .sheet { border-radius: 36px 36px 0 0; }
-@media (max-width: 350px) { .h-tiles i { width: 56px; height: 56px; border-radius: 20px; } .h-tiles button { font-size: 12px; } }
-@media (prefers-reduced-transparency: reduce) { .tabs { background: #fff; } .top { background: #e2dcff; } }
-.h-look { height: 270px; }
-.h-look .art { height: 262px; }
-.h-look .art.pram { height: auto; margin-bottom: 10px; }
-.h-body { margin-top: 4px; }
-@media (max-width: 350px) { .h-look, .h-look .art:not(.pram) { height: 236px; } }
-.h-event, .h-good { background: #fff; }
-.h-body .h-event, .h-body .h-good { background: var(--bg2); }
+@media (max-width: 350px) { .h-tiles i { width: 58px; height: 58px; border-radius: 20px; } .h-tiles button { font-size: 12px; } .h-look { height: 236px; } .h-look .art { height: 224px; margin-right: 0; } }
+@media (prefers-reduced-transparency: reduce) { .tabs { background: #fff; } .top { background: #f4f5f7; } }

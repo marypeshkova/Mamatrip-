@@ -105,7 +105,7 @@
       say("");
       if (!REGIONS.some((r) => L.latLngBounds(r.box).contains([lat, lon]))) { say("Вы за пределами карты"); return; }
       if (me) me.remove();
-      me = L.circleMarker([lat, lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#5b45e0", fillOpacity: 1, interactive: false }).addTo(map);
+      me = L.circleMarker([lat, lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#1f62e0", fillOpacity: 1, interactive: false }).addTo(map);
       map.setView([lat, lon], 14);
     }, () => say("Нет доступа к геопозиции"));
   };
