@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T22:48+00:00",
+ "updated": "2026-12-26T05:43+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -128,32 +128,6 @@
    "langs": [],
    "where": "",
    "url": "https://hurjaruuth.fi/en/program/winter-circus-colour/",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqcgzq3bi",
-   "title": "Vauvaperheiden aamu",
-   "city": [
-    "Helsinki"
-   ],
-   "description": "Leikkipuiston vauvatreffeille ovat kaikki vauvaperheet tervetulleita! Ohjatuilla vauvatreffeillä viihtyvät niin köllöttely- ja konttausikäiset lapset.",
-   "start": "2026-12-25T08:00:00Z",
-   "end": "2026-12-25T09:00:00Z",
-   "place": "Playground Mellunmäki",
-   "address": "Pyhätunturintie 2",
-   "district": "Mellunkylä",
-   "lat": 60.23658,
-   "lon": 25.123106,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -2533,30 +2507,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agqgcmyw2q",
    "title": "Let's Play! ",
    "city": [
@@ -2629,6 +2579,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3327,6 +3301,56 @@
    "district": "Espoo",
    "lat": 60.150066,
    "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrdwatnt4",
+   "title": "Satutuokio lauantaisin",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa matkaamaan satujen maailmaan!",
+   "start": "2027-01-09T09:00:00Z",
+   "end": "2027-01-09T09:30:00Z",
+   "place": "Munkkiniemi Library",
+   "address": "Riihitie 22",
+   "district": "Munkkiniemi",
+   "lat": 60.196865,
+   "lon": 24.875578,
+   "free": true,
+   "price": "",
+   "ageMin": 3,
+   "ageMax": 6,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrhhekzou",
+   "title": "Every child is a unique colour",
+   "city": [
+    "Espoo"
+   ],
+   "description": "The children will perform. The performance could be a song, a musical piece, a dance, a poem, a short story or even a brief presentation.",
+   "start": "2027-01-09T12:00:00Z",
+   "end": "2027-01-09T14:00:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
    "free": true,
    "price": "",
    "ageMin": null,
