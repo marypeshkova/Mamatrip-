@@ -109,3 +109,26 @@ body { min-height: 100vh; }
 .i, .home .i { stroke-width: 1.6; }
 .h-check .i, .h-add .i { stroke-width: 2; }
 .tabs .ico { stroke-width: 1.4; }
+
+/* Рисованные сцены: верх главной, сторис, плитки, знакомство */
+.h-hero, .h-hero.frost, .h-hero.slush, .h-hero.mild, .h-hero.warm { background: linear-gradient(180deg, var(--sky, #a9c3dc), #f3e6df 70%); padding-bottom: 52px; }
+.h-hero.frost { --sky: #9dbfe0; } .h-hero.slush { --sky: #a9bed2; } .h-hero.mild { --sky: #b3cbd9; } .h-hero.warm { --sky: #a8d0e6; }
+.town { position: absolute; left: 0; bottom: -4px; width: 100%; height: auto; }
+.town .ground { fill: #f4f5f7; } .h-hero.warm .ground { fill: #cfe0c4; }
+.h-hero.small .h-calm { padding-bottom: 14px; }
+.h-body { margin-top: -10px; }
+.scn { display: block; width: 100%; height: 100%; }
+.h-story { padding: 0; background: #fff; }
+.h-story .scn, .h-story .ic { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - 48px); }
+.h-story .ic { padding: 22px 0; }
+.h-story b { position: absolute; inset: auto 0 0; display: flex; align-items: center; height: 48px; padding: 0 8px 3px 12px; background: #fff; }
+.h-tiles i { width: 72px; height: 72px; border-radius: 25px; overflow: hidden; }
+.st-art, .set-art i, .h-look .art.one i { overflow: hidden; }
+.st-art .ic { padding: 22%; box-sizing: border-box; }
+.st-art .ic, .set-art .ic { width: 100%; height: 100%; } .set-art .ic { padding: 24%; box-sizing: border-box; }
+.ic.tint0 { background: #dce8e4; --tint: #a9c9bd; } .ic.tint1 { background: #f0dcd9; --tint: #dda59c; } .ic.tint2 { background: #dbe4ef; --tint: #a5bdd8; } .ic.tint3 { background: #f1e6d2; --tint: #e0c48e; }
+/* Нет фотографии: цветной фон вместо серого */
+.h-shot.obj, .h-cover.obj, .event-pic.obj, .x-cover.obj, .h-pic.obj { background: linear-gradient(160deg, #dbe6ef, #f3e6df); --tint: #b3c8dc; }
+.h-body .h-pic.obj, .h-body .h-shot.obj, .h-body .h-cover.obj { background: linear-gradient(160deg, #dbe6ef, #f3e6df); }
+@media (max-width: 350px) { .h-tiles i { width: 60px; height: 60px; border-radius: 21px; } }
+.st .st-art { width: min(64vw, 38vh); height: min(80vw, 46vh); border-radius: 36px; }

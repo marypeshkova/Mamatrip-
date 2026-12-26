@@ -84,6 +84,11 @@
   const drawn = (name, cls = "ic") => `<svg class="${cls}" viewBox="0 0 256 256" aria-hidden="true">${mark(name)}</svg>`;
   // Несколько иконок в белых кругах: одежда по погоде, знакомство.
   const scene = (list, cls) => `<div class="${cls}" aria-hidden="true">${list.map((x) => `<i>${drawn(x)}</i>`).join("")}</div>`;
+  // Рисованные сцены лежат в scenes.js. Для близких тем берём одну сцену, для остальных ставим иконку на цветном фоне.
+  const NEAR = { baby: "horse", backpack: "clipboard-text", stethoscope: "clipboard-text", users: "heart", phone: "chat-circle-text", translate: "chat-circle-text", ear: "chat-circle-text",
+    beanie: "hoodie", boot: "hoodie", sock: "hoodie", shapes: "puzzle-piece", "dice-five": "puzzle-piece", snowflake: "tree", "tree-evergreen": "tree", bird: "tree" };
+  const sceneSvg = (name, cls = "scn") => `<svg class="${cls}" viewBox="0 0 ${window.SCENES[name][0]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${window.SCENES[name][1]}</svg>`;
+  const painted = (name) => { const x = window.SCENES[name] ? name : NEAR[name]; return x ? sceneSvg(x) : drawn(name, "ic tint" + (name.length % 4)); };
   // Что надеть на улицу: четыре вещи по погоде.
   const OUTFIT = {
     frost: ["hoodie", "beanie", "boot", "snowflake"], winter: ["hoodie", "beanie", "boot", "sock"], slush: ["umbrella", "hoodie", "boot", "sock"],
@@ -91,7 +96,7 @@
   };
   function sky(rain, dry) {
     const pts = [[6, 40, 9], [30, 30, 5], [46, 62, 12], [62, 20, 6], [90, 34, 11], [95, 74, 6], [22, 86, 7], [54, 92, 5]];
-    return `<div class="sky" aria-hidden="true"><b></b>${dry ? "" : pts.map(([x, y, r]) =>
+    return `<div class="sky" aria-hidden="true">${sceneSvg("town", "town")}${dry ? "" : pts.map(([x, y, r]) =>
       rain ? `<i class="drop" style="left:${x}%;top:${y}%"></i>` : `<i style="left:${x}%;top:${y}%;width:${r}px;height:${r}px"></i>`).join("")}</div>`;
   }
   // Иконка вместо фотографии: выбираем по смыслу названия, чтобы обложка была не случайной.
@@ -137,7 +142,7 @@
   // Обложка: настоящая фотография, а если её нет, картинка по теме.
   function cover(x, text, inner, cls) {
     const ok = /^data\/img\/[\w.-]+$/.test(x.img || "");
-    return `<div class="${cls} ${ok ? "photo" : "obj"}">${ok ? `<img src="${x.img}" alt="" loading="lazy">` : drawn(motif(text), "ic motif")}${inner || ""}${ok && (x.photo || "").length > 2 ? `<cite>${api.esc(x.photo)}</cite>` : ""}</div>`;
+    return `<div class="${cls} ${ok ? "photo" : "obj"}">${ok ? `<img src="${x.img}" alt="" loading="lazy">` : drawn(motif(text), "ic motif")}${inner || ""}</div>`;
   }
   window.homeCover = cover;
 
@@ -262,9 +267,9 @@
       : `<div class="h-family"><button class="h-me" data-act="setup" aria-label="Изменить данные: ${esc(kidName(k))}">${ava(k)}<span><b>${esc(k.due && !k.name ? "Ждём малыша" : kidName(k))}</b>${kidAge(k)}</span></button>
         ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}
         <button class="h-other add" data-act="addKid" aria-label="Добавить ребёнка">${icon("plus")}</button></div>`;
-    const pram = n != null && n < 12, art = wk != null ? scene(["flower-lotus"], "art one") : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
+    const pram = n != null && n < 12, art = wk != null ? `<div class="art one" aria-hidden="true"><i>${painted("flower-lotus")}</i></div>` : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
-    const small = W.known && W.same > STEADY && !ui.wide, soon = nextText(W);
+    const small = wk == null && W.known && W.same > STEADY && !ui.wide, soon = nextText(W);
     const facts = [W.known && Math.abs(W.now.f - W.now.t) >= 3 ? `ощущается ${deg(W.now.f)}` : "", W.word].filter(Boolean).join(", ");
     const pin = `<button class="h-pin${geo.on ? " on" : ""}" data-act="locate" aria-label="Погода: ${esc(W.place)}. Определить по геопозиции">${icon("pin")}<span aria-live="polite">${esc(ui.geoText || W.place || "Где вы?")}</span></button>`;
     const temp = W.known ? deg(W.now.t) : w.label;
@@ -335,15 +340,16 @@
   // Быстрые входы: главные разделы плитками, как в приложениях банков.
   function tiles() {
     const born = weekOf(kid()) == null;
-    const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["bank", "Музеи", "places:Музеи"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
-      ["baby-carriage", "Няни", "nannies"], [born ? "hand-heart" : "flower-lotus", born ? "Помощь маме" : "Роды", "birth"], ["lightbulb", "Советы", "tips"], ["gift", "Рекомен\u00adдации", "tips:Рекомендации"]];
-    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${drawn(i)}</i><span>${name}</span></button>`).join("")}</section>`;
+    const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
+      ["baby-carriage", "Няни", "nannies"]];
+    if (!born) list.splice(0, 1, ["flower-lotus", "Роды", "birth"]);
+    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${painted(i)}</i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
     const list = stories();
     if (!list.length) return "";
     return `<section class="h-stories" aria-label="Советы"><div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
-      ${drawn(x.svg)}<b>${api.esc(x.label)}</b></button>`).join("")}</div></section>`;
+      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div></section>`;
   }
   const show = { box: null, list: [], i: 0, n: 0 };
   function openStory(id, only) {
@@ -382,7 +388,7 @@
     show.body.innerHTML = `<div class="st"><div class="st-bars">${x.slides.map((_, i) => `<i class="${i < show.n ? "full" : i === show.n ? "now" : ""}"><b style="animation-duration:${sec}s"></b></i>`).join("")}</div>
       <div class="st-top"><span>${esc(x.label)}</span><button data-act="storyClose" aria-label="Закрыть">${icon("close")}</button></div>
       <button class="st-zone prev" data-act="storyStep" data-arg="-1" aria-label="Назад"></button><button class="st-zone next" data-act="storyStep" data-arg="1" aria-label="Дальше"></button>
-      <i class="st-art">${drawn(x.svg)}</i>
+      <i class="st-art">${painted(x.svg)}</i>
       <div class="st-text" aria-live="polite"><small>${esc(z.over)}</small><h2>${esc(z.title)}</h2><p>${esc(z.text)}</p></div>
       <div class="st-foot">${z.label ? `<button class="h-btn wide" ${z.go ? `data-go="${z.go}"` : `data-act="${z.act}" data-arg="${z.arg}"`}${added ? " disabled" : ""}>${added ? "Уже в плане" : z.label}</button>` : ""}</div></div>`;
   }
@@ -433,7 +439,7 @@
   }
   window.homePlus = function (e) {
     const on = inPlan("e:" + e.id);
-    return `<button class="h-add" data-act="planEvent" data-arg="${api.esc(e.id)}" aria-pressed="${on}" aria-label="${on ? "В плане, убрать" : "В план"}: ${api.esc(e.title)}">${icon(on ? "check" : "plus")}${on ? "В плане" : "В план"}</button>`;
+    return `<button class="h-add" data-act="planEvent" data-arg="${api.esc(e.id)}" aria-pressed="${on}" aria-label="${on ? "В плане, убрать" : "В план"}: ${api.esc(e.title)}">${icon(on ? "check" : "plus")}${on ? "В плане" : "Добавить"}</button>`;
   };
   const eventItem = (e) => {
     const day = api.dayKey(e.start), going = day < isoDay();
@@ -466,26 +472,28 @@
     const { esc } = api, day = planDay(), today = day === isoDay(), hour = hourNow();
     const busy = planner.own.filter((x) => !x.daily && x.date > isoDay(1)).map((x) => x.date);
     const strip = [...new Set([isoDay(0), isoDay(1), ...busy, day])].sort().map((d) => `<button data-act="day" data-arg="${d}" aria-pressed="${d === day}">${upper(dayName(d))}</button>`).join("");
-    const rows = Object.entries(SLOTS).map(([slot, [name, end]]) => {
+    const ideas = [], rows = Object.entries(SLOTS).map(([slot, [name, end]]) => {
       const mine = onDay(day).filter((x) => slotOf(x) === slot).sort((a, b) => (a.time || "99").localeCompare(b.time || "99")), late = today && hour >= end, x = mine.length || late ? null : idea(slot);
-      if (!mine.length && !x) return "";
+      if (x) ideas.push([slot, name, x]);
+      if (!mine.length) return "";
       return `<div class="pl-slot"><h3>${name}</h3>${mine.map((m) => {
         const on = today && done.ids.includes(m.id), k = kids().find((y) => y.id === m.who);
         const sub = [m.time, m.who === "mom" ? "для мамы" : k && kids().length > 1 ? kidName(k) : "", m.daily ? "каждый день" : "", m.time && m.note ? m.note : ""].filter(Boolean).join(" · ");
         return `<div class="pl-item${on ? " on" : ""}"><button class="h-do" data-act="planItem" data-arg="${esc(m.id)}"><span><b>${esc(m.text)}</b>${sub ? `<small>${esc(upper(sub))}</small>` : ""}</span></button>
           ${today ? `<button class="h-check" data-act="check" data-arg="${esc(m.id)}" aria-pressed="${on}" aria-label="Готово: ${esc(m.text)}">${icon("check")}</button>` : ""}</div>`;
-      }).join("")}${x ? `<div class="pl-idea"><button class="h-do" data-act="idea" data-arg="${slot}">${pic(x)}<span><small>${esc(x.kind)}</small><b>${esc(x.title)}</b></span></button><button class="h-add" data-act="planIdea" data-arg="${slot}" aria-label="В план: ${esc(x.title)}">В план</button></div>` : ""}</div>`;
+      }).join("")}</div>`;
     }).join("");
     return `<section class="h-plan">${head("Мой план")}<div class="h-scroll pl-days p-chips">${strip}</div>
-      ${rows || `<p class="h-empty">${today && hour >= 17 ? "На сегодня всё. Загляните в завтра" : "Пока пусто"}</p>`}
-      <button class="pl-own" data-act="own">${icon("plus")}Добавить своё</button></section>`;
+      ${rows || `<p class="h-empty">${today && hour >= 17 ? "На сегодня всё. Загляните в завтра" : "Пока пусто. Добавьте событие или своё дело"}</p>`}
+      <button class="pl-own" data-act="own">${icon("plus")}Добавить своё</button></section>
+      ${ideas.length ? `<section class="h-ideas">${head(`Идеи на ${dayName(day, true)}`)}${ideas.map(([slot, name, x]) => `<div class="pl-idea"><button class="h-do" data-act="idea" data-arg="${slot}">${pic(x)}<span><small>${name} · ${esc(x.kind[0].toLowerCase() + x.kind.slice(1))}</small><b>${esc(x.title)}</b></span></button><button class="h-add" data-act="planIdea" data-arg="${slot}" aria-label="Добавить в план: ${esc(x.title)}">${icon("plus")}</button></div>`).join("")}</section>` : ""}`;
   }
   // Своё дело: что, когда и для кого.
   function ownSheet() {
     const { esc } = api, f = ui.form, chips = (act, list, cur) => `<div class="p-chips">${list.map(([v, l]) => `<button data-act="${act}" data-arg="${esc(v)}" aria-pressed="${v === cur}">${esc(l)}</button>`).join("")}</div>`;
-    openSheet(`<h2>Своё дело</h2>
+    openSheet(`<h2>${f.extra ? "Когда пойдёте?" : "Своё дело"}</h2>
       <input id="p-text" class="p-text" type="text" maxlength="60" autocomplete="off" aria-label="Что добавить" placeholder="Например, педиатр" value="${esc(f.text)}">
-      <div class="p-chips">${["Приём в neuvola", "Кружок", "Встреча с подругой", "Час для себя"].map((x) => `<button data-act="quick" data-arg="${x}">${x}</button>`).join("")}</div>
+      ${f.extra ? "" : `<div class="p-chips">${["Приём в neuvola", "Кружок", "Встреча с подругой", "Час для себя"].map((x) => `<button data-act="quick" data-arg="${x}">${x}</button>`).join("")}</div>`}
       <span class="p-label">Когда</span><div class="p-when"><div class="p-chips">${[isoDay(0), isoDay(1)].map((d) => `<button data-act="ownDay" data-arg="${d}" aria-pressed="${d === f.date}">${upper(dayName(d))}</button>`).join("")}</div>
       <label>Другой день<input id="p-date" type="date" min="${isoDay()}" value="${esc(f.date)}"></label>${chips("slot", Object.entries(SLOTS).map(([k, v]) => [k, v[0]]), f.time ? slotAt(f.time) : f.slot)}
       <label>Точное время<input id="p-time" type="time" value="${esc(f.time)}"></label></div>
@@ -502,7 +510,7 @@
       .sort((a, b) => new Date(a.start) - new Date(b.start));
   };
   function events() {
-    const { esc, safeUrl, fmtTime, dayKey, tz } = api, t0 = Date.now(), names = new Set();
+    const { esc, fmtTime, dayKey, tz } = api, t0 = Date.now(), names = new Set();
     const list = nearEvents().filter((e) => !e.weekly && !names.has(e.title) && names.add(e.title)).slice(0, 7);
     if (!list.length) return "";
     const part = (d, o) => new Date(d).toLocaleDateString("ru-RU", { ...o, timeZone: tz });
@@ -513,7 +521,7 @@
         const price = e.free ? "бесплатно" : e.price && e.price.length < 14 ? e.price : e.price ? "платно" : "";
         const inner = `${cover(e, e.title, `<b class="h-date">${part(e.start, { day: "numeric" })}<span>${part(e.start, { day: "numeric", month: "short" }).replace(/^\d+\s*/, "")}</span></b>`, "h-cover")}
           <h3>${esc(e.title)}</h3><p>${[`${when}, ${fmtTime(e.start)}`, price].filter(Boolean).map(esc).join(" · ")}</p>`;
-        return `<div class="h-event">${safeUrl(e.url) ? `<a href="${esc(e.url)}" data-ext="1">${inner}</a>` : `<div>${inner}</div>`}${window.homePlus(e)}</div>`;
+        return `<div class="h-event"><button class="open" data-act="event" data-arg="${esc(e.id)}">${inner}</button>${window.homePlus(e)}</div>`;
       }).join("")}</div></section>`;
   }
 
@@ -550,7 +558,7 @@
 
   window.renderHome = function () {
     if (!fam && ui.step < 0) startSetup();
-    return `<div class="home">${hero()}<div class="h-body">${storyRow()}${weekOf(kid()) != null ? datesBlock() + tiles() + experts() + plan() + events() + buyBlock() : tiles() + plan() + events() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
+    return `<div class="home">${hero()}<div class="h-body">${weekOf(kid()) != null ? storyRow() + datesBlock() + tiles() + experts() + events() + plan() + buyBlock() : events() + storyRow() + tiles() + plan() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
 
   // ---------- подробности: шторка снизу ----------
@@ -576,7 +584,7 @@
     drawSetup();
   }
   const SET = { baby: ["horse", "baby", "pinwheel"], due: ["plant", "flower-lotus", "heart"], city: ["tree-evergreen", "house-line", "buildings"], talk: ["chat-circle-text", "translate", "hand-waving"] };
-  const setPic = (key) => scene(SET[key], "set-art");
+  const setPic = (key) => `<div class="set-art" aria-hidden="true">${SET[key].map((x) => `<i>${painted(x)}</i>`).join("")}</div>`;
 
   function drawSetup() {
     const { esc } = api, D = ui.draft, d = ui.step ? D : D.kids[D.i], edit = kids().length > 0;
@@ -620,10 +628,12 @@
   }
   // Ответы включают фильтры города и возраста во всём приложении.
   function applyFamily() {
-    api.setFilter("age", [...new Set(kids().map((k) => (k.due ? 0 : monthsOld(k))).filter((n) => n != null).map(groupFor))]);
+    api.setFilter("age", window.homeBase().age);
     if (fam.city) api.setFilter("city", [fam.city]);
   }
   window.homePosition = position;
+  // Город и возраст из анкеты: в счётчике фильтров их не показываем.
+  window.homeBase = () => ({ city: fam && fam.city ? [fam.city] : [], age: [...new Set(kids().map((k) => (k.due ? 0 : monthsOld(k))).filter((n) => n != null).map(groupFor))] });
   window.homeSheet = (html) => { openSheet(html); return sheet; };
   window.homeLangs = () => (fam && fam.langs) || [];
   window.homeStart = function (a) { api = a; if (kids().length) applyFamily(); };
@@ -676,13 +686,26 @@
     planEvent: (id) => {
       const e = api.state.data.events.find((x) => String(x.id) === id);
       if (inPlan("e:" + id)) unplan((x) => x.ref === "e:" + id); else put(eventItem(e));
+      const again = sheet && sheet.open && sheet.querySelector(`[data-act="planEvent"][data-arg="${CSS.escape(id)}"]`);
+      if (again) again.outerHTML = window.homePlus(e);
       api.render();
     },
+    event: (id) => openSheet(api.eventPage(id)),
+    place: (id) => openSheet(api.placePage(id)),
+    save: (id) => {
+      const open = sheet && sheet.open && sheet.querySelector('[data-act="save"]');
+      api.savePlace(id); api.render(); if (open) openSheet(api.placePage(id));
+    },
+    planPlace: (id) => {
+      const p = api.state.data.places.find((x) => String(x.id) === id);
+      ui.form = { text: p.name.slice(0, 60), date: planDay(), slot: "am", time: "", who: "all", daily: false, extra: { ref: "p:" + id, note: p.address || p.district || "" } }; ownSheet();
+    },
     planItem: (id) => {
-      const { esc, safeUrl } = api, x = planner.own.find((y) => y.id === id);
+      const { esc, safeUrl } = api, x = planner.own.find((y) => y.id === id), [kind, ref] = [String(x.ref || "")[0], String(x.ref || "").slice(2)];
+      const source = kind === "e" ? api.state.data.events.some((y) => String(y.id) === ref) && "event" : kind === "p" ? api.state.data.places.some((y) => String(y.id) === ref) && "place" : "";
       openSheet(`<h2>${esc(x.text)}</h2>${x.note ? `<p>${esc(x.note)}</p>` : ""}
         ${x.time ? `<p class="h-care">${esc(upper(x.daily ? "каждый день" : dayName(x.date || isoDay(), true)))}, ${esc(x.time)}</p>` : `<span class="p-label">Когда</span><div class="p-chips">${Object.entries(SLOTS).map(([k, v]) => `<button data-act="move" data-arg="${esc(id)}:${k}" aria-pressed="${slotOf(x) === k}">${v[0]}</button>`).join("")}</div>`}
-        ${safeUrl(x.url) ? `<a class="h-btn wide" href="${esc(x.url)}" data-ext="1">Подробнее</a>` : ""}<button class="p-back" data-act="drop" data-arg="${esc(id)}">Убрать из плана</button>`);
+        ${source ? `<button class="h-btn wide" data-act="${source}" data-arg="${esc(ref)}">Подробнее</button>` : safeUrl(x.url) ? `<a class="h-btn wide" href="${esc(x.url)}" data-ext="1">Подробнее</a>` : ""}<button class="p-back" data-act="drop" data-arg="${esc(id)}">Убрать из плана</button>`);
     },
     move: (a) => { const [id, slot] = a.split(":"); planner.own.find((x) => x.id === id).slot = slot; savePlan(); api.render(); ACT.planItem(id); },
     drop: (id) => { unplan((x) => x.id === id); sheet.close(); api.render(); },
@@ -709,9 +732,9 @@
     daily: () => { readOwn(); ui.form.daily = !ui.form.daily; ownSheet(); },
     addOwn: () => {
       readOwn();
-      const { text, slot, time, who, daily, date } = ui.form;
+      const { text, slot, time, who, daily, date, extra } = ui.form;
       if (!text.trim()) { document.getElementById("p-text").focus(); return; }
-      sheet.close(); put({ text: text.trim(), slot, time, who, daily, date: date < isoDay() ? isoDay() : date }); api.render();
+      sheet.close(); put({ ...extra, text: text.trim(), slot, time, who, daily, date: date < isoDay() ? isoDay() : date }); api.render();
     },
     setBack: () => { ui.step--; drawSetup(); },
     setSkip: () => { if (!fam) { fam = { kids: [], active: "", city: "", langs: [] }; save("mt_family", fam); } endSetup(); api.render(); },

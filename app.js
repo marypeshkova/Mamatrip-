@@ -13,7 +13,6 @@
   const AGE_GROUPS = { "0-1": [0, 1], "1-3": [1, 3], "3-6": [3, 6], "7-12": [7, 12] };
   const GOODS = "Рекомендации"; // две темы про покупки показываем вместе, внутри выбор по типу
   const TOPICS = ["Жду малыша", "Что волнует", "Одежда по погоде", "Развитие", "Игры и занятия", "На прогулке", GOODS];
-  const SUBS = { tips: "Советы", specialists: "Специалисты и няни" };
   const NANNY = "Няня";
   // Группы и теги раздела. Специальность из таблицы, которой здесь нет, сама встанет в «Для ребёнка».
   const GROUPS = {
@@ -26,7 +25,6 @@
 
   const state = {
     tab: "home",
-    sub: "tips",
     when: "all",
     topic: "",
     good: "",
@@ -36,6 +34,8 @@
     cheap: false,
     placeType: "",
     room: false,
+    saved: new Set(JSON.parse(localStorage.getItem("mt_saved") || "[]")), // места, которые мама сохранила
+    limit: 20,     // сколько мест показано в списке
     kinds: new Set(),
     group: "",
     data: null,
@@ -58,10 +58,9 @@
     if (!u) return "";
     return `<a class="btn ${cls || ""}" href="${esc(u)}" data-ext="1">${esc(text)}</a>`;
   }
-  function mapLink(item) {
-    if (item.lat && item.lon) return link(`https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lon}`, "На карте");
-    if (item.address) return link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address)}`, "На карте");
-    return "";
+  function mapLink(item, cls) {
+    const q = item.lat && item.lon ? `${item.lat},${item.lon}` : item.address ? encodeURIComponent(item.address) : "";
+    return q ? link(`https://www.google.com/maps/search/?api=1&query=${q}`, "Маршрут", cls) : "";
   }
 
   // ---------- filters ----------
@@ -118,7 +117,7 @@
 
   // ---------- views ----------
   // «Куда сходить»: события и постоянные места в одной вкладке, выбор по дню.
-  const WHEN = { all: "Всё", today: "Сегодня", tomorrow: "Завтра", weekend: "Выходные", places: "Места" };
+  const WHEN = { all: "Все", today: "Сегодня", tomorrow: "Завтра", weekend: "Выходные" };
   const DAY = 864e5;
   function whenDays() {
     const now = Date.now(), at = (n) => dayKey(now + n * DAY);
@@ -135,6 +134,7 @@
   // Вид места: в таблице он может быть записан по-фински или в единственном числе.
   const PLACE_TYPES = [["Торговые центры", /торгов/i], ["Игровые", /игров/i], ["Библиотеки", /библиот|kirjasto/i], ["Музеи", /музе|museo/i], ["Площадки", /площадк|leikkipuisto/i], ["Бассейны", /бассейн|uimahalli/i], ["Культурные центры", /культур/i]];
   const placeType = (p) => (PLACE_TYPES.find((x) => x[1].test(p.type || "")) || ["Другое"])[0];
+  const SAVED = "Сохранённые";
   const hasRoom = (p) => /^да/i.test(p.room || "");
   function roomTag(p) {
     if (hasRoom(p)) return `<span class="tag good">комната матери и ребёнка${p.room.length > 3 ? ": " + esc(p.room.replace(/^да[\s,:]*/i, "")) : ""}</span>`;
@@ -187,11 +187,12 @@
   function weekendCard(m) {
     const x = m.x, inner = `${window.homeCover(x, `${m.title} ${x.type || ""}`, `<b class="out-kind">${m.place ? esc(x.type || "Место") : m.going ? "Идёт сейчас" : "Событие"}</b>`, "h-cover")}
       <h3>${esc(m.title)}</h3><p>${[m.line, x.free ? "бесплатно" : ""].filter(Boolean).map(esc).join(" · ")}</p>`;
-    return `<div class="h-event">${safeUrl(x.url) ? `<a href="${esc(x.url)}" data-ext="1">${inner}</a>` : `<div>${inner}</div>`}${m.place ? "" : window.homePlus(x)}</div>`;
+    return `<div class="h-event"><button class="open" data-act="${m.place ? "place" : "event"}" data-arg="${esc(x.id)}">${inner}</button>${m.place ? "" : window.homePlus(x)}</div>`;
   }
 
   // В праздники площадки закрыты, а в городской базе повторы стоят и на эти дни, поэтому их пропускаем.
   // «Каждую неделю рядом»: занятия на площадках, в семейных домах и библиотеках.
+  const farText = (n) => (n < 1 ? `${Math.max(100, Math.round(n * 10) * 100)} м` : `${n.toFixed(1).replace(".", ",")} км`);
   const km = (x) => (state.me && x.lat ? Math.hypot((x.lat - state.me[0]) * 111, (x.lon - state.me[1]) * 55) : null);
   function weeklyList(events, days) {
     const list = fold(events.filter((e) => e.weekly && dayKey(e.start) >= dayKey(Date.now()) && !HOLIDAYS.some((h) => h[0] === dayKey(e.start).slice(5) && h[0] !== "12-31") && (!days || days.includes(dayKey(e.start)))));
@@ -202,8 +203,8 @@
     const dd = [...new Set(e.dates.map(shortDay))], far = km(e);
     const next = new Date(e.start).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz });
     const when = e.dates.length > 1 ? `${dd.length === 1 ? ON_DAY[dd[0]] : dd.join(", ")}, ${fmtTime(e.start)}, с ${next}` : `${dd[0]}, ${next}, ${fmtTime(e.start)}`;
-    const text = `<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${[e.place, far == null ? e.district : `${far < 1 ? Math.max(100, Math.round(far * 10) * 100) + " м" : far.toFixed(1).replace(".", ",") + " км"}`, ageLine(e)].filter(Boolean).map(esc).join(" · ")}</small>`;
-    return `<div class="week-row">${safeUrl(e.url) ? `<a href="${esc(e.url)}" data-ext="1">${text}</a>` : `<div>${text}</div>`}${window.homePlus(e)}</div>`;
+    const text = `<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${[e.place, far == null ? e.district : farText(far), ageLine(e)].filter(Boolean).map(esc).join(" · ")}</small>`;
+    return `<div class="week-row"><button class="open" data-act="event" data-arg="${esc(e.id)}">${text}</button>${window.homePlus(e)}</div>`;
   }
   function weeklyBlock(list, title, limit) {
     if (!list.length) return "";
@@ -218,10 +219,9 @@
     const time = ongoing ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}`
       : fmtTime(e.start) + (e.end && dayKey(e.end) === dayKey(e.start) ? "–" + fmtTime(e.end) : "");
     return `<article class="card event">
-        <div class="event-top"><div><h3>${esc(e.title)}</h3>
+        <button class="open" data-act="event" data-arg="${esc(e.id)}"><div class="event-top"><div><h3>${esc(e.title)}</h3>
         <div class="meta">${[time, e.dates && e.dates.length > 1 ? times(e.dates.length - 1) : "", e.place, e.district].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(e, e.title, "", "event-pic")}</div>
-        ${e.description ? `<p>${esc(e.description)}</p>` : ""}
-        ${e.translated && e.original ? `<div class="meta">По-фински: ${esc(e.original)}</div>` : ""}
+        ${e.description ? `<p class="lead">${esc(e.description)}</p>` : ""}</button>
         <div class="tags">
           ${e.translated === false ? '<span class="tag unknown">без перевода</span>' : ""}
           ${priceTag(e)}
@@ -229,15 +229,14 @@
           ${(e.langs || []).length ? `<span class="tag">язык: ${esc(langList(e.langs))}</span>` : ""}
           ${e.where === "outdoor" ? '<span class="tag">на улице</span>' : e.where === "indoor" ? '<span class="tag">в помещении</span>' : ""}
         </div>
-        <div class="actions">${link(e.url, "Подробнее")}${mapLink(e)}${window.homePlus(e)}</div>
-        ${e.img && (e.photo || "").length > 2 ? `<div class="meta photo-by">Фото: ${esc(e.photo)}</div>` : ""}
+        <div class="actions"><button class="btn" data-act="event" data-arg="${esc(e.id)}">Подробнее</button>${window.homePlus(e)}</div>
       </article>`;
   }
   function placeCard(p) {
     return `<article class="card">
-        <div class="event-top"><div><h3>${esc(p.name)}</h3>
-        <div class="meta">${[p.type, p.district, p.hours].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(p, p.type, "", "event-pic")}</div>
-        ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}
+        <button class="open" data-act="place" data-arg="${esc(p.id)}"><div class="event-top"><div><h3>${esc(p.name)}</h3>
+        <div class="meta">${[km(p) == null ? "" : farText(km(p)), p.type, p.district, p.hours].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(p, p.type, "", "event-pic")}</div>
+        ${p.notes ? `<p class="lead">${esc(p.notes)}</p>` : ""}</button>
         <div class="tags">
           ${priceTag(p)}
           ${p.play ? `<span class="tag good">игровая: ${esc(p.play)}</span>` : ""}
@@ -245,8 +244,36 @@
           ${(p.amenities || []).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}
           ${(p.langs || []).length ? `<span class="tag">персонал: ${esc(langList(p.langs))}</span>` : ""}
         </div>
-        <div class="actions">${link(p.url, "Сайт")}${mapLink(p)}</div>
+        <div class="actions"><button class="btn" data-act="place" data-arg="${esc(p.id)}">Подробнее</button>${saveButton(p)}</div>
       </article>`;
+  }
+  const saveButton = (p) => { const on = state.saved.has(String(p.id)); return `<button class="btn save" data-act="save" data-arg="${esc(p.id)}" aria-pressed="${on}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.500L6 20V5a1 1 0 0 1 1-1z"/></svg>${on ? "Сохранено" : "Сохранить"}</button>`; };
+
+  // Страница события и места: всё, что нужно для решения, внутри приложения. Чужой сайт только по отдельной кнопке.
+  const factRow = (name, html) => (html ? `<div><dt>${name}</dt><dd>${html}</dd></div>` : "");
+  const priceText = (x) => (x.free ? "Бесплатно" : x.price && !safeUrl(x.price) ? esc(x.price) : "Не указана, проверьте на сайте");
+  const roof = { outdoor: "На улице", indoor: "В помещении", both: "На улице и в помещении" };
+  const photoBy = (x) => (x.img && (x.photo || "").length > 2 ? `<p class="h-care">Фото: ${esc(x.photo)}</p>` : "");
+  function eventPage(id) {
+    const e = state.data.events.find((x) => String(x.id) === id); if (!e) return "";
+    const day = (d) => new Date(d).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", timeZone: tz }), today = dayKey(Date.now());
+    const going = dayKey(e.start) < today, oneDay = !e.end || dayKey(e.end) === dayKey(e.start);
+    const when = going ? `до ${day(e.end)}` : `${day(e.start)}, ${fmtTime(e.start)}${e.end && oneDay ? "–" + fmtTime(e.end) : ""}${oneDay ? "" : `, до ${day(e.end)}`}`;
+    const more = e.series ? [...new Set(state.data.events.filter((x) => x.series === e.series && x.start > e.start).map((x) => new Date(x.start).toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: tz })))].slice(0, 5) : [];
+    return `<div class="p-page x-page">${window.homeCover(e, e.title, "", "x-cover")}<h2>${esc(e.title)}</h2>
+      ${e.translated && e.original ? `<p class="h-care">На сайте: ${esc(e.original)}</p>` : e.translated === false ? `<p class="h-care">Название и описание пока без перевода</p>` : ""}
+      ${e.description ? `<p>${esc(e.description)}</p>` : ""}
+      <dl>${factRow("Когда", esc(when[0].toUpperCase() + when.slice(1)))}${factRow("Ещё даты", more.map(esc).join(", "))}${factRow("Где", [e.place, e.address, e.district].filter((x, i, a) => x && a.indexOf(x) === i).map(esc).join(", "))}
+        ${factRow("Цена", priceText(e))}${factRow("Возраст", esc(ageLine(e)))}${factRow("Язык", esc(langList(e.langs)))}${factRow("Условия", roof[e.where])}</dl>
+      ${photoBy(e)}<div class="p-book">${going ? "" : window.homePlus(e)}${mapLink(e, "h-btn soft")}${link(e.url, "Сайт", "h-btn soft")}</div></div>`;
+  }
+  function placePage(id) {
+    const p = (state.data.places || []).find((x) => String(x.id) === id); if (!p) return "";
+    return `<div class="p-page x-page">${window.homeCover(p, p.type, "", "x-cover")}<h2>${esc(p.name)}</h2>
+      ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}
+      <dl>${factRow("Что это", esc(p.type || ""))}${factRow("Часы", esc(p.hours || "Смотрите на сайте"))}${factRow("Где", [p.address, p.district].filter(Boolean).map(esc).join(", "))}${factRow("Цена", priceText(p))}
+        ${factRow("Игровая", esc(p.play || ""))}${factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow("Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
+      ${photoBy(p)}<div class="x-save">${saveButton(p)}</div><div class="p-book"><button class="h-btn" data-act="planPlace" data-arg="${esc(p.id)}">Добавить в план</button>${mapLink(p, "h-btn soft")}${link(p.url, "Сайт", "h-btn soft")}</div></div>`;
   }
 
   function outLists() {
@@ -254,8 +281,9 @@
     const byPrice = (a, b) => (cost(a) ?? 1e4) - (cost(b) ?? 1e4), useful = (p) => Number(hasRoom(p)) + Number(Boolean(p.play));
     const inPlaces = state.when === "places";
     const places = state.when === "events" ? [] : (state.data.places || []).filter(fits)
-      .filter((p) => !inPlaces || ((!state.placeType || placeType(p) === state.placeType) && (!state.room || hasRoom(p))))
-      .sort((a, b) => (state.cheap ? byPrice(a, b) : 0) || useful(b) - useful(a) || String(a.name).localeCompare(String(b.name), "ru"));
+      .filter((p) => !inPlaces || (!state.placeType || (state.placeType === SAVED ? state.saved.has(String(p.id)) : placeType(p) === state.placeType)))
+      .filter((p) => !state.room || hasRoom(p))
+      .sort((a, b) => (state.cheap ? byPrice(a, b) : 0) || (state.me ? (km(a) ?? 1e4) - (km(b) ?? 1e4) : 0) || useful(b) - useful(a) || String(a.name).localeCompare(String(b.name), "ru"));
     if (state.when === "places") return { places, dated: [], ongoing: [], weekly: [], every: [], days: null, now };
     let list = (state.data.events || []).filter((e) => new Date(e.end || e.start).getTime() >= now).filter(fits)
       .sort((a, b) => (state.cheap ? dayKey(a.start).localeCompare(dayKey(b.start)) || byPrice(a, b) : 0) || new Date(a.start) - new Date(b.start));
@@ -271,10 +299,10 @@
   function mapCard(x) {
     const when = !x.event ? "" : dayKey(x.start) < dayKey(Date.now()) ? "идёт несколько дней" : `${new Date(x.start).toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: tz })}, ${fmtTime(x.start)}`;
     return `<article class="map-item">${window.homeCover(x, `${x.title} ${x.type || ""}`, "", "event-pic")}<div><h3>${esc(x.title)}</h3><div class="meta">${[when, x.event ? x.place : x.type, x.free ? "бесплатно" : ""].filter(Boolean).map(esc).join(" · ")}</div>
-      <div class="actions">${x.event ? window.homePlus(x) : ""}${link(x.url, "Сайт")}${mapLink(x).replace("На карте", "Маршрут")}</div></div></article>`;
+      <div class="actions"><button class="btn" data-act="${x.event ? "event" : "place"}" data-arg="${esc(x.id)}">Подробнее</button>${mapLink(x)}</div></div></article>`;
   }
   function drawMap() {
-    const { places, dated, ongoing, weekly } = outLists(), all = [...dated, ...ongoing, ...weekly].map((e) => ({ ...e, event: true })).concat(places.map((p) => ({ ...p, title: p.name })));
+    const { places, dated, ongoing, weekly } = outLists(), all = [...dated, ...ongoing, ...weekly].map((e) => ({ ...e, event: true })).concat(state.when === "places" ? places.map((p) => ({ ...p, title: p.name })) : []);
     const items = all.filter((x) => x.lat && x.lon), id = (x) => String(x.id);
     const card = document.querySelector(".map-card");
     const paint = () => {
@@ -295,16 +323,44 @@
     return h ? `<p class="holiday">Праздники: ${h[1]} часы другие, многое закрыто. Проверьте на сайте перед выходом.</p>` : "";
   }
   const PRICES = [["0", "Бесплатно"], ["10", "до 10 €"], ["20", "до 20 €"]];
+  const EXTRAS = { indoor: "В помещении", outdoor: "На улице", stroller: "С коляской" };
+  // Что выбрано в фильтрах сверх анкеты: видно на экране и снимается одним нажатием.
+  function picks() {
+    const base = window.homeBase(), same = (k) => state.f[k].size === base[k].length && base[k].every((x) => state.f[k].has(x)), out = [];
+    if (state.price !== "") out.push(["price", PRICES.find((x) => x[0] === state.price)[1]]);
+    if (state.tab === "out" && state.room) out.push(["room", "Комната матери и ребёнка"]);
+    if (state.cheap) out.push(["cheap", "Сначала дешевле"]);
+    state.f.extra.forEach((x) => out.push(["extra:" + x, EXTRAS[x]]));
+    if (state.f.district) out.push(["district", state.f.district]);
+    if (!same("city") && state.f.city.size) out.push(["city", "Город: " + [...state.f.city].map((c) => (document.querySelector(`[data-filter="city"] [data-value="${c}"]`) || { textContent: c }).textContent).join(", ")]);
+    if (!same("age") && state.f.age.size) out.push(["age", "Возраст: " + [...state.f.age].map((x) => x.replace("-", "–")).join(", ")]);
+    if (state.f.lang.size) out.push(["lang", "Язык: " + langList([...state.f.lang])]);
+    return out;
+  }
+  function chosen() {
+    const list = picks();
+    return list.length ? `<div class="chosen">${list.map(([k, v]) => `<button data-clear="${esc(k)}" aria-label="Убрать фильтр: ${esc(v)}">${esc(v)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`).join("")}</div>` : "";
+  }
+  function clearPick(key) {
+    const [k, v] = key.split(":");
+    if (k === "price") state.price = ""; else if (k === "room") state.room = false; else if (k === "cheap") state.cheap = false;
+    else if (k === "extra") setFilter("extra", [...state.f.extra].filter((x) => x !== v));
+    else if (k === "district") { state.f.district = ""; document.getElementById("district").value = ""; }
+    else setFilter(k, window.homeBase()[k] || []);
+  }
+  const placesWord = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "место" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? "места" : "мест"}`;
   function renderOut() {
     const { places, days, dated, ongoing, weekly, every, now } = outLists();
+    const spots = state.when === "places";
     const nav = `<div class="out-head"><h1 class="out-title">Куда сходить</h1><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}">Список</button><button data-map="1" aria-pressed="${state.map}">Карта</button></div></div>
-      <div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>
-      ${state.when === "places" ? `<div class="topics">${["", ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>` : ""}
-      <div class="topics pick">${state.when === "places" ? `<button data-room aria-pressed="${state.room}" class="${state.room ? "on" : ""}">Комната матери и ребёнка</button>` : ""}${PRICES.map(([v, l]) => `<button data-price="${v}" aria-pressed="${state.price === v}" class="${state.price === v ? "on" : ""}">${l}</button>`).join("")}
-</div>`;
+      <div class="subnav"><button data-when="all" class="${spots ? "" : "on"}">События</button><button data-when="places" class="${spots ? "on" : ""}">Места</button></div>
+      ${spots ? `<div class="topics">${["", ...(state.saved.size ? [SAVED] : []), ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>`
+        : `<div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>`}${chosen()}`;
     if (state.map) return nav + `<div class="map-slot"><button class="map-near" data-near>Рядом со мной</button><div class="map-card" hidden></div></div>
-      <p class="map-legend"><i class="event"></i>события <i class="place"></i>места</p>`;
-    if (state.when === "places") return nav + holiday() + (places.map(placeCard).join("") || empty("Мест под эти фильтры пока нет.")) + cta("suggestPlace", "Предложить место");
+      <p class="map-legend">${spots ? `<i class="place"></i>места` : `<i class="event"></i>события`}</p>`;
+    if (state.when === "places") return nav + (places.length ? `<div class="near-row"><span>${placesWord(places.length)}</span>${state.me ? "<span>сначала ближайшие</span>" : `<button data-me>${esc(state.meText || "Сначала ближайшие")}</button>`}</div>` : "") + holiday()
+      + (places.slice(0, state.limit).map(placeCard).join("") || empty("Мест под эти фильтры пока нет."))
+      + (places.length > state.limit ? `<button class="show-all" data-more>Показать ещё ${Math.min(20, places.length - state.limit)}</button>` : "") + cta("suggestPlace", "Предложить место");
     if (state.when === "weekly") return nav + (weeklyBlock(weekly, "Каждую неделю рядом", 200) || empty("Занятий под эти фильтры нет.")) + source();
     const short = state.when === "all", sat = weekend();
     const mix = short ? weekendMix(every, places) : [];
@@ -473,13 +529,6 @@
     return html + `<p class="meta tip-note">Советы общие и не заменяют врача. Если что-то беспокоит, обратитесь в вашу neuvola.</p>`;
   }
 
-  function renderMoms() {
-    const nav = `<div class="subnav">${Object.entries(SUBS).map(([k, v]) =>
-      `<button data-sub="${k}" class="${state.sub === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
-    const body = state.sub === "specialists" ? renderPeople() : renderTips();
-    return nav + body;
-  }
-
   function empty(text) { return `<div class="empty">${esc(text)}</div>`; }
   function cfgLink(key, text) { return link((CFG.forms || {})[key], text); }
   function cta(key, text) { const l = cfgLink(key, text); return l ? `<div class="cta">${l}</div>` : ""; }
@@ -494,13 +543,18 @@
   }
   function go(target) {
     const [where, topic] = target.split(":");
-    if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; if (where === "places") state.placeType = topic || ""; openTab("out"); }
-    else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; state.sub = "specialists"; openTab("moms"); }
-    else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; state.sub = "specialists"; openTab("moms"); }
-    else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); state.sub = "specialists"; openTab("moms"); }
-    else if (SUBS[where]) { state.good = ""; state.sub = where; state.topic = topic || ""; openTab("moms"); } else openTab(where);
+    if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; state.limit = 20; if (where === "places") state.placeType = topic || ""; openTab("out"); }
+    else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; openTab("people"); }
+    else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; openTab("people"); }
+    else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
+    else if (where === "tips") { state.good = ""; state.topic = topic || ""; openTab("tips"); } else if (where === "specialists") { state.kinds.clear(); state.group = ""; openTab("people"); } else openTab(where);
   }
-  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  function savePlace(id) {
+    if (!state.saved.delete(id)) state.saved.add(id);
+    if (!state.saved.size && state.placeType === SAVED) state.placeType = "";
+    localStorage.setItem("mt_saved", JSON.stringify([...state.saved]));
+  }
   window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, nannyForm: (CFG.forms || {}).joinNanny, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
   function openTab(tab) {
     state.tab = tab; state.picked = [];
@@ -508,7 +562,7 @@
     window.scrollTo(0, 0); render();
     if (window.plausible) window.plausible("tab", { props: { tab } });
   }
-  const VIEWS = { home: () => window.renderHome(), out: renderOut, moms: renderMoms };
+  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `<h1 class="out-title">Советы</h1>${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
@@ -520,17 +574,18 @@
     if (state.tab === "out" && state.map) drawMap();
     drawFilters();
     view.querySelectorAll(".h-scroll").forEach((x, i) => { if (strips[i]) x.scrollLeft = strips[i]; });
-    const n = state.f.city.size + state.f.age.size + state.f.lang.size + state.f.extra.size + (state.f.district ? 1 : 0) + (state.f.interpreter ? 1 : 0) + (state.price !== "" ? 1 : 0);
+    const n = picks().length + (state.f.interpreter ? 1 : 0); // город и возраст из анкеты не считаем: их мама не выбирала в фильтрах
     const badge = document.getElementById("filterCount");
     badge.hidden = !n; badge.textContent = n;
   }
 
   // Фильтры в шторке. Показываем только те, что работают в открытом разделе, и сразу считаем результат.
   function drawFilters() {
-    const place = state.tab === "out" ? "out" : state.sub === "specialists" ? "people" : "tips";
+    const place = state.tab === "people" ? "people" : state.tab === "tips" ? "tips" : "out";
     document.querySelectorAll("#filters [data-for]").forEach((x) => { x.hidden = !x.dataset.for.split(" ").includes(place); });
     document.querySelectorAll("#filters [data-price]").forEach((x) => x.classList.toggle("on", x.dataset.price === state.price));
     document.querySelectorAll("#filters [data-cheap]").forEach((x) => x.classList.toggle("on", (x.dataset.cheap === "1") === state.cheap));
+    document.querySelector("#filters [data-room]").classList.toggle("on", state.room);
     let n;
     if (place === "out") { const o = outLists(); n = o.dated.length + o.ongoing.length + o.weekly.length + o.places.length; }
     else n = place === "people" ? (state.group === "Няни" ? agencies().length : 0) + peopleHere().filter((s) => (!state.group || kindsOf(s).some((k) => groupOf(k) === state.group)) && (!state.kinds.size || kindsOf(s).some((k) => state.kinds.has(k)))).length : tipList().filter((x) => !state.topic || x.topic === state.topic).length;
@@ -556,8 +611,9 @@
   document.getElementById("closeFilters").addEventListener("click", () => filters.close());
   filters.addEventListener("click", (e) => { if (e.target === filters) filters.close(); });
   filters.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-price], [data-cheap]"); if (!b) return;
-    if (b.dataset.cheap) state.cheap = b.dataset.cheap === "1"; else state.price = state.price === b.dataset.price ? "" : b.dataset.price;
+    const b = e.target.closest("[data-price], [data-cheap], [data-room]"); if (!b) return;
+    if (b.dataset.room != null) state.room = !state.room;
+    else if (b.dataset.cheap) state.cheap = b.dataset.cheap === "1"; else state.price = state.price === b.dataset.price ? "" : b.dataset.price;
     render();
   });
   document.getElementById("resetFilters").addEventListener("click", () => {
@@ -570,14 +626,11 @@
     const when = ev.target.closest("button[data-when]");
     const kindOfMap = ev.target.closest("button[data-map]");
     if (kindOfMap) { state.map = kindOfMap.dataset.map === "1"; state.picked = []; render(); return; }
-    const pick = ev.target.closest("button[data-price], button[data-room], button[data-place]");
-    if (pick) {
-      state.picked = [];
-      if (pick.dataset.price) state.price = state.price === pick.dataset.price ? "" : pick.dataset.price;
-      else if (pick.dataset.place != null) state.placeType = pick.dataset.place;
-      else state.room = !state.room;
-      render(); return;
-    }
+    const pick = ev.target.closest("button[data-place]");
+    if (pick) { state.picked = []; state.placeType = pick.dataset.place; state.limit = 20; render(); return; }
+    const clear = ev.target.closest("button[data-clear]");
+    if (clear) { state.picked = []; clearPick(clear.dataset.clear); render(); return; }
+    if (ev.target.closest("button[data-more]")) { state.limit += 20; render(); return; }
     const near = ev.target.closest("button[data-near]");
     if (near) { window.mapNear((text) => { const b = document.querySelector("[data-near]"); if (b) b.textContent = text || "Рядом со мной"; }); return; }
     if (ev.target.closest("button[data-me]")) {
@@ -587,7 +640,7 @@
     }
     const good = ev.target.closest("button[data-good]");
     if (good) { state.good = good.dataset.good; render(); return; }
-    if (when) { state.picked = []; state.when = when.dataset.when; window.scrollTo(0, 0); render(); return; }
+    if (when) { state.picked = []; state.when = when.dataset.when; state.limit = 20; window.scrollTo(0, 0); render(); return; }
     const kind = ev.target.closest("button[data-kind]");
     if (kind) {
       const k = kind.dataset.kind;
@@ -596,8 +649,6 @@
     }
     const group = ev.target.closest("button[data-group]");
     if (group) { state.group = group.dataset.group; state.kinds.clear(); render(); return; }
-    const sub = ev.target.closest("button[data-sub]");
-    if (sub) { state.sub = sub.dataset.sub; render(); return; }
     const top = ev.target.closest("button[data-topic]");
     if (top) { state.topic = top.dataset.topic; state.good = ""; render(); }
   });
@@ -609,11 +660,11 @@
 
   // Открыть нужную вкладку по ссылке: ...?tab=nannies или t.me/mama_trip_bot?startapp=nannies
   const startTab = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tab");
-  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["moms", "specialists"], nannies: ["moms", "specialists"], tips: ["moms", "tips"], join: ["moms", "specialists"], joinnanny: ["moms", "specialists"] };
+  const MAP = { events: ["out", "all"], places: ["out", "places"], specialists: ["people"], nannies: ["people"], moms: ["tips"], join: ["people"], joinnanny: ["people"] };
   if (startTab === "join" || startTab === "joinnanny") setTimeout(() => window.joinOpen(startTab === "joinnanny"));
   if (startTab === "nannies") state.group = "Няни";
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
-    if (MAP[startTab]) { state.tab = MAP[startTab][0]; state[state.tab === "out" ? "when" : "sub"] = MAP[startTab][1]; } else state.tab = startTab;
+    if (MAP[startTab]) { state.tab = MAP[startTab][0]; if (MAP[startTab][1]) state.when = MAP[startTab][1]; } else state.tab = startTab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));
   }
 

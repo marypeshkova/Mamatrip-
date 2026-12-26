@@ -506,3 +506,31 @@ a.h-btn { text-decoration: none; }
 .p-warn { border-radius: 20px; background: var(--lilac); padding: 13px 16px; font-size: 15px; line-height: 1.4; }
 .p-self { margin: 0 0 10px; }
 #view > .h-scroll { margin: 0 -12px; padding: 0 12px; }
+
+/* ---------- страница события и места, сохранённое, выбранные фильтры ---------- */
+.open { display: block; width: 100%; border: 0; background: none; padding: 0; color: inherit; text-align: left; }
+.h-event > .open { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 6px 12px; }
+.week-row > .open { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.card .open .lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 0; }
+.btn .i { width: 20px; height: 20px; margin: 0 4px 0 -5px; }
+.btn.save[aria-pressed="true"] { background: var(--lime); }
+.btn.save[aria-pressed="true"] .i { fill: currentColor; }
+.x-cover { position: relative; overflow: hidden; height: 190px; border-radius: 26px; display: grid; place-items: center; }
+.x-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.x-cover .motif { height: 84px; }
+.x-page h2 { padding-right: 0; margin: 2px 0 0; }
+.x-page p { margin: 0; }
+.x-page .p-book > * { flex: 1; justify-content: center; min-height: 52px; padding: 0 10px; font-size: 16px; white-space: nowrap; }
+.x-page .p-book > :first-child { flex: 1.500; }
+.sheet:has(.x-page) .sheet-x { z-index: 2; background: #fff; }
+.chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chosen button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; border: 0; border-radius: 999px; background: var(--lime); color: var(--ink); padding: 0 10px 0 16px; font-size: 14px; }
+.chosen .i { width: 20px; height: 20px; }
+.near-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0 4px 8px; font-size: 15px; color: var(--hint); }
+.near-row button { min-height: 44px; border: 0; background: none; padding: 0; color: var(--violet); font-weight: 500; }
+.chips button, .topics button, .view-switch button { min-height: 44px; }
+.chips + .chips { margin-top: 8px; }
+.h-ideas .pl-idea + .pl-idea { margin-top: 6px; }
+.h-ideas .h-add { width: 46px; padding: 0; justify-content: center; }
+.h-ideas .h-add .i { margin: 0; }
+.tabs button { min-width: 0; font-size: 11.500px; }
