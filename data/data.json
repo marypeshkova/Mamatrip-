@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T21:43+00:00",
+ "updated": "2026-12-27T05:35+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -128,54 +128,6 @@
    "langs": [],
    "where": "",
    "url": "https://hurjaruuth.fi/en/program/winter-circus-colour/",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrhuitzhu",
-   "title": "Christmas Holiday at Museum Leikki",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Spend the Christmas holidays at Leikki – the Museum of Play! Enjoy workshops, play, games and a 90s party for the whole family on New Year’s Eve!",
-   "start": "2026-12-26T08:00:00Z",
-   "end": "2026-12-26T15:00:00Z",
-   "place": "Leikki - the Museum of Play",
-   "address": "Ahertajantie 3",
-   "district": "Espoo",
-   "lat": 60.178833,
-   "lon": 24.796572,
-   "free": false,
-   "price": "15 €",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "https://museoleikki.fi/en/christmas-holiday-at-museum-leikki/",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agqepwb4zi",
-   "title": "Sleigh ride on Stephen's Day",
-   "city": [],
-   "description": "Boxing Day is a holiday dedicated to horses, and in the old Christmas tradition this meant a cheery sleigh ride to enliven things after a peaceful Christmas",
-   "start": "2026-12-26T10:00:00Z",
-   "end": "2026-12-26T14:00:00Z",
-   "place": "Seurasaari Island",
-   "address": "",
-   "district": "Meilahti",
-   "lat": 60.181576,
-   "lon": 24.88441,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "https://www.seurasaarisaatio.fi/wp/en/tapahtumat",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -2507,30 +2459,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agqgcmyw2q",
    "title": "Let's Play! ",
    "city": [
@@ -2622,6 +2550,30 @@
    "district": "Laajasalo",
    "lat": 60.171467,
    "lon": 25.039518,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
    "free": true,
    "price": "",
    "ageMin": null,
