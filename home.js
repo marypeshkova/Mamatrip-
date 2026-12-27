@@ -341,12 +341,12 @@
   function tiles() {
     const born = weekOf(kid()) == null;
     const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
-      ["baby-carriage", "Няни", "nannies"]];
+      ["bank", "Музеи", "places:Музеи"]];
     if (!born) list.splice(0, 1, ["flower-lotus", "Роды", "birth"]);
     return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${painted(i)}</i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
-    const list = V2 ? stories().slice(1) : stories();
+    const list = stories();
     if (!list.length) return "";
     return `<section class="h-stories" aria-label="Советы"><div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
       ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div></section>`;
@@ -556,32 +556,8 @@
       ${list.length ? `<div class="h-scroll">${list.map((p) => `<button class="h-person" data-act="person" data-arg="${esc(p.id)}">${api.personFace(p)}<b>${esc(p.specialty)}</b><small>${esc(p.name)}</small><em>${esc(api.personPrice(p))}</em></button>`).join("")}</div>` : ""}</section>`;
   }
 
-  // ---------- второй вид главной: плитки вместо шапки с погодой ----------
-  // Включается атрибутом data-look="2" у <html> и файлами look2.css и solid.js. Пока это проба для сравнения.
-  const V2 = document.documentElement.dataset.look === "2";
-  const solid = (name) => `<svg class="solid" viewBox="0 0 256 256" aria-hidden="true">${window.SOLID[name]}</svg>`;
-  function bento() {
-    const { esc, state } = api, k = kid(), wk = weekOf(k), W = weather(), w = WEATHER[W.band], left = wk == null ? 0 : daysLeft(k), soon = wk != null && (left < 0 || wk >= 39);
-    const who = !k ? `<button class="h-me" data-act="setup"><span class="h-ava">+</span><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button>`
-      : `<div class="h-family"><button class="h-me" data-act="setup" aria-label="Изменить данные: ${esc(kidName(k))}">${ava(k)}<span><b>${esc(k.due && !k.name ? "Ждём малыша" : kidName(k))}</b>${kidAge(k)}</span></button>
-        ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}
-        <button class="h-other add" data-act="addKid" aria-label="Добавить ребёнка">${icon("plus")}</button></div>`;
-    const temp = W.known ? deg(W.now.t) : w.label, line = wk == null ? (W.known && W.same > STEADY ? "Одеваемся как вчера" : "Как одеться сегодня") : soon ? "Встреча уже скоро" : `Ещё ${left > 13 ? plural(Math.floor(left / 7), "неделя", "недели", "недель") : plural(left, "день", "дня", "дней")}`;
-    const main = `<div class="b-main"><button data-act="${wk == null && dressTip() ? "dress" : wk == null ? "locate" : "setup"}"><b>${temp}</b><span>${esc(line)}</span>${painted(wk == null ? "hoodie" : "flower-lotus")}</button>
-      ${soon ? `<button class="h-pin" data-act="born">Малыш родился</button>` : `<button class="h-pin" data-act="locate" aria-label="Погода: ${esc(W.place)}. Определить по геопозиции">${icon("pin")}<span aria-live="polite">${esc(ui.geoText || W.place || "Где вы?")}</span></button>`}</div>`;
-    const list = [wk == null ? ["pinwheel", "Игровые", "places:Игровые", "green"] : ["flower-lotus", "Роды", "birth", "red"], ["books", "Библиотеки", "places:Библиотеки", "blue"], ["handbag-simple", "Торговые центры", "places:Торговые центры", ""], ["baby-carriage", "Няни", "nannies", "red"]];
-    return `<section class="b-top">${who}<div class="b-grid">${main}${list.map(([i, name, go, c]) => `<button class="b-tile" data-go="${go}"><i class="${c}">${solid(i)}</i><span>${name}</span></button>`).join("")}</div>
-      <div class="b-bar"><button data-go="events:today">${solid("calendar-dots")}Сегодня</button><button data-go="events:map">${solid("map-pin")}На карте</button><button data-act="own">${solid("plus-circle")}В план</button></div></section>`;
-  }
-  // Главная тема дня: одна цветная карточка с рисунком.
-  function banner() {
-    const x = stories()[0];
-    return x ? `<button class="b-banner" data-act="story" data-arg="${x.id}"><span><b>${api.esc(x.slides[0].title)}</b><small>${api.esc(x.slides[0].over)}</small><em>Что делать</em></span>${painted(x.svg)}</button>` : "";
-  }
-
   window.renderHome = function () {
     if (!fam && ui.step < 0) startSetup();
-    if (V2) return `<div class="home">${bento()}<div class="h-body">${banner()}${weekOf(kid()) != null ? datesBlock() + experts() + events() : events()}${storyRow()}${plan()}${buyBlock()}${weekOf(kid()) == null ? experts() : ""}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
     return `<div class="home">${hero()}<div class="h-body">${weekOf(kid()) != null ? storyRow() + datesBlock() + tiles() + experts() + events() + plan() + buyBlock() : events() + storyRow() + tiles() + plan() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
 

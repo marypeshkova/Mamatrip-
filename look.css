@@ -132,3 +132,10 @@ body { min-height: 100vh; }
 .h-body .h-pic.obj, .h-body .h-shot.obj, .h-body .h-cover.obj { background: linear-gradient(160deg, #dbe6ef, #f3e6df); }
 @media (max-width: 350px) { .h-tiles i { width: 60px; height: 60px; border-radius: 21px; } }
 .st .st-art { width: min(64vw, 38vh); height: min(80vw, 46vh); border-radius: 36px; }
+
+/* Нижняя панель: сплошные иконки (Phosphor, MIT), выбранная вкладка в синем с рисунка */
+.tabs { background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 1px #d9dfe6, 0 12px 32px rgba(39, 66, 95, .16); }
+.tabs button { color: var(--ink); }
+.tabs button.active { background: #dce8f2; color: #28587f; font-weight: 600; }
+.tabs .ico, .tabs button.active .ico { fill: currentColor; stroke: none; }
+@media (max-width: 350px) { .h-tiles button { font-size: 11.5px; letter-spacing: -.02em; } }
