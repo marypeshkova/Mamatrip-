@@ -232,10 +232,11 @@
         <div class="actions"><button class="btn" data-act="event" data-arg="${esc(e.id)}">Подробнее</button>${window.homePlus(e)}</div>
       </article>`;
   }
+  const street = (p) => String(p.address || "").replace(/,\s*(Helsinki|Espoo|Hämeenlinna)$/, "");
   function placeCard(p) {
-    return `<article class="card">
+    return `<article class="card place">${flag(p)}
         <button class="open" data-act="place" data-arg="${esc(p.id)}"><div class="event-top"><div><h3>${esc(p.name)}</h3>
-        <div class="meta">${[km(p) == null ? "" : farText(km(p)), p.type, p.district, p.hours].filter(Boolean).map(esc).join(" · ")}</div></div>${window.homeCover(p, p.type, "", "event-pic")}</div>
+        <div class="meta">${[km(p) == null ? "" : farText(km(p)), p.type, street(p), p.district].filter(Boolean).map(esc).join(" · ")}${p.hours ? `<br>${esc(p.hours)}` : ""}</div></div>${p.img ? window.homeCover(p, p.type, "", "event-pic") : ""}</div>
         ${p.notes ? `<p class="lead">${esc(p.notes)}</p>` : ""}</button>
         <div class="tags">
           ${priceTag(p)}
@@ -244,10 +245,12 @@
           ${(p.amenities || []).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}
           ${(p.langs || []).length ? `<span class="tag">персонал: ${esc(langList(p.langs))}</span>` : ""}
         </div>
-        <div class="actions"><button class="btn" data-act="place" data-arg="${esc(p.id)}">Подробнее</button>${saveButton(p)}</div>
+        <div class="actions"><button class="btn" data-act="place" data-arg="${esc(p.id)}">Подробнее</button>${mapLink(p)}</div>
       </article>`;
   }
-  const saveButton = (p) => { const on = state.saved.has(String(p.id)); return `<button class="btn save" data-act="save" data-arg="${esc(p.id)}" aria-pressed="${on}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.500L6 20V5a1 1 0 0 1 1-1z"/></svg>${on ? "Сохранено" : "Сохранить"}</button>`; };
+  const FLAG = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.500L6 20V5a1 1 0 0 1 1-1z"/></svg>`;
+  const flag = (p) => { const on = state.saved.has(String(p.id)); return `<button class="flag" data-act="save" data-arg="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? "Убрать из сохранённых" : "Сохранить"}: ${esc(p.name)}">${FLAG}</button>`; };
+  const saveButton = (p) => { const on = state.saved.has(String(p.id)); return `<button class="btn save" data-act="save" data-arg="${esc(p.id)}" aria-pressed="${on}">${FLAG}${on ? "Сохранено" : "Сохранить"}</button>`; };
 
   // Страница события и места: всё, что нужно для решения, внутри приложения. Чужой сайт только по отдельной кнопке.
   const factRow = (name, html) => (html ? `<div><dt>${name}</dt><dd>${html}</dd></div>` : "");
@@ -269,7 +272,7 @@
   }
   function placePage(id) {
     const p = (state.data.places || []).find((x) => String(x.id) === id); if (!p) return "";
-    return `<div class="p-page x-page">${window.homeCover(p, p.type, "", "x-cover")}<h2>${esc(p.name)}</h2>
+    return `<div class="p-page x-page">${p.img ? window.homeCover(p, p.type, "", "x-cover") : ""}<h2>${esc(p.name)}</h2>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}
       <dl>${factRow("Что это", esc(p.type || ""))}${factRow("Часы", esc(p.hours || "Смотрите на сайте"))}${factRow("Где", [p.address, p.district].filter(Boolean).map(esc).join(", "))}${factRow("Цена", priceText(p))}
         ${factRow("Игровая", esc(p.play || ""))}${factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow("Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
@@ -298,7 +301,7 @@
   }
   function mapCard(x) {
     const when = !x.event ? "" : dayKey(x.start) < dayKey(Date.now()) ? "идёт несколько дней" : `${new Date(x.start).toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: tz })}, ${fmtTime(x.start)}`;
-    return `<article class="map-item">${window.homeCover(x, `${x.title} ${x.type || ""}`, "", "event-pic")}<div><h3>${esc(x.title)}</h3><div class="meta">${[when, x.event ? x.place : x.type, x.free ? "бесплатно" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+    return `<article class="map-item">${x.event || x.img ? window.homeCover(x, `${x.title} ${x.type || ""}`, "", "event-pic") : ""}<div><h3>${esc(x.title)}</h3><div class="meta">${[when, x.event ? x.place : x.type, x.free ? "бесплатно" : ""].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="actions"><button class="btn" data-act="${x.event ? "event" : "place"}" data-arg="${esc(x.id)}">Подробнее</button>${mapLink(x)}</div></div></article>`;
   }
   function drawMap() {
@@ -352,7 +355,7 @@
   function renderOut() {
     const { places, days, dated, ongoing, weekly, every, now } = outLists();
     const spots = state.when === "places";
-    const nav = `<div class="out-head"><h1 class="out-title">Куда сходить</h1><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}">Список</button><button data-map="1" aria-pressed="${state.map}">Карта</button></div></div>
+    const nav = `<div class="out-head"><h1 class="out-title">Куда сходить</h1><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}" aria-label="Списком"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button><button data-map="1" aria-pressed="${state.map}" aria-label="На карте"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14"/></svg></button></div></div>
       <div class="subnav"><button data-when="all" class="${spots ? "" : "on"}">События</button><button data-when="places" class="${spots ? "on" : ""}">Места</button></div>
       ${spots ? `<div class="topics">${["", ...(state.saved.size ? [SAVED] : []), ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>`
         : `<div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>`}${chosen()}`;
@@ -543,7 +546,7 @@
   }
   function go(target) {
     const [where, topic] = target.split(":");
-    if (where === "events" || where === "places") { state.when = where === "events" ? "all" : "places"; state.limit = 20; if (where === "places") state.placeType = topic || ""; openTab("out"); }
+    if (where === "events" || where === "places") { state.when = where === "places" ? "places" : topic === "today" ? "today" : "all"; state.map = topic === "map"; state.limit = 20; if (where === "places") state.placeType = topic || ""; openTab("out"); }
     else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; openTab("people"); }
     else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; openTab("people"); }
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
