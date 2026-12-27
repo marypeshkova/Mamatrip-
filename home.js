@@ -545,7 +545,7 @@
     if (!list.length) return "";
     return `<section class="h-buy">${head("Рекомендации", "tips:Рекомендации")}
       <div class="h-scroll">${list.map((t) => `<button class="h-good${t.ad ? " ad" : ""}" data-act="tip" data-arg="${t0.indexOf(t)}">${cover(t, `${t.short} ${t.title}`, "", "h-shot")}
-        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div></section>`;
+        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div>${(api.state.data.places || []).some((p) => /магазин/i.test(p.type || "") && api.cityOk(p)) ? `<button class="h-shops" data-go="places:Детские магазины">${icon("pin")}<span><b>Детские магазины</b>Новая одежда и секонд-хенд рядом</span>${icon("next")}</button>` : ""}</section>`;
   }
 
   function experts() {

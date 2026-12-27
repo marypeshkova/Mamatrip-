@@ -132,14 +132,15 @@
   }
 
   // Вид места: в таблице он может быть записан по-фински или в единственном числе.
-  const PLACE_TYPES = [["Торговые центры", /торгов/i], ["Игровые", /игров/i], ["Библиотеки", /библиот|kirjasto/i], ["Музеи", /музе|museo/i], ["Площадки", /площадк|leikkipuisto/i], ["Бассейны", /бассейн|uimahalli/i], ["Культурные центры", /культур/i]];
+  const PLACE_TYPES = [["Торговые центры", /торгов/i], ["Детские магазины", /магазин/i], ["Игровые", /игров/i], ["Библиотеки", /библиот|kirjasto/i], ["Музеи", /музе|museo/i], ["Площадки", /площадк|leikkipuisto/i], ["Бассейны", /бассейн|uimahalli/i], ["Культурные центры", /культур/i]];
   const placeType = (p) => (PLACE_TYPES.find((x) => x[1].test(p.type || "")) || ["Другое"])[0];
   const SAVED = "Сохранённые";
+  const isShop = (p) => placeType(p) === "Детские магазины"; // цена входа и комната матери тут ни к чему
   const hasRoom = (p) => /^да/i.test(p.room || "");
   function roomTag(p) {
     if (hasRoom(p)) return `<span class="tag good">комната матери и ребёнка${p.room.length > 3 ? ": " + esc(p.room.replace(/^да[\s,:]*/i, "")) : ""}</span>`;
     if (/^нет/i.test(p.room || "")) return '<span class="tag">без комнаты матери и ребёнка</span>';
-    return placeType(p) === "Площадки" ? "" : '<span class="tag unknown">комната матери и ребёнка: не проверено</span>';
+    return placeType(p) === "Площадки" || isShop(p) ? "" : '<span class="tag unknown">комната матери и ребёнка: не проверено</span>';
   }
   const priceTag = (x) => (x.free ? '<span class="tag good">бесплатно</span>' : x.price && !safeUrl(x.price) ? `<span class="tag">${esc(x.price)}</span>` : '<span class="tag unknown">цена на сайте</span>');
 
@@ -177,7 +178,7 @@
       return { x: e, going, title: e.title, line: going ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}` : `${dd}, ${fmtTime(e.start)}` };
     }).sort((a, b) => a.going - b.going || dry(a.x) - dry(b.x));
     const open = days.filter((d) => !HOLIDAYS.some((h) => h[0] === d.slice(5))), types = new Set();
-    const spots = !open.length ? [] : places.filter((p) => !/пн.{1,3}пт/i.test(p.hours || "") && placeType(p) !== "Площадки").sort((a, b) => dry(a) - dry(b))
+    const spots = !open.length ? [] : places.filter((p) => !isShop(p) && !/пн.{1,3}пт/i.test(p.hours || "") && placeType(p) !== "Площадки").sort((a, b) => dry(a) - dry(b))
       .filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 4)
       .map((p) => ({ x: p, place: true, title: p.name, line: `${open.map((d) => shortDay(d + "T12:00:00Z")).join(" и ")}, часы на сайте` }));
     const mix = [];
@@ -239,7 +240,7 @@
         <div class="meta">${[km(p) == null ? "" : farText(km(p)), p.type, street(p), p.district].filter(Boolean).map(esc).join(" · ")}${p.hours ? `<br>${esc(p.hours)}` : ""}</div></div>${p.img ? window.homeCover(p, p.type, "", "event-pic") : ""}</div>
         ${p.notes ? `<p class="lead">${esc(p.notes)}</p>` : ""}</button>
         <div class="tags">
-          ${priceTag(p)}
+          ${isShop(p) ? "" : priceTag(p)}
           ${p.play ? `<span class="tag good">игровая: ${esc(p.play)}</span>` : ""}
           ${roomTag(p)}
           ${(p.amenities || []).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}
@@ -274,8 +275,8 @@
     const p = (state.data.places || []).find((x) => String(x.id) === id); if (!p) return "";
     return `<div class="p-page x-page">${p.img ? window.homeCover(p, p.type, "", "x-cover") : ""}<h2>${esc(p.name)}</h2>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}
-      <dl>${factRow("Что это", esc(p.type || ""))}${factRow("Часы", esc(p.hours || "Смотрите на сайте"))}${factRow("Где", [p.address, p.district].filter(Boolean).map(esc).join(", "))}${factRow("Цена", priceText(p))}
-        ${factRow("Игровая", esc(p.play || ""))}${factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow("Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
+      <dl>${factRow("Что это", esc(p.type || ""))}${factRow("Часы", esc(p.hours || "Смотрите на сайте"))}${factRow("Где", [p.address, p.district].filter(Boolean).map(esc).join(", "))}${isShop(p) ? "" : factRow("Цена", priceText(p))}
+        ${factRow("Игровая", esc(p.play || ""))}${isShop(p) ? "" : factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow(isShop(p) ? "Что продают" : "Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
       ${photoBy(p)}<div class="x-save">${saveButton(p)}</div><div class="p-book"><button class="h-btn" data-act="planPlace" data-arg="${esc(p.id)}">Добавить в план</button>${mapLink(p, "h-btn soft")}${link(p.url, "Сайт", "h-btn soft")}</div></div>`;
   }
 
@@ -383,7 +384,7 @@
     if (!html) html = empty(days ? "На этот день событий нет, но можно пойти в одно из мест ниже." : "Под эти фильтры событий нет. Попробуйте убрать часть фильтров.");
     if (places.length && state.when !== "events") {
       const types = new Set(); // по одному месту каждого вида, чтобы был выбор
-      const kinds = places.filter((p) => state.when !== "weekend" || !/пн.{1,3}пт/i.test(p.hours || "")).filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
+      const kinds = places.filter((p) => !isShop(p)).filter((p) => state.when !== "weekend" || !/пн.{1,3}пт/i.test(p.hours || "")).filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
       html += `<h2 class="out-h">${state.when === "weekend" ? "Места на выходные" : "Можно в любой день"}</h2>${mix.length ? "" : holiday()}` + kinds.map(placeCard).join("");
       if (places.length > kinds.length) html += `<button class="show-all" data-when="places">Все места</button>`;
     }
