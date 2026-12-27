@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T13:03+00:00",
+ "updated": "2026-12-27T22:09+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -2328,30 +2328,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrj3mla3a",
    "title": "Tänään tavataan -kahvila: vesivärimaalausta",
    "city": [
@@ -2555,6 +2531,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
