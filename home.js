@@ -341,9 +341,9 @@
   function tiles() {
     const born = weekOf(kid()) == null;
     const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
-      ["bank", "Музеи", "places:Музеи"]];
+      ["bank", "Музеи", "places:Музеи"], ["storefront", "Детские магазины", "places:Детские магазины"], ["map-pin", "Все места", "places"]];
     if (!born) list.splice(0, 1, ["flower-lotus", "Роды", "birth"]);
-    return `<section class="h-tiles" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${painted(i)}</i><span>${name}</span></button>`).join("")}</section>`;
+    return `<section class="h-tiles three" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${painted(i)}</i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
     const list = stories();
@@ -562,7 +562,7 @@
     if (!list.length) return "";
     return `<section class="h-buy">${head("Рекомендации", "tips:Рекомендации")}
       <div class="h-scroll">${list.map((t) => `<button class="h-good${t.ad ? " ad" : ""}" data-act="tip" data-arg="${t0.indexOf(t)}">${cover(t, `${t.short} ${t.title}`, "", "h-shot")}
-        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div>${(api.state.data.places || []).some((p) => /магазин/i.test(p.type || "") && api.cityOk(p)) ? `<button class="h-shops" data-go="places:Детские магазины">${icon("pin")}<span><b>Детские магазины</b>Новая одежда и секонд-хенд рядом</span>${icon("next")}</button>` : ""}</section>`;
+        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div></section>`;
   }
 
   function experts() {
