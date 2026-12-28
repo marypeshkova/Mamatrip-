@@ -277,7 +277,7 @@
     const { esc } = api, f = fam || {}, n = api.state.saved.size, name = (x) => esc(x.due && !x.name ? "Ждём малыша" : kidName(x));
     const cityName = (CITIES.find(([v]) => v === f.city) || [])[1] || "Не выбран", talk = LANGS.filter(([v]) => (f.langs || []).includes(v)).map((x) => x[1]).join(", ") || "Не выбраны";
     const row = (key, attrs, title, value, tag = "button") => `<${tag} class="s-row" ${attrs}><i class="s-ico ${key}">${glyph(key)}</i><b>${title}</b>${value ? `<span>${value}</span>` : ""}${icon("next")}</${tag}>`;
-    const write = api.safeUrl(api.contact) ? row("chat", `href="${esc(api.contact)}" data-ext="1"`, "Написать нам", "", "a") : api.demo ? row("chat", 'data-act="contactDemo"', "Написать нам") : "";
+    const write = api.safeUrl(api.contact) ? row("chat", `href="${esc(api.contact)}" data-ext="1"`, "Написать нам", "", "a") : api.email ? row("chat", 'data-act="mail"', "Написать нам") : "";
     page.innerHTML = `<div class="pf"><button class="pf-x" data-act="profileClose" aria-label="Закрыть">${icon("close")}</button>
       <div class="pf-top">${myFace()}<h2>${esc(myName() || "Профиль")}</h2><button class="pf-edit" data-act="myName">${myName() ? "Изменить имя" : "Как вас зовут?"}</button></div>
       <div class="s-list">${kids().map((x) => `<button class="s-row" data-act="editKid" data-arg="${esc(x.id)}" aria-label="Изменить: ${name(x)}">${ava(x)}<b>${name(x)}</b><span>${kidAge(x)}</span>${icon("next")}</button>`).join("")}
@@ -731,7 +731,10 @@
     }).catch(() => openSheet("<h2>Не удалось открыть</h2><p>Проверьте интернет и попробуйте ещё раз.</p>")),
     wipeAsk: () => openSheet(`<h2>Удалить все данные?</h2><p>Сотрутся дети, план, сохранённые места и настройки в этом телефоне. Вернуть их не получится.</p><button class="h-btn wide" data-act="wipe">Удалить</button><button class="h-btn soft wide" data-act="close">Оставить</button>`),
     wipe: () => { Object.keys(localStorage).filter((k) => k.startsWith("mt_")).forEach((k) => localStorage.removeItem(k)); location.reload(); },
-    contactDemo: () => openSheet(`<h2>Написать нам</h2><p>В готовом приложении отсюда откроется чат в Telegram или короткая форма.</p><button class="h-btn wide" data-act="close">Понятно</button>`),
+    mail: () => { const m = api.esc(api.email); openSheet(`<h2>Написать нам</h2><p>Вопрос, ошибка или идея: напишите на почту.</p><p class="mail-to">${m}</p><a class="h-btn wide" href="mailto:${m}">Открыть почту</a><button class="h-btn soft wide" data-act="mailCopy">Скопировать адрес</button>`); },
+    mailCopy: () => { const el = document.querySelector(".mail-to"), done = () => { const btn = document.querySelector('[data-act="mailCopy"]'); if (btn) btn.textContent = "Скопировано"; };
+      const old = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); if (document.execCommand("copy")) done(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(api.email).then(done, old); else old(); },
     kid: (id) => { fam.active = id; save("mt_family", fam); api.render(); },
     setKid: (i) => { if (readStep()) { ui.draft.i = +i; drawSetup(); } },
     setAdd: () => { if (readStep()) { ui.draft.kids.push(blank()); ui.draft.i = ui.draft.kids.length - 1; drawSetup(); } },
