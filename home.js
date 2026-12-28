@@ -437,7 +437,7 @@
       <button class="st-zone prev" data-act="storyStep" data-arg="-1" aria-label="Назад"></button><button class="st-zone next" data-act="storyStep" data-arg="1" aria-label="Дальше"></button>
       <i class="st-art">${painted(x.svg)}</i>
       <div class="st-text" aria-live="polite"><small>${esc(z.over)}</small><h2>${esc(z.title)}</h2><p>${esc(z.text)}</p>${sourceOf(z.src == null ? x.src : z.src)}</div>
-      <div class="st-foot">${z.label ? `<button class="h-btn wide" ${z.go ? `data-go="${z.go}"` : `data-act="${z.act}" data-arg="${z.arg}"`}${added ? " disabled" : ""}>${added ? "Уже в плане" : z.label}</button>` : ""}</div></div>`;
+      <div class="st-foot">${z.label ? `<button class="h-btn wide" ${z.go ? `data-go="${esc(z.go)}"` : `data-act="${z.act}" data-arg="${z.arg}"`}${added ? " disabled" : ""}>${added ? "Уже в плане" : esc(z.label)}</button>` : ""}</div></div>`;
   }
   // Главная тема раздела «Советы»: то, что волнует в этом возрасте.
   window.homeFocus = function () {
@@ -607,7 +607,7 @@
     if (!list.length) return "";
     return `<section class="h-buy">${head("Рекомендации", "tips:Рекомендации")}
       <div class="h-scroll">${list.map((t) => `<button class="h-good${t.ad ? " ad" : ""}" data-act="tip" data-arg="${t0.indexOf(t)}">${cover(t, `${t.short} ${t.title}`, "", "h-shot")}
-        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : goodKind(t)}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div></section>`;
+        <small>${t.ad ? "Реклама" : t.season ? BUY[ui.buy].label : esc(goodKind(t))}</small><b>${esc(t.ad ? t.title : t.short)}</b>${api.safeUrl(t.url) ? `<em>${esc(t.example || "Посмотреть")}${icon("out")}</em>` : ""}</button>`).join("")}</div></section>`;
   }
 
   function experts() {
