@@ -356,8 +356,7 @@
   function renderOut() {
     const { places, days, dated, ongoing, weekly, every, now } = outLists();
     const spots = state.when === "places";
-    const nav = `<div class="out-head"><h1 class="out-title">Куда сходить</h1><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}" aria-label="Списком"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button><button data-map="1" aria-pressed="${state.map}" aria-label="На карте"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14"/></svg></button></div></div>
-      <div class="subnav"><button data-when="all" class="${spots ? "" : "on"}">События</button><button data-when="places" class="${spots ? "on" : ""}">Места</button></div>
+    const nav = `<div class="out-head"><div class="subnav"><button data-when="all" class="${spots ? "" : "on"}">События</button><button data-when="places" class="${spots ? "on" : ""}">Места</button></div><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}" aria-label="Списком"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button><button data-map="1" aria-pressed="${state.map}" aria-label="На карте"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14"/></svg></button></div></div>
       ${spots ? `<div class="topics">${["", ...(state.saved.size ? [SAVED] : []), ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>`
         : `<div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>`}${chosen()}`;
     if (state.map) return nav + `<div class="map-slot"><button class="map-near" data-near>Рядом со мной</button><div class="map-card" hidden></div></div>
@@ -571,11 +570,18 @@
     markTab(); render(); window.scrollTo(0, y);
     if (window.plausible) window.plausible("tab", { props: { tab } });
   }
-  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `${state.topic ? `<div class="tips-top"><button data-back aria-label="Назад"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="out-title">${esc(state.topic)}</h1></div>` : '<h1 class="out-title">Советы</h1>'}${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
+  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => chosen() + renderTips(), people: () => chosen() + renderPeople() };
+  // Название раздела стоит в шапке и остаётся на экране при прокрутке. Внутри темы советов рядом стрелка назад.
+  const BACK = '<button data-back aria-label="Назад"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  function drawTitle() {
+    const inTopic = state.tab === "tips" && state.topic;
+    document.getElementById("title").innerHTML = `${inTopic ? BACK : ""}<h1>${esc(inTopic || { out: "Куда сходить", tips: "Советы", people: "Специалисты" }[state.tab] || "MamaTrip")}</h1>`;
+  }
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
     document.body.classList.toggle("on-home", state.tab === "home");
+    drawTitle();
     // Ленты с карточками после перерисовки остаются там, где их прокрутили.
     const strips = view.dataset.tab === state.tab ? [...view.querySelectorAll(".h-scroll")].map((x) => x.scrollLeft) : [];
     view.innerHTML = VIEWS[state.tab]();

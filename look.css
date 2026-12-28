@@ -150,8 +150,11 @@ body { min-height: 100vh; }
 @media (max-width: 350px) { .h-grid { gap: 10px; } .h-grid .h-story b { font-size: 12.5px; padding-left: 8px; } }
 /* Вкладка «Советы»: темы картинками, внутри темы стрелка назад */
 .tip-topics { margin: 12px 0 0; padding: 20px 12px; border-radius: 32px; background: #fff; box-shadow: var(--soft); }
-.tips-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; } .tips-top .out-title { margin: 0; font-size: 28px; }
-.tips-top button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); }
+/* Шапка: название раздела вместо логотипа */
+.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; } .brand h1 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 600; letter-spacing: -.045em; overflow-wrap: break-word; }
+.brand button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: var(--soft); } .brand button + h1 { font-size: 22px; } .top { gap: 12px; } .top .filter-btn { flex: none; }
+.out-head { margin: 4px 0 12px; } .out-head .subnav { flex: 1; min-width: 0; margin: 0; } .out-head .view-switch { flex: none; background: #fff; }
+@media (max-width: 350px) { .brand h1 { font-size: 24px; } .brand button + h1 { font-size: 19px; } }
 
 /* Профиль на весь экран */
 .i.fill { fill: currentColor; stroke: none; }

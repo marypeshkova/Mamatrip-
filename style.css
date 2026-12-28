@@ -219,7 +219,6 @@ main { padding-bottom: 120px; }
 .set-foot p { margin: 10px 0 0; text-align: center; font-size: 14px; }
 
 /* ---------- куда сходить ---------- */
-.out-title { margin: 6px 4px 14px; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
 .section-title { font-size: 18px; font-weight: 600; letter-spacing: -.02em; text-transform: none; color: var(--text); margin: 22px 4px 10px; }
 .section-title::first-letter { text-transform: uppercase; }
 .show-all { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--lilac); font-weight: 500; }
@@ -380,7 +379,6 @@ a.h-btn { text-decoration: none; }
 .filters-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; margin: 0 -20px calc(-1 * max(24px, env(safe-area-inset-bottom))); padding: 12px 20px max(16px, env(safe-area-inset-bottom)); background: var(--bg); }
 .filters-foot .h-btn { flex: 1; }
 .out-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-.out-head .out-title { margin: 4px; }
 .view-switch { display: flex; padding: 4px; border-radius: 999px; background: var(--bg); }
 .view-switch button { min-height: 40px; border: 0; border-radius: 999px; background: none; padding: 0 14px; font-size: 15px; }
 .view-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -417,11 +415,10 @@ a.h-btn { text-decoration: none; }
 .filters .chips.one button { flex: none; }
 @media (max-width: 350px) { .h-look { height: 236px; } .h-look .art { height: 236px; margin-right: -14px; } .h-items span { padding: 7px 12px; font-size: 14px; } }
 .out-head { flex-wrap: nowrap; }
-.out-head .out-title { font-size: 26px; white-space: nowrap; }
 .holiday { margin: 0 0 12px; border-radius: 20px; background: var(--lilac); padding: 12px 16px; font-size: 15px; line-height: 1.35; }
 .view-switch button { padding: 0 12px; }
 .tag { font-size: 13px; }
-@media (max-width: 350px) { .out-head .out-title { font-size: 21px; } .view-switch button { padding: 0 9px; font-size: 14px; } }
+@media (max-width: 350px) { .view-switch button { padding: 0 9px; font-size: 14px; } }
 
 /* ---------- карточка специалиста ---------- */
 .face { flex: none; overflow: hidden; }
