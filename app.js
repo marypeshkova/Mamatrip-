@@ -637,6 +637,9 @@
     document.getElementById("needInterpreter").checked = false;
     document.getElementById("district").value = ""; render();
   });
+  document.getElementById("title").addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-back]")) { state.topic = ""; state.good = ""; return fromHome ? openTab("home", homeY) : openTab("tips"); }
+  });
   document.getElementById("view").addEventListener("click", (ev) => {
     const when = ev.target.closest("button[data-when]");
     const kindOfMap = ev.target.closest("button[data-map]");
@@ -653,7 +656,6 @@
       window.homePosition((lat, lon) => { state.me = [lat, lon]; state.meText = ""; render(); }, () => { state.meText = "Нет доступа к геопозиции. Попробовать ещё раз"; render(); });
       return;
     }
-    if (ev.target.closest("[data-back]")) { state.topic = ""; state.good = ""; return fromHome ? openTab("home", homeY) : openTab("tips"); }
     const good = ev.target.closest("button[data-good]");
     if (good) { state.good = good.dataset.good; render(); return; }
     if (when) { state.picked = []; state.when = when.dataset.when; state.limit = 20; window.scrollTo(0, 0); render(); return; }
