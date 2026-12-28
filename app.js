@@ -5,7 +5,7 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
     tg.ready(); tg.expand();
-    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); // иначе прокрутка карты и сторис закрывает приложение
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); // иначе прокрутка карты и совета закрывает приложение
     try { tg.setHeaderColor("#e3ebf3"); tg.setBackgroundColor("#f4f5f7"); } catch (e) { /* старая версия Telegram */ }
   }
 
@@ -533,7 +533,7 @@
       const part = list.filter((x) => x.topic === k);
       if (part.length && !(k === "Что волнует" && part.length === 1)) html += `<h2 class="tip-head">${part.length > 3 ? `<button class="h-link" data-topic="${esc(k)}">${esc(k)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : esc(k)}</h2><div class="tip-list">${part.slice(0, 3).map(row).join("")}</div>`;
     }
-    // Откуда советы: только внизу раздела и только о том, что волнует, и о развитии. В историях и у одежды источника нет.
+    // Откуда советы: только внизу раздела и только о том, что волнует, и о развитии. На странице совета и у одежды источника нет.
     const from = [...new Set(list.filter((x) => ["Что волнует", "Развитие"].includes(x.topic)).flatMap((x) => String(x.t.source || "").split(/\s*,\s*/)).filter(Boolean))];
     if (from.length) html += `<p class="meta tip-note src">Советы о поведении, сне и развитии собраны по материалам: ${esc(from.join(", "))}.</p>`;
     return html + `<p class="meta tip-note">Советы общие и не заменяют врача. Если что-то беспокоит, обратитесь к вашему врачу или в neuvola.</p>`;
