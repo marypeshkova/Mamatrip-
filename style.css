@@ -251,7 +251,8 @@ main { padding-bottom: 120px; }
 .set-main .p-chips { margin-bottom: 18px; }
 .set-main .p-chips button { background: #fff; }
 .set-main .p-chips button[aria-pressed="true"] { background: var(--ink); }
-.set-more { display: flex; gap: 8px; margin-top: 6px; }
+.set-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.set-more .danger { color: #a3282f; }
 .set-more button { min-height: 48px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .55); padding: 0 18px; font-weight: 500; font-size: 16px; }
 .set-alt { width: 100%; margin-top: 6px; color: var(--ink); }
 .set-geo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin-bottom: 10px; border: 0; border-radius: 999px; background: var(--lime); color: var(--ink); font-weight: 500; }

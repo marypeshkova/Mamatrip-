@@ -487,16 +487,19 @@
   function put(item) {
     planner.own.push({ id: "o" + Date.now().toString(36), who: "all", daily: false, ...item });
     savePlan();
-    toast(`Добавлено на ${dayName(item.date, true)}`, item.date);
+    toast(`Добавлено на ${dayName(item.date, true)}`, `<button data-act="toPlan" data-arg="${item.date}">Открыть план</button>`);
   }
+  // Дела, которые исчезнут вместе с ребёнком. Даты беременности уходят, когда больше никого не ждут.
+  const kidPlan = (id) => { const k = kids().find((x) => x.id === id), last = k && k.due && !kids().some((x) => x.due && x !== k);
+    return planner.own.filter((x) => x.who === id || (last && /^d:/.test(x.ref || ""))); };
   const unplan = (test) => { planner.own = planner.own.filter((x) => !test(x)); savePlan(); };
   let toastTimer = 0;
-  function toast(text, day) {
+  function toast(text, button, ms = 4500) {
     let box = document.getElementById("toast");
     if (!box) { box = document.createElement("div"); box.id = "toast"; box.setAttribute("role", "status"); }
     (document.querySelector("dialog[open]") || document.body).appendChild(box); // поверх открытой шторки
-    box.innerHTML = `<span>${api.esc(text)}</span><button data-act="toPlan" data-arg="${day}">Открыть план</button>`;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.remove(), 4500);
+    box.innerHTML = `<span>${api.esc(text)}</span>${button}`;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.remove(), ms);
   }
   window.homePlus = function (e) {
     const on = inPlan("e:" + e.id);
@@ -639,6 +642,7 @@
   const layers = (t) => { const list = todos(t); return list.length ? `<h3>${doing(t)}</h3><ol class="h-todo layers">${list.map((x) => `<li><b>${api.esc(x.short)}</b>${api.esc(x.text)}</li>`).join("")}</ol>` : ""; };
   const all = (topic, text) => `<button class="h-btn wide" data-go="tips:${topic}">${text}</button>`;
   // ---------- знакомство ----------
+  const isSaved = (k) => kids().some((x) => x.id === k.id);
   const blank = () => ({ id: "k" + Date.now().toString(36), name: "", y: "", m: "", d: "" });
   function startSetup(add) {
     const f = fam || {};
@@ -664,7 +668,7 @@
         <span class="set-label" id="s-born">${d.due ? "Предполагаемая дата родов" : "Дата рождения"}</span><div class="set-date" role="group" aria-labelledby="s-born">
           <select id="s-d" aria-label="День">${opts(1, 31, d.d, "День")}</select><select id="s-m" aria-label="Месяц">${opts(1, 12, d.m, "Месяц", (v) => MONTHS[v - 1])}</select><select id="s-y" aria-label="Год">${d.due ? opts(now.getFullYear() - (month ? 0 : 1), now.getFullYear() + 1, d.y, "Год") : opts(now.getFullYear(), now.getFullYear() - 12, d.y, "Год")}</select></div>
         <p class="set-err" role="alert"></p>
-        <div class="set-more"><button data-act="setAdd">Добавить ещё ребёнка</button>${D.kids.length > 1 || (d.due && edit) ? `<button data-act="setDel">Удалить</button>` : ""}</div>`,
+        <div class="set-more"><button data-act="setAdd">Добавить ещё ребёнка</button>${isSaved(d) ? `<button class="danger" data-act="setDel">Удалить профиль</button>` : D.kids.length > 1 ? `<button data-act="setDel">Не добавлять</button>` : ""}</div>`,
       () => `${setPic("city")}<h1>Где вы живёте?</h1><button class="set-geo" data-act="setGeo">${icon("pin")}<span aria-live="polite">${ui.geoText || (geo.on ? `Рядом: ${esc(geo.place)}` : "Определить по геопозиции")}</span></button><div class="set-opts">${CITIES.map(([v, l]) => `<button data-act="city" data-arg="${v}" aria-pressed="${d.city === v}">${l}</button>`).join("")}</div>`,
       () => `${setPic("talk")}<h1>На каких языках вам удобно?</h1><div class="set-opts two">${LANGS.map(([v, l]) => `<button data-act="lang" data-arg="${v}" aria-pressed="${d.langs.includes(v)}">${l}</button>`).join("")}</div>`
     ][ui.step]();
@@ -719,7 +723,7 @@
   const ACT = {
     setup: () => startSetup(),
     profile: () => profile(),
-    profileClose: () => page.close(),
+    profileClose: () => { const t = document.getElementById("toast"); if (t) document.body.appendChild(t); page.close(); },
     myName: () => { openSheet(`<h2>Как вас зовут?</h2><input id="my-name" class="p-text" type="text" maxlength="40" autocomplete="given-name" aria-label="Ваше имя" value="${api.esc(myName())}"><button class="h-btn wide" data-act="saveName">Сохранить</button>`); },
     saveName: () => { me.name = document.getElementById("my-name").value.trim(); save("mt_me", me); api.render(); redrawProfile(); sheet.close(); }, // пустое поле вернёт имя из Telegram
     pickCity: () => pick("Город", "myCity", CITIES, (v) => fam && fam.city === v),
@@ -749,8 +753,33 @@
       api.render();
     },
     setDel: () => {
-      if (ui.draft.kids.length === 1) { fam = { ...fam, kids: [], active: "" }; save("mt_family", fam); unplan((x) => /^d:/.test(x.ref || "")); applyFamily(); endSetup(); api.render(); return; }
-      ui.draft.kids.splice(ui.draft.i, 1); ui.draft.i = 0; drawSetup(); },
+      const D = ui.draft, d = kids().find((k) => k.id === D.kids[D.i].id);
+      if (!d) { D.kids.splice(D.i, 1); D.i = 0; drawSetup(); return; } // ещё не сохранён, спрашивать нечего
+      const n = kidPlan(d.id).length, rest = kids().length > 1;
+      openSheet(`<h2>${d.due ? "Удалить данные о беременности?" : d.name ? `Удалить профиль «${api.esc(d.name)}»?` : "Удалить профиль ребёнка?"}</h2>
+        <p>Удалим ${d.due ? "срок родов" : "имя и дату рождения"}${n ? ` и ${plural(n, "дело", "дела", "дел")} из плана` : ""}. ${rest ? "Остальные дети, общие дела," : "Общие дела,"} сохранённые места, город и языки останутся.</p>
+        <button class="h-btn wide" data-act="kidDrop" data-arg="${api.esc(d.id)}">Удалить</button><button class="h-btn soft wide" data-act="close">Оставить</button>`);
+    },
+    // Удаление действует сразу. Несколько секунд его можно отменить: ребёнок и его дела вернутся на место.
+    kidDrop: (id) => {
+      const list = kids(), at = list.findIndex((k) => k.id === id); if (at < 0) return;
+      ui.undo = { kid: list[at], at, active: fam.active === id, own: kidPlan(id) };
+      // Правки, которые мама успела внести в анкеты других детей, не теряем.
+      const left = ui.draft.kids.filter((k) => k.id !== id && (k.due ? k.y : monthsOld(k) != null)), gone = ui.undo.own;
+      saveFam({ kids: left, active: fam.active === id ? (left[0] || {}).id || "" : fam.active });
+      unplan((x) => gone.includes(x));
+      sheet.close(); applyFamily(); endSetup(); api.render();
+      setTimeout(() => toast("Профиль удалён", '<button data-act="kidBack">Вернуть</button>', 8000)); // после возврата в профиль
+    },
+    kidBack: () => {
+      const u = ui.undo, box = document.getElementById("toast"); if (box) box.remove();
+      if (!u) return;
+      ui.undo = null;
+      const list = [...kids()]; list.splice(u.at, 0, u.kid);
+      saveFam({ kids: list, active: u.active || !fam.active ? u.kid.id : fam.active });
+      planner.own = planner.own.concat(u.own); savePlan();
+      applyFamily(); api.render(); redrawProfile();
+    },
     setCity: () => { if (readStep()) { ui.step = 1; drawSetup(); } },
     day: (d) => { ui.day = d; api.render(); },
     toPlan: (d) => {
