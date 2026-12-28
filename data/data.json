@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T06:10+00:00",
+ "updated": "2026-12-28T16:26+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -2250,30 +2250,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrjzjza6y",
    "title": "Torstain touhut",
    "city": [
@@ -2322,6 +2298,30 @@
    ],
    "where": "",
    "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrlxnh2va",
+   "title": "Vauvatreffit Torpparinmäen leikkipuistossa",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Vauvatreffeille ovat kaikki alle 1-v vauvat vanhempineen tervetulleita!",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T10:00:00Z",
+   "place": "Playground Torpparinmäki",
+   "address": "Käräjätuvantie 3",
+   "district": "Tuomarinkylä",
+   "lat": 60.25872,
+   "lon": 24.950687,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.hel.fi/varhaiskasvatus/fi/leikkipuistotjaperhetalot/torpparinmaki/",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -2477,6 +2477,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -2884,6 +2908,30 @@
    ],
    "where": "",
    "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrlxohpe4",
+   "title": "Lauluhetki perheille Torpparinmäen leikkipuistossa",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa lauluhetkelle! Tuokio järjestetään sisätiloissa ja se sopii kaikenikäisille.",
+   "start": "2027-01-08T08:00:00Z",
+   "end": "2027-01-08T08:30:00Z",
+   "place": "Playground Torpparinmäki",
+   "address": "Käräjätuvantie 3",
+   "district": "Tuomarinkylä",
+   "lat": 60.25872,
+   "lon": 24.950687,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-ja-perhetalo-torpparinmaki",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -3310,6 +3358,30 @@
    ],
    "where": "",
    "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/perhetalo-sahrami",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrlxkfrhy",
+   "title": "Temppurata pienille Torpparinmäen leikkipuistossa!",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Tervetuloa leikkipuistoon liikkumaan yhdessä! Maanantaisin leikkipuiston pihassa on temppurata lasten ja vanhempien käytössä.",
+   "start": "2027-01-11T07:30:00Z",
+   "end": "2027-01-11T09:00:00Z",
+   "place": "Playground Torpparinmäki",
+   "address": "Käräjätuvantie 3",
+   "district": "Tuomarinkylä",
+   "lat": 60.25872,
+   "lon": 24.950687,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-ja-perhetalo-torpparinmaki",
    "amenities": [],
    "source": "linkedevents"
   },
