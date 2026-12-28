@@ -261,19 +261,26 @@
 
   // ---------- главная ----------
   const ava = (k) => `<span class="h-ava a${kids().indexOf(k) % 4}">${api.esc(kidName(k)[0].toUpperCase())}</span>`;
-  // Профиль на весь экран: открывается по кружку слева вверху. Сверху дети, ниже строки с тем, что выбрано сейчас.
+  // Имя и фото мамы даёт сам Telegram, отдельной регистрации нет. Имя можно исправить, своё храним в телефоне.
+  const me = read("mt_me", {}), tgUser = () => (window.Telegram && window.Telegram.WebApp && (window.Telegram.WebApp.initDataUnsafe || {}).user) || {};
+  const myName = () => String(me.name || tgUser().first_name || (api.demo ? "Лена" : "")).trim().slice(0, 40);
+  const myFace = () => { const url = api.safeUrl(tgUser().photo_url), n = myName();
+    return `<span class="h-ava">${n ? api.esc([...n][0].toUpperCase()) : glyph("user")}${url ? `<img src="${api.esc(url)}" alt="" referrerpolicy="no-referrer">` : ""}</span>`; };
+  document.addEventListener("error", (e) => { if (e.target.matches && e.target.matches(".h-ava img")) e.target.remove(); }, true); // фото закрыто или не загрузилось: остаётся буква
+
+  // Профиль на весь экран: открывается по кружку слева вверху. Сверху мама, ниже дети и строки с тем, что выбрано сейчас.
   const GLYPH = { save: "M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z", city: "M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z", langs: "M160,129.89,175.06,160H144.94l6.36-12.7v0ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM207.16,188.42l-40-80a8,8,0,0,0-14.32,0L139.66,134.8a62.31,62.31,0,0,1-23.61-10A79.61,79.61,0,0,0,135.6,80H152a8,8,0,0,0,0-16H112V56a8,8,0,0,0-16,0v8H56a8,8,0,0,0,0,16h63.48a63.73,63.73,0,0,1-15.3,34.05,65.93,65.93,0,0,1-9-13.61,8,8,0,0,0-14.32,7.12,81.75,81.75,0,0,0,11.4,17.15A63.62,63.62,0,0,1,56,136a8,8,0,0,0,0,16,79.56,79.56,0,0,0,48.11-16.13,78.33,78.33,0,0,0,28.18,13.66l-19.45,38.89a8,8,0,0,0,14.32,7.16L136.94,176h46.12l9.78,19.58a8,8,0,1,0,14.32-7.16Z", chat: "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24ZM84,140a12,12,0,1,1,12-12A12,12,0,0,1,84,140Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,172,140Z", user: "M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z" }; // Phosphor, MIT
   const glyph = (k) => `<svg class="i fill" viewBox="0 0 256 256" aria-hidden="true"><path d="${GLYPH[k]}"/></svg>`;
   let page = null;
   function drawProfile() {
-    const { esc } = api, f = fam || {}, k = kid(), n = api.state.saved.size, name = (x) => esc(x.due && !x.name ? "Ждём малыша" : kidName(x));
+    const { esc } = api, f = fam || {}, n = api.state.saved.size, name = (x) => esc(x.due && !x.name ? "Ждём малыша" : kidName(x));
     const cityName = (CITIES.find(([v]) => v === f.city) || [])[1] || "Не выбран", talk = LANGS.filter(([v]) => (f.langs || []).includes(v)).map((x) => x[1]).join(", ") || "Не выбраны";
     const row = (key, attrs, title, value, tag = "button") => `<${tag} class="s-row" ${attrs}><i class="s-ico ${key}">${glyph(key)}</i><b>${title}</b>${value ? `<span>${value}</span>` : ""}${icon("next")}</${tag}>`;
     const write = api.safeUrl(api.contact) ? row("chat", `href="${esc(api.contact)}" data-ext="1"`, "Написать нам", "", "a") : api.demo ? row("chat", 'data-act="contactDemo"', "Написать нам") : "";
     page.innerHTML = `<div class="pf"><button class="pf-x" data-act="profileClose" aria-label="Закрыть">${icon("close")}</button>
-      ${k ? `<div class="pf-top">${ava(k)}<h2>${name(k)}</h2><p>${kidAge(k)}</p><button class="pf-edit" data-act="editKid" data-arg="${esc(k.id)}">Изменить</button></div>`
-        : `<div class="pf-top"><span class="h-ava">${glyph("user")}</span><h2>Профиль</h2><p>Расскажите о ребёнке, и советы будут по возрасту</p></div>`}
-      <div class="pf-kids">${kids().filter((x) => x !== k).map((x) => `<button data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${name(x)}">${ava(x)}<span>${name(x)}</span></button>`).join("")}<button data-act="newKid"><span class="h-ava plus">${icon("plus")}</span><span>${k ? "Добавить" : "Рассказать"}</span></button></div>
+      <div class="pf-top">${myFace()}<h2>${esc(myName() || "Профиль")}</h2><button class="pf-edit" data-act="myName">${myName() ? "Изменить имя" : "Как вас зовут?"}</button></div>
+      <div class="s-list">${kids().map((x) => `<button class="s-row" data-act="editKid" data-arg="${esc(x.id)}" aria-label="Изменить: ${name(x)}">${ava(x)}<b>${name(x)}</b><span>${kidAge(x)}</span>${icon("next")}</button>`).join("")}
+        <button class="s-row" data-act="newKid"><span class="h-ava plus">${icon("plus")}</span><b>${kids().length ? "Добавить ребёнка" : "Рассказать о ребёнке"}</b>${icon("next")}</button></div>
       <div class="s-list">${row("save", n ? 'data-go="places:Сохранённые"' : 'data-act="savedInfo"', "Сохранённые места", n || "")}</div>
       <div class="s-list">${row("city", 'data-act="pickCity"', "Город", cityName)}${row("langs", 'data-act="pickLangs"', "Языки", talk)}</div>
       ${write ? `<div class="s-list">${write}</div>` : ""}
@@ -292,8 +299,9 @@
   function kidFromProfile(add) { page.close(); startSetup(add); ui.back = true; }
   function hero() {
     const { esc } = api, k = kid(), n = monthsOld(k), wk = weekOf(k), W = weather(), w = WEATHER[W.band], t = dressTip();
-    const who = n == null && wk == null ? `<div class="h-family"><button class="h-other" data-act="profile" aria-label="Профиль и настройки"><span class="h-ava">${glyph("user")}</span></button><button class="h-me" data-act="setup"><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button></div>`
-      : `<div class="h-family"><button class="h-me" data-act="profile" aria-label="Профиль и настройки: ${esc(kidName(k))}">${ava(k)}<span><b>${esc(k.due && !k.name ? "Ждём малыша" : kidName(k))}</b>${kidAge(k)}</span></button>
+    const kidLine = k ? [k.due && !k.name ? "Ждём малыша" : kidName(k), kidAge(k)] : [], mum = myName();
+    const who = !k ? `<div class="h-family"><button class="h-other" data-act="profile" aria-label="Профиль и настройки">${myFace()}</button><button class="h-me" data-act="setup"><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button></div>`
+      : `<div class="h-family"><button class="h-me" data-act="profile" aria-label="Профиль и настройки">${myFace()}<span><b>${esc(mum || kidLine[0])}</b>${esc(mum ? kidLine.join(", ") : kidLine[1])}</span></button>
         ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}</div>`;
     const pram = n != null && n < 12, art = wk != null ? `<div class="art one" aria-hidden="true"><i>${painted("flower-lotus")}</i></div>` : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
@@ -701,6 +709,8 @@
     setup: () => startSetup(),
     profile: () => profile(),
     profileClose: () => page.close(),
+    myName: () => { openSheet(`<h2>Как вас зовут?</h2><input id="my-name" class="p-text" type="text" maxlength="40" autocomplete="given-name" aria-label="Ваше имя" value="${api.esc(myName())}"><button class="h-btn wide" data-act="saveName">Сохранить</button>`); },
+    saveName: () => { me.name = document.getElementById("my-name").value.trim(); save("mt_me", me); api.render(); redrawProfile(); sheet.close(); }, // пустое поле вернёт имя из Telegram
     pickCity: () => pick("Город", "myCity", CITIES, (v) => fam && fam.city === v),
     myCity: (v) => { saveFam({ city: v }); api.setFilter("city", [v]); api.render(); redrawProfile(); sheet.close(); },
     pickLangs: () => pickLangs(),
@@ -709,7 +719,7 @@
     editKid: (id) => { kidFromProfile(); ui.draft.i = kids().findIndex((k) => k.id === id); drawSetup(); },
     newKid: () => kidFromProfile(true),
     contactDemo: () => openSheet(`<h2>Написать нам</h2><p>В готовом приложении отсюда откроется чат в Telegram или короткая форма.</p><button class="h-btn wide" data-act="close">Понятно</button>`),
-    kid: (id) => { fam.active = id; save("mt_family", fam); api.render(); redrawProfile(); },
+    kid: (id) => { fam.active = id; save("mt_family", fam); api.render(); },
     setKid: (i) => { if (readStep()) { ui.draft.i = +i; drawSetup(); } },
     setAdd: () => { if (readStep()) { ui.draft.kids.push(blank()); ui.draft.i = ui.draft.kids.length - 1; drawSetup(); } },
     setDue: (v) => { const d = ui.draft.kids[ui.draft.i]; d.name = document.getElementById("s-name").value.trim(); if (Boolean(d.due) !== Boolean(v)) { d.due = Boolean(v); d.y = d.m = d.d = ""; } drawSetup(); },
