@@ -615,7 +615,7 @@
   function experts() {
     const { esc } = api, a = advice()[0], list = people().slice(0, 7);
     if (!a && !list.length) return "";
-    return `<section class="h-people">${kid() && kid().due ? head("Роды и восстановление", "birth") : head("Специалисты", "specialists")}
+    return `<section class="h-people">${kid() && kid().due ? head("Специалисты для мамы", "birth") : head("Специалисты", "specialists")}
       ${a ? `<button class="h-advice" data-act="story" data-arg="advice"><span class="h-who"><i>${esc(a.author[0])}</i><span><b>${esc(a.author)}</b>${esc(a.authorRole || "")}</span></span><strong>${esc(a.short || a.title)}</strong><em>Прочитать совет</em></button>` : ""}
       ${list.length ? `<div class="h-scroll">${list.map((p) => `<button class="h-person" data-act="person" data-arg="${esc(p.id)}">${api.personFace(p)}<b>${esc(p.specialty)}</b><small>${esc(p.name)}</small><em>${esc(api.personPrice(p))}</em></button>`).join("")}</div>` : ""}</section>`;
   }

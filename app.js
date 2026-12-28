@@ -16,7 +16,7 @@
   const NANNY = "Няня";
   // Группы и теги раздела. Специальность из таблицы, которой здесь нет, сама встанет в «Для ребёнка».
   const GROUPS = {
-    "Роды и восстановление": ["Подготовка к родам", "Восстановление после родов", "Доула", "Акушерка", "Грудное вскармливание", "Физиотерапевт по тазовому дну", "Психолог для мам"],
+    "Для мамы": ["Подготовка к родам", "Восстановление после родов", "Доула", "Акушерка", "Грудное вскармливание", "Физиотерапевт по тазовому дну", "Психолог для мам"],
     "Для ребёнка": ["Логопед", "Психолог", "Педиатр", "Консультант по сну", "Дефектолог", "Физиотерапевт", "Эрготерапевт", "Массажист", "Детский стоматолог", "Репетитор"],
     "Няни": [NANNY]
   };
@@ -449,7 +449,7 @@
       <p>MamaTrip это каталог: вы договариваетесь напрямую, и каждый сам отвечает за свои услуги.${nannies ? "" : " Мы проверяем, что специалист настоящий, а врачей, акушерок, физиотерапевтов и психологов ищем в государственном реестре медработников."}</p>
       <p><b>Няни.</b> Анкеты няни заполняют сами, мы их не проверяем. Попросите документ и контакты двух семей, а первую встречу проведите при себе.</p></details>`;
     return nav + (nannies ? renderNannies(list) : list.map(personCard).join("") || empty(state.kinds.size ? "Здесь пока никого нет. Попробуйте другой тег." : "Под эти фильтры пока никого нет."))
-      + (state.group === "Роды и восстановление" ? birthHelp() : "") + note + interpreterHelp() + window.joinBlock(nannies);
+      + (state.group === "Для мамы" ? birthHelp() : "") + note + interpreterHelp() + window.joinBlock(nannies);
   }
   // Карточка в списке короткая: кто, где, цена, язык и первый курс. Остальное открывается по нажатию.
   const bare = (name) => String(name || "").replace(/^Пример:\s*/, "");
@@ -550,11 +550,11 @@
     const [where, topic] = target.split(":");
     if (where === "events" || where === "places") { state.when = where === "places" ? "places" : topic === "today" ? "today" : "all"; state.map = topic === "map"; state.limit = 20; if (where === "places") state.placeType = topic || ""; openTab("out"); }
     else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; openTab("people"); }
-    else if (where === "birth") { state.kinds.clear(); state.group = "Роды и восстановление"; openTab("people"); }
+    else if (where === "birth") { state.kinds.clear(); state.group = "Для мамы"; openTab("people"); }
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
     else if (where === "tips") { state.good = ""; state.topic = topic || ""; openTab("tips"); } else if (where === "specialists") { state.kinds.clear(); state.group = ""; openTab("people"); } else openTab(where);
   }
-  const homeApi = { contact: (CFG.forms || {}).contact, email: (CFG.privacy || {}).email, privacy: !!(CFG.demo || ((CFG.privacy || {}).owner && (CFG.privacy || {}).email)), demo: CFG.demo, state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  const homeApi = { contact: (CFG.forms || {}).contact, email: (CFG.privacy || {}).email, privacy: !!(CFG.demo || ((CFG.privacy || {}).owner && (CFG.privacy || {}).email)), demo: CFG.demo, state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Для мамы"), setFilter, go, render: () => render() };
   function savePlace(id) {
     if (!state.saved.delete(id)) state.saved.add(id);
     if (!state.saved.size && state.placeType === SAVED) state.placeType = "";
