@@ -167,7 +167,7 @@
   const todos = (t) => String(t.todo || "").split(/\n+/).filter(Boolean).map((x) => {
     const [a, b] = x.split(/\s*\|\s*/); return { short: a, text: b || "" };
   });
-  const doing = (t) => (t.topic === "Одежда по погоде" ? "Что под что" : "Что делать");
+  const doing = (t) => (t.topic === "Одежда по погоде" ? "Надеваем по порядку" : "Что делать");
   // ---------- погода ----------
   const EDGES = [-10, 0, 5, 12];
   // Границу переходим с запасом, иначе около нуля совет прыгал бы каждый день.
@@ -227,8 +227,8 @@
     }, () => say("Нет доступа к геопозиции"));
   }
 
-  function dressTip() {
-    const w = WEATHER[weather().band], known = monthsOld(kid()) != null;
+  function dressTip(b = weather().band) {
+    const w = WEATHER[b], known = monthsOld(kid()) != null;
     return own().filter((t) => t.topic === "Одежда по погоде" && t.tMin != null && t.tMax != null && t.tMin <= w.lo && t.tMax >= w.hi)
       .sort((a, b) => (known ? span(a) - span(b) : span(b) - span(a)))[0];
   }
@@ -307,9 +307,9 @@
       ? `<button class="h-me" data-act="setup"><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button>`
       : kids().length === 1 ? `<button class="h-me" data-act="profile"><span>${kidText(k)}</span></button>`
       : `<div class="h-kids" role="group" aria-label="Чьи советы показать">${kids().map((x) => `<button data-act="kid" data-arg="${esc(x.id)}" aria-pressed="${x === k}">${kidText(x)}</button>`).join("")}</div>`}</div>`;
-    const pram = n != null && n < 12, art = wk != null ? `<div class="art one" aria-hidden="true"><i>${painted("flower-lotus")}</i></div>` : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
+    const pram = n != null && n < 12, art = wk != null ? `<div class="art one" aria-hidden="true"><i>${painted("flower-lotus")}</i></div>` : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].filter((x) => !["boot", "sneaker", "pants"].includes(x)).slice(0, 3)] : OUTFIT[w.key], "art");
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
-    const small = wk == null && W.known && W.same > STEADY && !ui.wide, soon = nextText(W);
+    const steady = wk == null && W.known && W.same > STEADY, small = steady && !ui.wide, soon = nextText(W);
     const facts = [W.known && Math.abs(W.now.f - W.now.t) >= 3 ? `ощущается ${deg(W.now.f)}` : "", W.word].filter(Boolean).join(", ");
     const pin = `<button class="h-pin${geo.on ? " on" : ""}" data-act="locate" aria-label="Погода: ${esc(W.place)}. Определить по геопозиции">${icon("pin")}<span aria-live="polite">${esc(ui.geoText || W.place || "Где вы?")}</span></button>`;
     const temp = W.known ? deg(W.now.t) : w.label;
@@ -328,6 +328,7 @@
       <div class="h-temp"><h1><b>${temp}</b><span>${esc(facts || (W.known ? "сейчас" : "обычно в это время года"))}</span></h1>${pin}</div>
       ${soon ? `<p class="h-soon">${esc(soon)}</p>` : ""}
       ${hasDress ? `<div class="h-look">${t ? `<button class="h-items" data-act="dress">${items.map((x) => `<span>${esc(x)}</span>`).join("")}</button>` : `<p>Для этой погоды совета пока нет</p>`}${art}</div>` : `<div class="h-look"><span></span>${art}</div>`}
+      ${steady ? `<button class="h-fold" data-act="wide" aria-expanded="true">Свернуть${icon("down")}</button>` : ""}
     </section>`;
   }
 
@@ -803,7 +804,7 @@
     },
     agency: (id) => openSheet(api.agencyPage(id)),
     person: (id) => openSheet(api.personPage(id)),
-    wide: () => { ui.wide = true; api.render(); },
+    wide: () => { ui.wide = !ui.wide; api.render(); },
     locate: () => locate(() => api.render()),
     setGeo: () => locate((city) => { if (city) ui.draft.city = city.p.city; if (ui.step === 1) drawSetup(); }),
     who: (v) => { readOwn(); ui.form.who = v; ownSheet(); },
@@ -824,8 +825,9 @@
     city: (v) => { ui.draft.city = v; drawSetup(); },
     lang: (v) => { const l = ui.draft.langs; ui.draft.langs = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); drawSetup(); },
     check: (id) => { done.ids = done.ids.includes(id) ? done.ids.filter((x) => x !== id) : done.ids.concat(id); save("mt_done", done); api.render(); },
-    dress: () => { const t = dressTip(); if (show.box) show.box.classList.add("hold"); // пока открыта подсказка, история стоит
-      openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${layers(t)}${all("Одежда по погоде", "Все советы по одежде")}`); },
+    // Как одеть сейчас и, по кнопкам сверху, в любую другую погоду.
+    dress: (a) => { const b = a === "" || a == null ? weather().band : +a, t = dressTip(b); if (show.box) show.box.classList.add("hold"); // пока открыта подсказка, история стоит
+      openSheet(`<h2>Как одеть</h2><div class="p-chips dress-t" role="group" aria-label="Погода">${WEATHER.map((w, i) => (dressTip(i) ? `<button data-act="dress" data-arg="${i}" aria-pressed="${i === b}">${w.label}</button>` : "")).join("")}</div><p>${api.esc(t.text)}</p>${layers(t)}${all("Одежда по погоде", "Все советы по одежде")}`); },
     close: () => sheet.close()
   };
   document.addEventListener("input", (ev) => {
