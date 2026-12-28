@@ -178,3 +178,7 @@ body { min-height: 100vh; }
 .h-kids { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; } .h-kids::-webkit-scrollbar { display: none; }
 .h-kids button { flex: none; min-height: 48px; padding: 4px 14px; border: 0; border-radius: 18px; background: none; color: var(--ink); text-align: left; font-size: 14px; line-height: 1.25; white-space: nowrap; } .h-kids b { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 600; }
 .h-kids [aria-pressed="true"] { background: rgba(255, 255, 255, .8); }
+.s-ico.lock { background: #e5e7ee; color: #3f4656; } .pf-note button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #a13a3a; font-size: 14px; }
+/* Политика конфиденциальности: отдельная страница и окно в профиле */
+.legal { font-size: 15.5px; line-height: 1.5; } .legal h2 { margin: 0 0 12px; font-size: clamp(20px, 6.6vw, 26px); } .legal h3 { margin: 22px 0 6px; font-size: 17px; } .legal p { margin: 0 0 8px; } .legal ul { margin: 0 0 8px; padding-left: 20px; } .legal li { margin: 4px 0; }
+body.legal { padding: 0; background: #fff; } body.legal main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
