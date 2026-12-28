@@ -350,8 +350,8 @@
     if (!list.length) return "";
     // Все карточки видны сразу, без прокрутки вбок. Ряды полные, остальное во вкладке «Советы».
     const first = list.slice(0, list.length > 5 ? 6 : list.length > 2 ? 3 : list.length);
-    return `<section class="h-stories">${head("Советы", "tips")}<div class="h-grid">${first.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
-      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div><button class="h-btn wide soft" data-go="tips">Все советы</button></section>`;
+    return `<section class="h-stories">${head("Все советы", "tips")}<div class="h-grid">${first.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
+      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div></section>`;
   }
   const show = { box: null, list: [], i: 0, n: 0 };
   function openStory(id, only) {
