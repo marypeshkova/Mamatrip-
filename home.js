@@ -358,7 +358,9 @@
     add("toys", "Про игрушки", TOYS, own(k).filter((x) => x.topic === "Игрушки и развивашки" && !x.short).map(plain("Игрушки")));
     return out;
   }
-  const worrySlides = (w) => [{ over: "Сейчас волнует", title: w.title, text: w.text }, ...todos(w).map((x, i) => ({ over: `Шаг ${i + 1}`, title: x.short, text: x.text }))];
+  // Если у совета указан специалист (колонка «Что это»), на последнем шаге есть кнопка, которая открывает таких специалистов.
+  const askExpert = (t, slides) => { if (t.kind && t.topic === "Что волнует") Object.assign(slides[slides.length - 1], { go: "kind:" + t.kind, label: "Найти специалиста", act: null }); return slides; };
+  const worrySlides = (w) => askExpert(w, [{ over: "Сейчас волнует", title: w.title, text: w.text }, ...todos(w).map((x, i) => ({ over: `Шаг ${i + 1}`, title: x.short, text: x.text }))]);
   const weeksText = (t) => (t.weekMin ? `${t.weekMin}–${t.weekMax || 42}-я неделя` : `до ${t.weekMax}-й недели`);
   // Для вкладки «Советы»: подходит ли совет семье, где ждут малыша, и подпись со сроком.
   window.homeWait = { topic: WAIT, fits: (t) => kids().some((k) => k.due && (t.weekMax == null ? 42 : t.weekMax) >= weekOf(k)), label: weeksText };
@@ -459,6 +461,7 @@
     openStory("t" + i, ids.map((n) => {
       const t = all0[n], act = ["Игры и занятия", "На прогулке"].includes(t.topic) ? { act: "planTip", arg: n, label: "Добавить в план" } : {};
       const slides = [{ over: t.author ? `Советует ${[t.author, t.authorRole].filter(Boolean).join(", ")}` : t.topic, title: t.title, text: t.text, ...act }, ...todos(t).map((x) => ({ over: doing(t), title: x.short, text: x.text }))];
+      askExpert(t, slides);
       if (t.topic === "Развитие") slides.push({ over: "Важно помнить", title: "У каждого свой темп", text: CARE });
       return { id: "t" + n, label: t.topic, svg: motif(`${t.short} ${t.title}`, LOOK[t.topic]), slides };
     }));
