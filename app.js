@@ -532,7 +532,7 @@
     // Откуда советы: только внизу раздела и только о том, что волнует, и о развитии. В историях и у одежды источника нет.
     const from = [...new Set(list.filter((x) => ["Что волнует", "Развитие"].includes(x.topic)).flatMap((x) => String(x.t.source || "").split(/\s*,\s*/)).filter(Boolean))];
     if (from.length) html += `<p class="meta tip-note src">Советы о поведении, сне и развитии собраны по материалам: ${esc(from.join(", "))}.</p>`;
-    return html + `<p class="meta tip-note">Советы общие и не заменяют врача. Если что-то беспокоит, обратитесь в вашу neuvola.</p>`;
+    return html + `<p class="meta tip-note">Советы общие и не заменяют врача. Если что-то беспокоит, обратитесь к вашему врачу или в neuvola.</p>`;
   }
 
   function empty(text) { return `<div class="empty">${esc(text)}</div>`; }

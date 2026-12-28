@@ -333,7 +333,7 @@
   }
 
   // ---------- сторис ----------
-  const CARE = "Дети развиваются в разном темпе. Если что-то беспокоит, спросите в neuvola.";
+  const CARE = "Дети развиваются в разном темпе. Если что-то беспокоит, спросите у вашего врача или в neuvola.";
   function stories() {
     const k = kid(), out = [], all0 = api.state.data.tips || [];
     const add = (id, label, svg, slides) => { if (slides.length) out.push({ id, label, svg, slides }); };
