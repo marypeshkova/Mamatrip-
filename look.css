@@ -187,4 +187,4 @@ body.legal { padding: 0; background: #fff; } body.legal main { max-width: 640px;
 .dress-t { margin: 0 0 16px; } .dress-t button { padding: 0 13px; font-size: 15px; }
 .mail-to { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 @media (max-height: 700px) { .st .st-art { width: 34vh; height: 34vh; } } /* на низком экране кнопка внизу истории должна помещаться */
-.src, .st-text p.src { margin: 10px 0 0; color: #6b7078; font-size: 13px; line-height: 1.35; }
+.tip-note.src { color: #6b7078; font-size: 13px; line-height: 1.4; }
