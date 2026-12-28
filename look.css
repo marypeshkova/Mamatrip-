@@ -144,11 +144,13 @@ body { min-height: 100vh; }
 .h-shops { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 12px; padding: 10px 14px; border: 0; border-radius: 24px; background: #dce8f2; color: #28587f; text-align: left; font-size: 14px; }
 .h-shops span { flex: 1; min-width: 0; } .h-shops b { display: block; font-size: 16px; font-weight: 600; } .h-shops .i { flex: none; }
 
-/* «Советы» на главной: заголовок, картинки и темы в одном блоке */
-.h-body .h-stories { margin-bottom: 12px; padding: 16px; background: #fff; box-shadow: 0 6px 22px rgba(30, 36, 50, .06); }
-.h-stories .h-scroll { margin: 0 -16px; padding: 0 14px; scroll-padding: 14px; }
-.h-stories .h-story { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px var(--violet); } .h-stories .h-story.seen { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px #d5d8de; }
-.h-stories .h-story b { background: #eef3f8; }
-.h-topics { margin: 12px -16px 0; padding: 0 16px; } .h-topics button { background: #f1f3f6; }
-.tips-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; } .tips-top .out-title { margin: 0; }
+/* «Советы» на главной: шесть карточек сеткой, всё видно без прокрутки вбок */
+.h-body .h-stories { margin-bottom: 12px; padding: 20px 16px 16px; background: #fff; box-shadow: var(--soft); }
+.h-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.h-grid .h-story { width: auto; height: 142px; margin: 0; border-radius: 24px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--violet); } .h-grid .h-story.seen { box-shadow: none; }
+.h-grid .h-story b { background: #eef3f8; font-size: 14px; padding: 0 6px 2px 10px; }
+@media (max-width: 350px) { .h-grid { gap: 10px; } .h-grid .h-story b { font-size: 12.5px; padding-left: 8px; } }
+/* Вкладка «Советы»: темы картинками, внутри темы стрелка назад */
+.tip-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 0; padding: 20px 12px; border-radius: 32px; background: #fff; box-shadow: var(--soft); }
+.tips-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; } .tips-top .out-title { margin: 0; font-size: 28px; }
 .tips-top button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); }

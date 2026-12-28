@@ -518,8 +518,7 @@
   function renderTips() {
     const all = tipList(), topics = TOPICS.concat([...new Set(all.map((x) => x.topic))].filter((x) => x && !TOPICS.includes(x))).filter((k) => all.some((x) => x.topic === k));
     const kinds = [...new Set(all.filter((x) => x.topic === GOODS && !x.t.ad).map((x) => window.homeGoods.kind(x.t)))];
-    let html = (state.topic ? "" : window.homeFocus()) + `<div class="topics">${["", ...topics].map((t) =>
-      `<button data-topic="${esc(t)}" class="${state.topic === t ? "on" : ""}">${esc(t || "Все темы")}</button>`).join("")}</div>`;
+    let html = state.topic ? "" : window.homeFocus() + window.homeTopics(topics);
     if (state.topic === GOODS && kinds.length > 1) html += `<div class="kinds small">${["", ...kinds].map((k) => `<button data-good="${esc(k)}" aria-pressed="${state.good === k}">${esc(k || "Всё")}</button>`).join("")}</div>`;
     const list = all.filter((x) => (!state.topic || x.topic === state.topic) && (state.topic !== GOODS || !state.good || (!x.t.ad && window.homeGoods.kind(x.t) === state.good)))
       .sort((a, b) => topics.indexOf(a.topic) - topics.indexOf(b.topic) || late(a.t) - late(b.t) || window.homeWeatherFits(b.t) - window.homeWeatherFits(a.t) || (a.t.ageMinM ?? 0) - (b.t.ageMinM ?? 0) || (a.t.weekMin ?? 0) - (b.t.weekMin ?? 0) || (a.t.tMin ?? 0) - (b.t.tMin ?? 0));
@@ -553,26 +552,23 @@
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
     else if (where === "tips") { state.good = ""; state.topic = topic || ""; openTab("tips"); } else if (where === "specialists") { state.kinds.clear(); state.group = ""; openTab("people"); } else openTab(where);
   }
-  // Темы для блока «Советы» на главной. У рекомендаций там свой блок, а «Что волнует» и так первая картинка.
-  const tipTopics = () => { const have = new Set(tipList().map((x) => x.topic)); return TOPICS.filter((t) => t !== GOODS && t !== "Что волнует" && have.has(t)); };
-  const homeApi = { state, tipTopics, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
   function savePlace(id) {
     if (!state.saved.delete(id)) state.saved.add(id);
     if (!state.saved.size && state.placeType === SAVED) state.placeType = "";
     localStorage.setItem("mt_saved", JSON.stringify([...state.saved]));
   }
   window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, nannyForm: (CFG.forms || {}).joinNanny, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
-  // «Советы» открываются с главной, своей вкладки у них нет: внизу остаётся подсвеченной «Главная».
-  const markTab = () => document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === (state.tab === "tips" ? "home" : state.tab)));
-  let homeY = 0; // где остановились на главной, чтобы стрелка «назад» вернула туда же
+  const markTab = () => document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));
+  let homeY = 0, fromHome = false; // тему открыли с главной: стрелка «назад» вернёт туда же, где остановились
   function openTab(tab, y = 0) {
+    fromHome = state.tab === "home" && tab === "tips" && !!state.topic;
     if (state.tab === "home") homeY = window.scrollY;
     state.tab = tab; state.picked = [];
     markTab(); render(); window.scrollTo(0, y);
-    document.querySelectorAll("#view .topics .on").forEach((x) => { x.parentNode.scrollLeft = x.offsetLeft - x.parentNode.offsetLeft - 60; }); // выбранная тема видна сразу
     if (window.plausible) window.plausible("tab", { props: { tab } });
   }
-  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `<div class="tips-top"><button data-back aria-label="Назад на главную"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="out-title">Советы</h1></div>${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
+  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `${state.topic ? `<div class="tips-top"><button data-back aria-label="Назад"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="out-title">${esc(state.topic)}</h1></div>` : '<h1 class="out-title">Советы</h1>'}${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
@@ -604,7 +600,7 @@
   }
 
   // ---------- events ----------
-  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === "tips") state.topic = state.good = ""; openTab(b.dataset.tab); }));
   document.querySelectorAll(".chips[data-filter]").forEach((group) => group.addEventListener("click", (ev) => {
     const btn = ev.target.closest("button"); if (!btn) return;
     const set = state.f[group.dataset.filter], v = btn.dataset.value;
@@ -648,7 +644,7 @@
       window.homePosition((lat, lon) => { state.me = [lat, lon]; state.meText = ""; render(); }, () => { state.meText = "Нет доступа к геопозиции. Попробовать ещё раз"; render(); });
       return;
     }
-    if (ev.target.closest("[data-back]")) return openTab("home", homeY);
+    if (ev.target.closest("[data-back]")) { state.topic = ""; state.good = ""; return fromHome ? openTab("home", homeY) : openTab("tips"); }
     const good = ev.target.closest("button[data-good]");
     if (good) { state.good = good.dataset.good; render(); return; }
     if (when) { state.picked = []; state.when = when.dataset.when; state.limit = 20; window.scrollTo(0, 0); render(); return; }
@@ -661,7 +657,7 @@
     const group = ev.target.closest("button[data-group]");
     if (group) { state.group = group.dataset.group; state.kinds.clear(); render(); return; }
     const top = ev.target.closest("button[data-topic]");
-    if (top) { state.topic = top.dataset.topic; state.good = ""; render(); }
+    if (top) { state.topic = top.dataset.topic; state.good = ""; openTab("tips"); }
   });
   window.homeStart(homeApi);
   document.addEventListener("click", (ev) => {

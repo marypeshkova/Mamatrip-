@@ -319,7 +319,7 @@
   }
   const worrySlides = (w) => [{ over: "Сейчас волнует", title: w.title, text: w.text }, ...todos(w).map((x, i) => ({ over: `Шаг ${i + 1}`, title: x.short, text: x.text }))];
   const weeksText = (t) => (t.weekMin ? `${t.weekMin}–${t.weekMax || 42}-я неделя` : `до ${t.weekMax}-й недели`);
-  // Для страницы «Советы»: подходит ли совет семье, где ждут малыша, и подпись со сроком.
+  // Для вкладки «Советы»: подходит ли совет семье, где ждут малыша, и подпись со сроком.
   window.homeWait = { topic: WAIT, fits: (t) => kids().some((k) => k.due && (t.weekMax == null ? 42 : t.weekMax) >= weekOf(k)), label: weeksText };
   // Важные даты считаем от срока родов. Правила Kela и сроки УЗИ проверены на kela.fi и hel.fi 24.12.2026.
   function dates(k) {
@@ -348,10 +348,10 @@
   function storyRow() {
     const list = stories();
     if (!list.length) return "";
-    const topics = api.tipTopics();
-    return `<section class="h-stories">${head("Советы", "tips")}<div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
-      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div>
-      ${topics.length ? `<div class="topics h-topics" aria-label="Темы советов">${topics.map((t) => `<button data-go="tips:${api.esc(t)}">${api.esc(t)}</button>`).join("")}</div>` : ""}</section>`;
+    // Все карточки видны сразу, без прокрутки вбок. Ряды полные, остальное во вкладке «Советы».
+    const first = list.slice(0, list.length > 5 ? 6 : list.length > 2 ? 3 : list.length);
+    return `<section class="h-stories">${head("Советы", "tips")}<div class="h-grid">${first.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
+      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div><button class="h-btn wide soft" data-go="tips">Все советы</button></section>`;
   }
   const show = { box: null, list: [], i: 0, n: 0 };
   function openStory(id, only) {
@@ -383,9 +383,10 @@
     else { if (d > 0) show.box.close(); return; }
     drawStory();
   }
+  const only = (id) => /^t\d+$/.test(id); // советы из списка прочитанными не отмечаем
   function drawStory() {
     const { esc } = api, x = show.list[show.i], z = x.slides[show.n], sec = Math.round(4 + (z.title.length + z.text.length) / 13);
-    if (!seen.ids.includes(x.id)) { seen.ids.push(x.id); save("mt_seen", seen); }
+    if (!only(x.id) && !seen.ids.includes(x.id)) { seen.ids.push(x.id); save("mt_seen", seen); }
     const added = z.act === "planTip" && inPlan("t:" + z.title);
     show.body.innerHTML = `<div class="st"><div class="st-bars">${x.slides.map((_, i) => `<i class="${i < show.n ? "full" : i === show.n ? "now" : ""}"><b style="animation-duration:${sec}s"></b></i>`).join("")}</div>
       <div class="st-top"><span>${esc(x.label)}</span><button data-act="storyClose" aria-label="Закрыть">${icon("close")}</button></div>
@@ -407,9 +408,23 @@
   };
   // Строка списка советов: рисунок по теме, заголовок, подробности в шторке.
   const LOOK = { "Одежда по погоде": COAT, "Развитие": GROW, "Игры и занятия": PLAY, "На прогулке": SUN, "Что волнует": HEART, "Игрушки и развивашки": TOYS };
+  // Темы вкладки «Советы»: картинки вместо ленты тегов, чтобы все темы были видны сразу.
+  const TOPIC_ART = { [WAIT]: "baby-carriage", "Одежда по погоде": COAT, "Развитие": GROW, "Игры и занятия": PLAY, "На прогулке": SUN, "Что волнует": HEART };
+  window.homeTopics = (topics) => `<section class="h-tiles tip-topics" aria-label="Темы">${topics.map((t) => `<button data-topic="${api.esc(t)}"><i>${painted(TOPIC_ART[t] || "handbag-simple")}</i><span>${api.esc(t)}</span></button>`).join("")}</section>`;
+  // Совет открывается историей, дальше листаются остальные советы этой же темы.
+  function openTipStory(i) {
+    const all0 = api.state.data.tips, row = document.querySelector(`.tip-row[data-act="tipStory"][data-arg="${i}"]`);
+    const ids = [...row.closest(".tip-list").querySelectorAll('[data-act="tipStory"]')].map((x) => Number(x.dataset.arg));
+    openStory("t" + i, ids.map((n) => {
+      const t = all0[n], act = ["Игры и занятия", "На прогулке"].includes(t.topic) ? { act: "planTip", arg: n, label: "Добавить в план" } : {};
+      const slides = [{ over: t.author ? `Советует ${[t.author, t.authorRole].filter(Boolean).join(", ")}` : t.topic, title: t.title, text: t.text, ...act }, ...todos(t).map((x) => ({ over: "Что делать", title: x.short, text: x.text }))];
+      if (t.topic === "Развитие") slides.push({ over: "Важно помнить", title: "У каждого свой темп", text: CARE });
+      return { id: "t" + n, label: t.topic, svg: motif(`${t.short} ${t.title}`, LOOK[t.topic]), slides };
+    }));
+  }
   window.homeTipRow = function (t, i, meta) {
     const svg = motif(`${t.short} ${t.title}`, LOOK[t.topic]);
-    return `<button class="tip-row" data-act="tip" data-arg="${i}">${pic({ svg, img: /^data\/img\/[\w.-]+$/.test(t.img || "") ? t.img : "" })}<span><b>${api.esc(t.title)}</b><small>${t.ad ? "Реклама" : api.esc(meta)}</small></span>${icon("next")}</button>`;
+    return `<button class="tip-row" data-act="${t.ad || api.safeUrl(t.url) || !LOOK[t.topic] && t.topic !== WAIT || t.topic === "Игрушки и развивашки" ? "tip" : "tipStory"}" data-arg="${i}">${pic({ svg, img: /^data\/img\/[\w.-]+$/.test(t.img || "") ? t.img : "" })}<span><b>${api.esc(t.title)}</b><small>${t.ad ? "Реклама" : api.esc(meta)}</small></span>${icon("next")}</button>`;
   };
 
   // ---------- мой план ----------
@@ -716,6 +731,7 @@
     ownDay: (d) => { readOwn(); ui.form.date = d; ownSheet(); },
     slot: (k) => { readOwn(); ui.form.slot = k; ui.form.time = ""; ownSheet(); },
     story: (id) => openStory(id),
+    tipStory: (i) => openTipStory(Number(i)),
     worry: () => { const w = worry(); openStory("worry", [{ id: "worry", label: "Сейчас волнует", svg: motif(`${w.short} ${w.title}`, HEART), slides: worrySlides(w) }]); },
     storyStep: (d) => stepStory(Number(d)),
     storyClose: () => show.box.close(),
