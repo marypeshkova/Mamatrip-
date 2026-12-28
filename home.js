@@ -336,21 +336,21 @@
   const CARE = "Дети развиваются в разном темпе. Если что-то беспокоит, спросите в neuvola.";
   function stories() {
     const k = kid(), out = [], all0 = api.state.data.tips || [];
-    const add = (id, label, svg, slides) => { if (slides.length) out.push({ id, label, svg, slides }); };
-    const plain = (over) => (t) => ({ over, title: t.title, text: t.text });
-    const planned = (over) => (t) => ({ over, title: t.title, text: t.text, act: "planTip", arg: all0.indexOf(t), label: "Добавить в план" });
+    const add = (id, label, svg, slides, src) => { if (slides.length) out.push({ id, label, svg, slides, src }); };
+    const plain = (over) => (t) => ({ over, title: t.title, text: t.text, src: t.source });
+    const planned = (over) => (t) => ({ over, title: t.title, text: t.text, src: t.source, act: "planTip", arg: all0.indexOf(t), label: "Добавить в план" });
     const s = stages()[stageNow(k)], w = worry(), t = dressTip(), a = advice(), W0 = weather();
     if (weekOf(k) != null) {
       own(k).filter((x) => x.topic === WAIT).slice(0, 7).forEach((x, i) => {
         const steps = [{ over: weeksText(x), title: x.title, text: x.text }, ...todos(x).map((y) => ({ over: "Что делать", title: y.short, text: y.text }))];
         if (x.kind) Object.assign(steps[steps.length - 1], { go: "kind:" + x.kind, label: "Найти специалиста" });
-        add("w" + i, x.short || x.title, motif(`${x.short} ${x.title}`), steps);
+        add("w" + i, x.short || x.title, motif(`${x.short} ${x.title}`), steps, x.source);
       });
       return out;
     }
-    if (w) add("worry", w.short, motif(`${w.short} ${w.title}`, HEART), worrySlides(w));
-    if (s) add("now", `${k.name || "Ребёнок"} сейчас`, GROW, [{ over: ageText(monthsOld(k)), title: s.short, text: s.text }, ...todos(s).map((x) => ({ over: "Что делать", title: x.short, text: x.text })), { over: "Важно помнить", title: "У каждого свой темп", text: CARE }]);
-    add("dress", "Как одеть", COAT, [...(t ? [{ over: W0.known ? `Сейчас ${deg(W0.now.t)}` : "По погоде", title: t.title, text: t.text, ...(t.todo ? { act: "dress", label: "Что под что надеть" } : {}) }] : []), ...own(k).filter((x) => x.topic === "Одежда по погоде" && x.tMin == null).map(plain("Полезно знать"))]);
+    if (w) add("worry", w.short, motif(`${w.short} ${w.title}`, HEART), worrySlides(w), w.source);
+    if (s) add("now", `${k.name || "Ребёнок"} сейчас`, GROW, [{ over: ageText(monthsOld(k)), title: s.short, text: s.text }, ...todos(s).map((x) => ({ over: "Что делать", title: x.short, text: x.text })), { over: "Важно помнить", title: "У каждого свой темп", text: CARE, src: "" }], s.source);
+    add("dress", "Как одеть", COAT, [...(t ? [{ over: W0.known ? `Сейчас ${deg(W0.now.t)}` : "По погоде", title: t.title, text: t.text, src: t.source, ...(t.todo ? { act: "dress", label: "Что под что надеть" } : {}) }] : []), ...own(k).filter((x) => x.topic === "Одежда по погоде" && x.tMin == null).map(plain("Полезно знать"))]);
     const turn = (list) => list.map((_, i) => list[(i + dayNo) % list.length]).slice(0, 4);
     add("game", "Во что играть", PLAY, turn(games(k)).map(planned("Поиграть дома")));
     add("walk", "На прогулке", SUN, turn(walks()).map(planned("На улице")));
@@ -426,6 +426,7 @@
     else { if (d > 0) show.box.close(); return; }
     drawStory();
   }
+  const sourceOf = (s) => (s ? `<p class="src">По материалам: ${api.esc(s)}</p>` : ""); // откуда совет: мелко и серым
   const only = (id) => /^t\d+$/.test(id); // советы из списка прочитанными не отмечаем
   function drawStory() {
     const { esc } = api, x = show.list[show.i], z = x.slides[show.n], sec = Math.round(4 + (z.title.length + z.text.length) / 13);
@@ -435,7 +436,7 @@
       <div class="st-top"><span>${esc(x.label)}</span><button data-act="storyClose" aria-label="Закрыть">${icon("close")}</button></div>
       <button class="st-zone prev" data-act="storyStep" data-arg="-1" aria-label="Назад"></button><button class="st-zone next" data-act="storyStep" data-arg="1" aria-label="Дальше"></button>
       <i class="st-art">${painted(x.svg)}</i>
-      <div class="st-text" aria-live="polite"><small>${esc(z.over)}</small><h2>${esc(z.title)}</h2><p>${esc(z.text)}</p></div>
+      <div class="st-text" aria-live="polite"><small>${esc(z.over)}</small><h2>${esc(z.title)}</h2><p>${esc(z.text)}</p>${sourceOf(z.src == null ? x.src : z.src)}</div>
       <div class="st-foot">${z.label ? `<button class="h-btn wide" ${z.go ? `data-go="${z.go}"` : `data-act="${z.act}" data-arg="${z.arg}"`}${added ? " disabled" : ""}>${added ? "Уже в плане" : z.label}</button>` : ""}</div></div>`;
   }
   // Главная тема раздела «Советы»: то, что волнует в этом возрасте.
@@ -463,7 +464,7 @@
       const slides = [{ over: t.author ? `Советует ${[t.author, t.authorRole].filter(Boolean).join(", ")}` : t.topic, title: t.title, text: t.text, ...act }, ...todos(t).map((x) => ({ over: doing(t), title: x.short, text: x.text }))];
       askExpert(t, slides);
       if (t.topic === "Развитие") slides.push({ over: "Важно помнить", title: "У каждого свой темп", text: CARE });
-      return { id: "t" + n, label: t.topic, svg: motif(`${t.short} ${t.title}`, LOOK[t.topic]), slides };
+      return { id: "t" + n, label: t.topic, svg: motif(`${t.short} ${t.title}`, LOOK[t.topic]), slides, src: t.source };
     }));
   }
   window.homeTipRow = function (t, i, meta) {
@@ -799,13 +800,13 @@
     slot: (k) => { readOwn(); ui.form.slot = k; ui.form.time = ""; ownSheet(); },
     story: (id) => openStory(id),
     tipStory: (i) => openTipStory(Number(i)),
-    worry: () => { const w = worry(); openStory("worry", [{ id: "worry", label: "Сейчас волнует", svg: motif(`${w.short} ${w.title}`, HEART), slides: worrySlides(w) }]); },
+    worry: () => { const w = worry(); openStory("worry", [{ id: "worry", label: "Сейчас волнует", svg: motif(`${w.short} ${w.title}`, HEART), slides: worrySlides(w), src: w.source }]); },
     storyStep: (d) => stepStory(Number(d)),
     storyClose: () => show.box.close(),
     tip: (i) => {
       const { esc, safeUrl } = api, t = api.state.data.tips[i], list = todos(t);
       openSheet(`${t.ad ? `<span class="tag ad">Реклама</span>` : ""}<h2>${esc(t.title)}</h2>${t.author ? `<p class="h-care">Советует ${esc([t.author, t.authorRole].filter(Boolean).join(", "))}</p>` : ""}<p>${esc(t.text)}</p>
-        ${list.length ? `<h3>${doing(t)}</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
+        ${list.length ? `<h3>${doing(t)}</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${sourceOf(t.source)}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
         ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${t.topic === WAIT ? `<p class="h-care">Совет общий. О своём самочувствии спрашивайте в neuvola.</p>${t.kind ? `<button class="h-btn wide" data-go="kind:${esc(t.kind)}">Найти специалиста</button>` : ""}` : ""}${safeUrl(t.url) ? `<a class="h-btn wide${t.kind && t.topic === WAIT ? " soft" : ""}" href="${esc(t.url)}" data-ext="1"${t.ad ? ` rel="sponsored noopener"` : ""}>${SHELF_TOPICS.includes(t.topic) ? "Перейти к товару" : "Подробнее"}</a>` : ""}`);
     },
     agency: (id) => openSheet(api.agencyPage(id)),
@@ -833,7 +834,7 @@
     check: (id) => { done.ids = done.ids.includes(id) ? done.ids.filter((x) => x !== id) : done.ids.concat(id); save("mt_done", done); api.render(); },
     // Как одеть сейчас и, по кнопкам сверху, в любую другую погоду.
     dress: (a) => { const b = a === "" || a == null ? weather().band : +a, t = dressTip(b); if (show.box) show.box.classList.add("hold"); // пока открыта подсказка, история стоит
-      openSheet(`<h2>Как одеть</h2><div class="p-chips dress-t" role="group" aria-label="Погода">${WEATHER.map((w, i) => (dressTip(i) ? `<button data-act="dress" data-arg="${i}" aria-pressed="${i === b}">${w.label}</button>` : "")).join("")}</div><p>${api.esc(t.text)}</p>${layers(t)}${all("Одежда по погоде", "Все советы по одежде")}`); },
+      openSheet(`<h2>Как одеть</h2><div class="p-chips dress-t" role="group" aria-label="Погода">${WEATHER.map((w, i) => (dressTip(i) ? `<button data-act="dress" data-arg="${i}" aria-pressed="${i === b}">${w.label}</button>` : "")).join("")}</div><p>${api.esc(t.text)}</p>${layers(t)}${sourceOf(t.source)}${all("Одежда по погоде", "Все советы по одежде")}`); },
     close: () => sheet.close()
   };
   document.addEventListener("input", (ev) => {
