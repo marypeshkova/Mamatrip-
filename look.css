@@ -152,3 +152,12 @@ body { min-height: 100vh; }
 .tip-topics { margin: 12px 0 0; padding: 20px 12px; border-radius: 32px; background: #fff; box-shadow: var(--soft); }
 .tips-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; } .tips-top .out-title { margin: 0; font-size: 28px; }
 .tips-top button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); }
+
+/* Настройки */
+.i.fill { fill: currentColor; stroke: none; }
+.sheet.full h3 { margin: 6px 0 -4px; font-size: 16px; font-weight: 600; }
+.s-list { display: grid; gap: 8px; }
+.s-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border: 0; border-radius: 22px; background: var(--bg2); color: var(--ink); text-align: left; text-decoration: none; }
+.s-row > span:not(.h-ava) { flex: 1; min-width: 0; } .s-row b, .s-empty b { display: block; font-size: 16px; font-weight: 600; } .s-row small { color: #5f636c; font-size: 14px; } .s-row > .i { flex: none; }
+.s-row .h-ava { width: 40px; height: 40px; font-size: 17px; } .s-row .h-ava.plus { background: #fff; color: var(--ink); }
+.s-empty { margin: 0; padding: 12px 14px; border-radius: 22px; background: var(--bg2); color: #5f636c; font-size: 14px; }

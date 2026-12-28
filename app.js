@@ -552,7 +552,7 @@
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
     else if (where === "tips") { state.good = ""; state.topic = topic || ""; openTab("tips"); } else if (where === "specialists") { state.kinds.clear(); state.group = ""; openTab("people"); } else openTab(where);
   }
-  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  const homeApi = { contact: (CFG.forms || {}).contact, demo: CFG.demo, state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
   function savePlace(id) {
     if (!state.saved.delete(id)) state.saved.add(id);
     if (!state.saved.size && state.placeType === SAVED) state.placeType = "";
