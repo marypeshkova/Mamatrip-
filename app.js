@@ -553,20 +553,26 @@
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
     else if (where === "tips") { state.good = ""; state.topic = topic || ""; openTab("tips"); } else if (where === "specialists") { state.kinds.clear(); state.group = ""; openTab("people"); } else openTab(where);
   }
-  const homeApi = { state, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
+  // Темы для блока «Советы» на главной. У рекомендаций там свой блок, а «Что волнует» и так первая картинка.
+  const tipTopics = () => { const have = new Set(tipList().map((x) => x.topic)); return TOPICS.filter((t) => t !== GOODS && t !== "Что волнует" && have.has(t)); };
+  const homeApi = { state, tipTopics, esc, safeUrl, tipAgeOk, cityOk, ageOk, langOk, extraOk, districtOk, fmtTime, dayKey, tz, cta, speaks, people: allPeople, personPage, eventPage, placePage, savePlace, agencyPage, personFace: face, personPrice, forBirth: (s) => kindsOf(s).some((k) => groupOf(k) === "Роды и восстановление"), setFilter, go, render: () => render() };
   function savePlace(id) {
     if (!state.saved.delete(id)) state.saved.add(id);
     if (!state.saved.size && state.placeType === SAVED) state.placeType = "";
     localStorage.setItem("mt_saved", JSON.stringify([...state.saved]));
   }
   window.joinStart({ esc, safeUrl, form: (CFG.forms || {}).joinSpecialist, nannyForm: (CFG.forms || {}).joinNanny, demo: CFG.demo, groups: GROUPS, nanny: NANNY, langs: LANG_NAMES, personCard, personPage });
-  function openTab(tab) {
+  // «Советы» открываются с главной, своей вкладки у них нет: внизу остаётся подсвеченной «Главная».
+  const markTab = () => document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === (state.tab === "tips" ? "home" : state.tab)));
+  let homeY = 0; // где остановились на главной, чтобы стрелка «назад» вернула туда же
+  function openTab(tab, y = 0) {
+    if (state.tab === "home") homeY = window.scrollY;
     state.tab = tab; state.picked = [];
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
-    window.scrollTo(0, 0); render();
+    markTab(); render(); window.scrollTo(0, y);
+    document.querySelectorAll("#view .topics .on").forEach((x) => { x.parentNode.scrollLeft = x.offsetLeft - x.parentNode.offsetLeft - 60; }); // выбранная тема видна сразу
     if (window.plausible) window.plausible("tab", { props: { tab } });
   }
-  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `<h1 class="out-title">Советы</h1>${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
+  const VIEWS = { home: () => window.renderHome(), out: renderOut, tips: () => `<div class="tips-top"><button data-back aria-label="Назад на главную"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="out-title">Советы</h1></div>${chosen()}${renderTips()}`, people: () => `<h1 class="out-title">Специалисты и няни</h1>${chosen()}${renderPeople()}` };
   function render() {
     const view = document.getElementById("view");
     if (!state.data) { view.innerHTML = empty("Загружаем…"); return; }
@@ -642,6 +648,7 @@
       window.homePosition((lat, lon) => { state.me = [lat, lon]; state.meText = ""; render(); }, () => { state.meText = "Нет доступа к геопозиции. Попробовать ещё раз"; render(); });
       return;
     }
+    if (ev.target.closest("[data-back]")) return openTab("home", homeY);
     const good = ev.target.closest("button[data-good]");
     if (good) { state.good = good.dataset.good; render(); return; }
     if (when) { state.picked = []; state.when = when.dataset.when; state.limit = 20; window.scrollTo(0, 0); render(); return; }
@@ -669,7 +676,7 @@
   if (startTab === "nannies") state.group = "Няни";
   if (startTab && (VIEWS[startTab] || MAP[startTab])) {
     if (MAP[startTab]) { state.tab = MAP[startTab][0]; if (MAP[startTab][1]) state.when = MAP[startTab][1]; } else state.tab = startTab;
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === state.tab));
+    markTab();
   }
 
   document.querySelectorAll('.chips[data-filter="city"] button').forEach((b) => b.classList.toggle("on", state.f.city.has(b.dataset.value)));

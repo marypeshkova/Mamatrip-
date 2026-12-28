@@ -319,7 +319,7 @@
   }
   const worrySlides = (w) => [{ over: "Сейчас волнует", title: w.title, text: w.text }, ...todos(w).map((x, i) => ({ over: `Шаг ${i + 1}`, title: x.short, text: x.text }))];
   const weeksText = (t) => (t.weekMin ? `${t.weekMin}–${t.weekMax || 42}-я неделя` : `до ${t.weekMax}-й недели`);
-  // Для вкладки «Советы»: подходит ли совет семье, где ждут малыша, и подпись со сроком.
+  // Для страницы «Советы»: подходит ли совет семье, где ждут малыша, и подпись со сроком.
   window.homeWait = { topic: WAIT, fits: (t) => kids().some((k) => k.due && (t.weekMax == null ? 42 : t.weekMax) >= weekOf(k)), label: weeksText };
   // Важные даты считаем от срока родов. Правила Kela и сроки УЗИ проверены на kela.fi и hel.fi 24.12.2026.
   function dates(k) {
@@ -348,8 +348,10 @@
   function storyRow() {
     const list = stories();
     if (!list.length) return "";
-    return `<section class="h-stories" aria-label="Советы"><div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
-      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div></section>`;
+    const topics = api.tipTopics();
+    return `<section class="h-stories">${head("Советы", "tips")}<div class="h-scroll">${list.map((x) => `<button class="h-story${seen.ids.includes(x.id) ? " seen" : ""}" data-act="story" data-arg="${x.id}">
+      ${painted(x.svg)}<b><span>${api.esc(x.label)}</span></b></button>`).join("")}</div>
+      ${topics.length ? `<div class="topics h-topics" aria-label="Темы советов">${topics.map((t) => `<button data-go="tips:${api.esc(t)}">${api.esc(t)}</button>`).join("")}</div>` : ""}</section>`;
   }
   const show = { box: null, list: [], i: 0, n: 0 };
   function openStory(id, only) {
