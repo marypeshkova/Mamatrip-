@@ -32,7 +32,7 @@
     picked: [],
     price: "",      // "" | "0" | "10" | "20": бесплатно или не дороже
     cheap: false,
-    placeType: "",
+    placeType: "", mom: "",
     room: false,
     saved: new Set(JSON.parse(localStorage.getItem("mt_saved") || "[]")), // места, которые мама сохранила
     limit: 20,     // сколько мест показано в списке
@@ -132,15 +132,19 @@
   }
 
   // Вид места: в таблице он может быть записан по-фински или в единственном числе.
-  const PLACE_TYPES = [["Торговые центры", /торгов/i], ["Детские магазины", /магазин/i], ["Игровые", /игров/i], ["Библиотеки", /библиот|kirjasto/i], ["Музеи", /музе|museo/i], ["Площадки", /площадк|leikkipuisto/i], ["Бассейны", /бассейн|uimahalli/i], ["Культурные центры", /культур/i]];
+  const PLACE_TYPES = [["Для мам", /для мам|мамы?$|для малыш/i], ["Торговые центры", /торгов/i], ["Детские магазины", /магазин/i], ["Игровые", /игров/i], ["Библиотеки", /библиот|kirjasto/i], ["Музеи", /музе|museo/i], ["Площадки", /площадк|leikkipuisto/i], ["Бассейны", /бассейн|uimahalli/i], ["Культурные центры", /культур/i]];
   const placeType = (p) => (PLACE_TYPES.find((x) => x[1].test(p.type || "")) || ["Другое"])[0];
   const SAVED = "Сохранённые";
   const isShop = (p) => placeType(p) === "Детские магазины"; // цена входа и комната матери тут ни к чему
+  // Студии, массаж и встречи для беременных и мам с малышами. Подробный выбор по колонке «Для мам».
+  const forMoms = (p) => placeType(p) === "Для мам";
+  const MOM_TAGS = ["беременным", "с малышом", "йога и спорт", "массаж", "встречи", "бассейн"];
+  const noRoom = (p) => isShop(p) || forMoms(p);
   const hasRoom = (p) => /^да/i.test(p.room || "");
   function roomTag(p) {
     if (hasRoom(p)) return `<span class="tag good">комната матери и ребёнка${p.room.length > 3 ? ": " + esc(p.room.replace(/^да[\s,:]*/i, "")) : ""}</span>`;
     if (/^нет/i.test(p.room || "")) return '<span class="tag">без комнаты матери и ребёнка</span>';
-    return placeType(p) === "Площадки" || isShop(p) ? "" : '<span class="tag unknown">комната матери и ребёнка: не проверено</span>';
+    return placeType(p) === "Площадки" || noRoom(p) ? "" : '<span class="tag unknown">комната матери и ребёнка: не проверено</span>';
   }
   const priceTag = (x) => (x.free ? '<span class="tag good">бесплатно</span>' : x.price && !safeUrl(x.price) ? `<span class="tag">${esc(x.price)}</span>` : '<span class="tag unknown">цена на сайте</span>');
 
@@ -178,7 +182,7 @@
       return { x: e, going, title: e.title, line: going ? `до ${new Date(e.end).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: tz })}` : `${dd}, ${fmtTime(e.start)}` };
     }).sort((a, b) => a.going - b.going || dry(a.x) - dry(b.x));
     const open = days.filter((d) => !HOLIDAYS.some((h) => h[0] === d.slice(5))), types = new Set();
-    const spots = !open.length ? [] : places.filter((p) => !isShop(p) && !/пн.{1,3}пт/i.test(p.hours || "") && placeType(p) !== "Площадки").sort((a, b) => dry(a) - dry(b))
+    const spots = !open.length ? [] : places.filter((p) => !noRoom(p) && !/пн.{1,3}пт/i.test(p.hours || "") && placeType(p) !== "Площадки").sort((a, b) => dry(a) - dry(b))
       .filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 4)
       .map((p) => ({ x: p, place: true, title: p.name, line: `${open.map((d) => shortDay(d + "T12:00:00Z")).join(" и ")}, часы на сайте` }));
     const mix = [];
@@ -226,7 +230,7 @@
         <div class="tags">
           ${e.translated === false ? '<span class="tag unknown">без перевода</span>' : ""}
           ${priceTag(e)}
-          ${age ? `<span class="tag">${esc(age)}</span>` : ""}
+          ${age ? `<span class="tag">${esc(age)}</span>` : ""}${(e.moms || []).length ? '<span class="tag good">можно беременным</span>' : ""}
           ${(e.langs || []).length ? `<span class="tag">язык: ${esc(langList(e.langs))}</span>` : ""}
           ${e.where === "outdoor" ? '<span class="tag">на улице</span>' : e.where === "indoor" ? '<span class="tag">в помещении</span>' : ""}
         </div>
@@ -243,7 +247,7 @@
           ${isShop(p) ? "" : priceTag(p)}
           ${p.play ? `<span class="tag good">игровая: ${esc(p.play)}</span>` : ""}
           ${roomTag(p)}
-          ${(p.amenities || []).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}
+          ${(p.moms || []).slice(0, 3).map((a) => `<span class="tag${MOM_TAGS.indexOf(a) < 2 ? " good" : ""}">${esc(a)}</span>`).join("")}${(p.amenities || []).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}
           ${(p.langs || []).length ? `<span class="tag">персонал: ${esc(langList(p.langs))}</span>` : ""}
         </div>
         <div class="actions"><button class="btn" data-act="place" data-arg="${esc(p.id)}">Подробнее</button>${mapLink(p)}</div>
@@ -268,7 +272,7 @@
       ${e.translated && e.original ? `<p class="h-care">На сайте: ${esc(e.original)}</p>` : e.translated === false ? `<p class="h-care">Название и описание пока без перевода</p>` : ""}
       ${e.description ? `<p>${esc(e.description)}</p>` : ""}
       <dl>${factRow("Когда", esc(when[0].toUpperCase() + when.slice(1)))}${factRow("Ещё даты", more.map(esc).join(", "))}${factRow("Где", [e.place, e.address, e.district].filter((x, i, a) => x && a.indexOf(x) === i).map(esc).join(", "))}
-        ${factRow("Цена", priceText(e))}${factRow("Возраст", esc(ageLine(e)))}${factRow("Язык", esc(langList(e.langs)))}${factRow("Условия", roof[e.where])}</dl>
+        ${factRow("Цена", priceText(e))}${factRow("Возраст", esc(ageLine(e)))}${factRow("Беременным", (e.moms || []).length ? "Можно прийти" : "")}${factRow("Язык", esc(langList(e.langs)))}${factRow("Условия", roof[e.where])}</dl>
       ${photoBy(e)}<div class="p-book">${going ? "" : window.homePlus(e)}${mapLink(e, "h-btn soft")}${link(e.url, "Сайт", "h-btn soft")}</div></div>`;
   }
   function placePage(id) {
@@ -276,7 +280,7 @@
     return `<div class="p-page x-page">${p.img ? window.homeCover(p, p.type, "", "x-cover") : ""}<h2>${esc(p.name)}</h2>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}
       <dl>${factRow("Что это", esc(p.type || ""))}${factRow("Часы", esc(p.hours || "Смотрите на сайте"))}${factRow("Где", [p.address, p.district].filter(Boolean).map(esc).join(", "))}${isShop(p) ? "" : factRow("Цена", priceText(p))}
-        ${factRow("Игровая", esc(p.play || ""))}${isShop(p) ? "" : factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow(isShop(p) ? "Что продают" : "Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
+        ${factRow("Игровая", esc(p.play || ""))}${factRow("Для кого", (p.moms || []).filter((a) => MOM_TAGS.indexOf(a) < 2).map(esc).join(", "))}${factRow("Язык", esc(langList(p.langs)))}${noRoom(p) ? "" : factRow("Комната матери и ребёнка", hasRoom(p) ? esc(p.room) : /^нет/i.test(p.room || "") ? "Нет" : "Не проверено")}${factRow(isShop(p) ? "Что продают" : "Удобства", (p.amenities || []).map(esc).join(", "))}</dl>
       ${photoBy(p)}<div class="x-save">${saveButton(p)}</div><div class="p-book"><button class="h-btn" data-act="planPlace" data-arg="${esc(p.id)}">Добавить в план</button>${mapLink(p, "h-btn soft")}${link(p.url, "Сайт", "h-btn soft")}</div></div>`;
   }
 
@@ -286,6 +290,7 @@
     const inPlaces = state.when === "places";
     const places = state.when === "events" ? [] : (state.data.places || []).filter(fits)
       .filter((p) => !inPlaces || (!state.placeType || (state.placeType === SAVED ? state.saved.has(String(p.id)) : placeType(p) === state.placeType)))
+      .filter((p) => !inPlaces || state.placeType !== "Для мам" || !state.mom || (p.moms || []).includes(state.mom))
       .filter((p) => !state.room || hasRoom(p))
       .sort((a, b) => (state.cheap ? byPrice(a, b) : 0) || (state.me ? (km(a) ?? 1e4) - (km(b) ?? 1e4) : 0) || useful(b) - useful(a) || String(a.name).localeCompare(String(b.name), "ru"));
     if (state.when === "places") return { places, dated: [], ongoing: [], weekly: [], every: [], days: null, now };
@@ -357,7 +362,7 @@
     const { places, days, dated, ongoing, weekly, every, now } = outLists();
     const spots = state.when === "places";
     const nav = `<div class="out-head"><div class="subnav"><button data-when="all" class="${spots ? "" : "on"}">События</button><button data-when="places" class="${spots ? "on" : ""}">Места</button></div><div class="view-switch" role="group" aria-label="Вид"><button data-map="0" aria-pressed="${!state.map}" aria-label="Списком"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button><button data-map="1" aria-pressed="${state.map}" aria-label="На карте"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14"/></svg></button></div></div>
-      ${spots ? `<div class="topics">${["", ...(state.saved.size ? [SAVED] : []), ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>`
+      ${spots ? `<div class="topics">${["", ...(state.saved.size ? [SAVED] : []), ...PLACE_TYPES.map((x) => x[0]).filter((k) => (state.data.places || []).some((p) => cityOk(p) && placeType(p) === k && (k !== "Для мам" || ageOk(p))))].map((k) => `<button data-place="${k}" class="${state.placeType === k ? "on" : ""}">${k || "Все"}</button>`).join("")}</div>${state.placeType === "Для мам" ? `<div class="topics pick">${MOM_TAGS.map((k) => `<button data-mom="${k}" class="${state.mom === k ? "on" : ""}" aria-pressed="${state.mom === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}`
         : `<div class="topics when">${Object.entries(WHEN).map(([k, v]) => `<button data-when="${k}" class="${state.when === k ? "on" : ""}">${v}</button>`).join("")}</div>`}${chosen()}`;
     if (state.map) return nav + `<div class="map-slot"><button class="map-near" data-near>Рядом со мной</button><div class="map-card" hidden></div></div>
       <p class="map-legend">${spots ? `<i class="place"></i>места` : `<i class="event"></i>события`}</p>`;
@@ -383,7 +388,7 @@
     if (!html) html = empty(days ? "На этот день событий нет, но можно пойти в одно из мест ниже." : "Под эти фильтры событий нет. Попробуйте убрать часть фильтров.");
     if (places.length && state.when !== "events") {
       const types = new Set(); // по одному месту каждого вида, чтобы был выбор
-      const kinds = places.filter((p) => !isShop(p)).filter((p) => state.when !== "weekend" || !/пн.{1,3}пт/i.test(p.hours || "")).filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
+      const kinds = places.filter((p) => !noRoom(p)).filter((p) => state.when !== "weekend" || !/пн.{1,3}пт/i.test(p.hours || "")).filter((p) => !types.has(placeType(p)) && types.add(placeType(p))).slice(0, 5);
       html += `<h2 class="out-h">${state.when === "weekend" ? "Места на выходные" : "Можно в любой день"}</h2>${mix.length ? "" : holiday()}` + kinds.map(placeCard).join("");
       if (places.length > kinds.length) html += `<button class="show-all" data-when="places">Все места</button>`;
     }
@@ -547,8 +552,8 @@
     if (name === "city") localStorage.setItem("mt_city", JSON.stringify(values));
   }
   function go(target) {
-    const [where, topic] = target.split(":");
-    if (where === "events" || where === "places") { state.when = where === "places" ? "places" : topic === "today" ? "today" : "all"; state.map = topic === "map"; state.limit = 20; if (where === "places") state.placeType = topic || ""; openTab("out"); }
+    const [where, topic, more] = target.split(":");
+    if (where === "events" || where === "places") { state.when = where === "places" ? "places" : topic === "today" ? "today" : "all"; state.map = topic === "map"; state.limit = 20; if (where === "places") { state.placeType = topic || ""; state.mom = more || ""; } openTab("out"); }
     else if (where === "nannies") { state.kinds.clear(); state.group = "Няни"; openTab("people"); }
     else if (where === "birth") { state.kinds.clear(); state.group = "Для мамы"; openTab("people"); }
     else if (where === "kind") { state.kinds = new Set([KINDS.find((k) => k.toLowerCase() === topic.toLowerCase()) || topic]); state.group = groupOf([...state.kinds][0]); openTab("people"); }
@@ -644,8 +649,10 @@
     const when = ev.target.closest("button[data-when]");
     const kindOfMap = ev.target.closest("button[data-map]");
     if (kindOfMap) { state.map = kindOfMap.dataset.map === "1"; state.picked = []; render(); return; }
+    const mom = ev.target.closest("button[data-mom]");
+    if (mom) { state.picked = []; state.mom = state.mom === mom.dataset.mom ? "" : mom.dataset.mom; state.limit = 20; render(); return; }
     const pick = ev.target.closest("button[data-place]");
-    if (pick) { state.picked = []; state.placeType = pick.dataset.place; state.limit = 20; render(); return; }
+    if (pick) { state.picked = []; state.placeType = pick.dataset.place; state.mom = ""; state.limit = 20; render(); return; }
     const clear = ev.target.closest("button[data-clear]");
     if (clear) { state.picked = []; clearPick(clear.dataset.clear); render(); return; }
     if (ev.target.closest("button[data-more]")) { state.limit += 20; render(); return; }

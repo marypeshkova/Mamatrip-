@@ -380,12 +380,25 @@
     return `<section class="h-dates">${head("Важные даты")}${list.map((x) => { const on = inPlan("d:" + x.id), [day, mon] = new Date(x.date + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: "UTC" }).split(" ");
       return `<div class="h-dayrow"><i><b>${day}</b>${esc(mon.replace(".", ""))}</i><span><b>${esc(x.title)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</span><button class="h-add" data-act="planDate" data-arg="${x.id}" aria-pressed="${on}" aria-label="${on ? "В плане, убрать" : "В план"}: ${esc(x.title)}">${icon(on ? "check" : "plus")}</button></div>`; }).join("")}</section>`;
   }
+  // Куда сходить беременной: встречи, где ждут и будущих мам, потом студии и массаж.
+  function pregnantBlock() {
+    const { esc, state, cityOk, tz } = api, names = new Set();
+    const meet = nearEvents().filter((e) => (e.moms || []).includes("беременным") && !names.has(e.place) && names.add(e.place)).slice(0, 2);
+    const spots = (state.data.places || []).filter((p) => cityOk(p) && (p.moms || []).includes("беременным")), mix = [];
+    const rows = ["йога и спорт", "встречи", "массаж"].map((k) => spots.filter((p) => p.moms.includes(k))); // по одному каждого вида, чтобы был выбор
+    for (let i = 0; rows.some((x) => x[i]); i++) rows.forEach((x) => { if (x[i] && !mix.includes(x[i])) mix.push(x[i]); });
+    if (!meet.length && !mix.length) return "";
+    const card = (act, id, what, name, foot) => `<button class="h-person h-mom" data-act="${act}" data-arg="${esc(id)}"><small>${esc(what)}</small><b>${esc(name)}</b><em>${esc(foot)}</em></button>`;
+    return `<section>${head("Куда сходить беременной", "places:Для мам:беременным")}<div class="h-scroll">${meet.map((e) => card("event", e.id, "Встреча", e.place, new Date(e.start).toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: tz }) + (e.free ? ", бесплатно" : "")))
+      .concat(mix.slice(0, 6).map((p) => card("place", p.id, p.moms.includes("йога и спорт") ? "Йога и спорт" : p.moms.includes("массаж") ? "Массаж" : "Встреча", p.name, p.free ? "Бесплатно" : p.price || "Цена на сайте"))).join("")}</div></section>`;
+  }
   // Быстрые входы: главные разделы плитками, как в приложениях банков.
   function tiles() {
     const born = weekOf(kid()) == null;
     const list = [["pinwheel", "Игровые", "places:Игровые"], ["books", "Библиотеки", "places:Библиотеки"], ["handbag-simple", "Торговые центры", "places:Торговые центры"],
       ["bank", "Музеи", "places:Музеи"], ["storefront", "Детские магазины", "places:Детские магазины"], ["map-pin", "Все места", "places"]];
     if (!born) list.splice(0, 1, ["flower-lotus", "Роды", "birth"]);
+    else if (kid() && monthsOld(kid()) < 12) list.splice(0, 1, ["flower-lotus", "Студии для мам", "places:Для мам:с малышом"]); // до года игровые ещё рано
     return `<section class="h-tiles three" aria-label="Разделы">${list.map(([i, name, go]) => `<button data-go="${go}"><i>${painted(i)}</i><span>${name}</span></button>`).join("")}</section>`;
   }
   function storyRow() {
@@ -622,7 +635,7 @@
 
   window.renderHome = function () {
     if (!fam && ui.step < 0) startSetup();
-    return `<div class="home">${hero()}<div class="h-body">${weekOf(kid()) != null ? storyRow() + datesBlock() + tiles() + experts() + events() + plan() + buyBlock() : events() + storyRow() + tiles() + plan() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
+    return `<div class="home">${hero()}<div class="h-body">${weekOf(kid()) != null ? storyRow() + pregnantBlock() + datesBlock() + tiles() + experts() + events() + plan() + buyBlock() : events() + storyRow() + tiles() + plan() + buyBlock() + experts()}${api.cta("suggestPlace", "Предложить место")}</div></div>`;
   };
 
   // ---------- подробности: шторка снизу ----------

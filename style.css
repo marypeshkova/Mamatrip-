@@ -541,3 +541,4 @@ a.h-btn { text-decoration: none; }
 .flag[aria-pressed="true"] { color: var(--violet); } .flag[aria-pressed="true"] .i { fill: currentColor; }
 .x-page > h2:first-child { padding-right: 48px; }
 .view-switch button { display: grid; place-items: center; min-width: 48px; }
+.h-mom small { margin: 0 0 6px; } .h-mom b { display: block; }

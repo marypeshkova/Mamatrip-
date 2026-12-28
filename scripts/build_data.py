@@ -131,6 +131,9 @@ def airtable_rows(table):
             return rows
 
 
+# В описании прямо сказано, что ждут и будущих мам.
+EXPECTING = re.compile(r"perheenjäsentä odotta|(?:lasta|vauvaa) odotta|odottavat (?:äidit|vanhemmat|perheet)|odottaville|raskaana|expecting (?:a|parents|mothers|famil)", re.I)
+
 CITY_NAMES = {"helsinki": "Helsinki", "helsingfors": "Helsinki", "хельсинки": "Helsinki",
               "espoo": "Espoo", "esbo": "Espoo", "эспоо": "Espoo",
               "hämeenlinna": "Hämeenlinna", "hameenlinna": "Hämeenlinna", "tavastehus": "Hämeenlinna", "хямеенлинна": "Hämeenlinna"}
@@ -151,6 +154,7 @@ def map_place(f):
         "hours": text(f.get("Часы работы")), "lat": num(f.get("Широта")), "lon": num(f.get("Долгота")),
         "notes": text(f.get("Заметки")),
         "room": text(f.get("Комната матери и ребёнка")), "play": text(f.get("Игровая зона")),
+        "moms": [x.lower() for x in as_list(f.get("Для мам"))],
     }
 
 
@@ -329,6 +333,7 @@ def city_events():
                 "ageMin": age_min, "ageMax": age_max,
                 "langs": [x["@id"].rstrip("/").split("/")[-1].split("?")[0] for x in e.get("in_language", []) if "@id" in x],
                 "where": "outdoor" if OUTDOOR.search(f"{fi} {note}") and not INDOOR.search(f"{fi} {note}") else "indoor" if INDOOR.search(f"{fi} {note} {pick(loc.get('name'), 'fi')}") else "", "url": pick(e.get("info_url"), "en", "fi", "sv"), "amenities": [], "source": "linkedevents",
+                "moms": ["беременным"] if EXPECTING.search(" ".join(strip_html(pick(e.get(k), "fi", "en")) for k in ("name", "short_description", "description"))) else [],
             })
         url, pages = data.get("meta", {}).get("next"), pages + 1
     mark_weekly(out)
