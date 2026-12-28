@@ -167,6 +167,7 @@
   const todos = (t) => String(t.todo || "").split(/\n+/).filter(Boolean).map((x) => {
     const [a, b] = x.split(/\s*\|\s*/); return { short: a, text: b || "" };
   });
+  const doing = (t) => (t.topic === "Одежда по погоде" ? "Что под что" : "Что делать");
   // ---------- погода ----------
   const EDGES = [-10, 0, 5, 12];
   // Границу переходим с запасом, иначе около нуля совет прыгал бы каждый день.
@@ -345,7 +346,7 @@
     }
     if (w) add("worry", w.short, motif(`${w.short} ${w.title}`, HEART), worrySlides(w));
     if (s) add("now", `${k.name || "Ребёнок"} сейчас`, GROW, [{ over: ageText(monthsOld(k)), title: s.short, text: s.text }, ...todos(s).map((x) => ({ over: "Что делать", title: x.short, text: x.text })), { over: "Важно помнить", title: "У каждого свой темп", text: CARE }]);
-    add("dress", "Как одеть", COAT, [...(t ? [{ over: W0.known ? `Сейчас ${deg(W0.now.t)}` : "По погоде", title: t.title, text: t.text }] : []), ...own(k).filter((x) => x.topic === "Одежда по погоде" && x.tMin == null).map(plain("Полезно знать"))]);
+    add("dress", "Как одеть", COAT, [...(t ? [{ over: W0.known ? `Сейчас ${deg(W0.now.t)}` : "По погоде", title: t.title, text: t.text, ...(t.todo ? { act: "dress", label: "Что под что надеть" } : {}) }] : []), ...own(k).filter((x) => x.topic === "Одежда по погоде" && x.tMin == null).map(plain("Полезно знать"))]);
     const turn = (list) => list.map((_, i) => list[(i + dayNo) % list.length]).slice(0, 4);
     add("game", "Во что играть", PLAY, turn(games(k)).map(planned("Поиграть дома")));
     add("walk", "На прогулке", SUN, turn(walks()).map(planned("На улице")));
@@ -453,7 +454,7 @@
     const ids = [...row.closest(".tip-list").querySelectorAll('[data-act="tipStory"]')].map((x) => Number(x.dataset.arg));
     openStory("t" + i, ids.map((n) => {
       const t = all0[n], act = ["Игры и занятия", "На прогулке"].includes(t.topic) ? { act: "planTip", arg: n, label: "Добавить в план" } : {};
-      const slides = [{ over: t.author ? `Советует ${[t.author, t.authorRole].filter(Boolean).join(", ")}` : t.topic, title: t.title, text: t.text, ...act }, ...todos(t).map((x) => ({ over: "Что делать", title: x.short, text: x.text }))];
+      const slides = [{ over: t.author ? `Советует ${[t.author, t.authorRole].filter(Boolean).join(", ")}` : t.topic, title: t.title, text: t.text, ...act }, ...todos(t).map((x) => ({ over: doing(t), title: x.short, text: x.text }))];
       if (t.topic === "Развитие") slides.push({ over: "Важно помнить", title: "У каждого свой темп", text: CARE });
       return { id: "t" + n, label: t.topic, svg: motif(`${t.short} ${t.title}`, LOOK[t.topic]), slides };
     }));
@@ -621,11 +622,14 @@
       sheet = document.createElement("dialog");
       sheet.className = "sheet";
       sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+      sheet.addEventListener("close", () => { if (show.box) show.box.classList.remove("hold"); });
       document.body.appendChild(sheet);
     }
     sheet.innerHTML = `<div class="sheet-in"><button class="sheet-x" data-act="close" aria-label="Закрыть">${icon("close")}</button>${html}</div>`;
     if (!sheet.open) sheet.showModal();
   }
+  // Одежда по порядку: что на тело, что сверху, какие носки.
+  const layers = (t) => { const list = todos(t); return list.length ? `<h3>${doing(t)}</h3><ol class="h-todo layers">${list.map((x) => `<li><b>${api.esc(x.short)}</b>${api.esc(x.text)}</li>`).join("")}</ol>` : ""; };
   const all = (topic, text) => `<button class="h-btn wide" data-go="tips:${topic}">${text}</button>`;
   // ---------- знакомство ----------
   const blank = () => ({ id: "k" + Date.now().toString(36), name: "", y: "", m: "", d: "" });
@@ -786,7 +790,7 @@
     tip: (i) => {
       const { esc, safeUrl } = api, t = api.state.data.tips[i], list = todos(t);
       openSheet(`${t.ad ? `<span class="tag ad">Реклама</span>` : ""}<h2>${esc(t.title)}</h2>${t.author ? `<p class="h-care">Советует ${esc([t.author, t.authorRole].filter(Boolean).join(", "))}</p>` : ""}<p>${esc(t.text)}</p>
-        ${list.length ? `<h3>Что делать</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
+        ${list.length ? `<h3>${doing(t)}</h3><ul class="h-todo">${list.map((x) => `<li><b>${esc(x.short)}</b>${esc(x.text)}</li>`).join("")}</ul>` : ""}${t.topic === "Развитие" ? `<p class="h-care">${CARE}</p>` : ""}
         ${t.example ? `<p class="h-care">Например: ${esc(t.example)}</p>` : ""}${t.topic === WAIT ? `<p class="h-care">Совет общий. О своём самочувствии спрашивайте в neuvola.</p>${t.kind ? `<button class="h-btn wide" data-go="kind:${esc(t.kind)}">Найти специалиста</button>` : ""}` : ""}${safeUrl(t.url) ? `<a class="h-btn wide${t.kind && t.topic === WAIT ? " soft" : ""}" href="${esc(t.url)}" data-ext="1"${t.ad ? ` rel="sponsored noopener"` : ""}>${SHELF_TOPICS.includes(t.topic) ? "Перейти к товару" : "Подробнее"}</a>` : ""}`);
     },
     agency: (id) => openSheet(api.agencyPage(id)),
@@ -812,7 +816,8 @@
     city: (v) => { ui.draft.city = v; drawSetup(); },
     lang: (v) => { const l = ui.draft.langs; ui.draft.langs = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); drawSetup(); },
     check: (id) => { done.ids = done.ids.includes(id) ? done.ids.filter((x) => x !== id) : done.ids.concat(id); save("mt_done", done); api.render(); },
-    dress: () => { const t = dressTip(); openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${all("Одежда по погоде", "Все советы по одежде")}`); },
+    dress: () => { const t = dressTip(); if (show.box) show.box.classList.add("hold"); // пока открыта подсказка, история стоит
+      openSheet(`<h2>${api.esc(t.title)}</h2><p>${api.esc(t.text)}</p>${layers(t)}${all("Одежда по погоде", "Все советы по одежде")}`); },
     close: () => sheet.close()
   };
   document.addEventListener("input", (ev) => {
