@@ -298,12 +298,15 @@
   function saveFam(x) { fam = { kids: [], active: "", city: "", langs: [], ...fam, ...x }; save("mt_family", fam); }
   // Анкета ребёнка закрывает весь экран, после неё возвращаемся в профиль.
   function kidFromProfile(add) { page.close(); startSetup(add); ui.back = true; }
+  const FAMILY = `<svg class="i fill family" viewBox="0 0 256 256" aria-hidden="true"><circle cx="84" cy="72" r="32"/><circle cx="172" cy="72" r="32"/><path d="M28 196v-30a56 56 0 0 1 100-34 56 56 0 0 1 100 34v30a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12z"/><g class="kid"><circle cx="128" cy="142" r="25"/><path d="M84 224v-6a44 44 0 0 1 88 0v6a8 8 0 0 1-8 8H92a8 8 0 0 1-8-8z"/></g></svg>`;
   function hero() {
     const { esc } = api, k = kid(), n = monthsOld(k), wk = weekOf(k), W = weather(), w = WEATHER[W.band], t = dressTip();
-    const kidLine = k ? [k.due && !k.name ? "Ждём малыша" : kidName(k), kidAge(k)] : [], mum = myName();
-    const who = !k ? `<div class="h-family"><button class="h-other" data-act="profile" aria-label="Профиль и настройки">${myFace()}</button><button class="h-me" data-act="setup"><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button></div>`
-      : `<div class="h-family"><button class="h-me" data-act="profile" aria-label="Профиль и настройки">${myFace()}<span><b>${esc(mum || kidLine[0])}</b>${esc(mum ? kidLine.join(", ") : kidLine[1])}</span></button>
-        ${kids().filter((x) => x !== k).map((x) => `<button class="h-other" data-act="kid" data-arg="${esc(x.id)}" aria-label="Показать: ${esc(kidName(x))}">${ava(x)}</button>`).join("")}</div>`;
+    // Слева значок семьи (это вход в профиль), рядом все дети с возрастом. По нажатию советы переключаются на другого ребёнка.
+    const kidText = (x) => `<b>${esc(x.due && !x.name ? "Ждём малыша" : kidName(x))}</b>${kidAge(x)}`;
+    const who = `<div class="h-family"><button class="h-other" data-act="profile" aria-label="Профиль и настройки"><span class="h-ava">${FAMILY}</span></button>${!k
+      ? `<button class="h-me" data-act="setup"><span><b>Расскажите о ребёнке</b>подстроим всё под возраст</span></button>`
+      : kids().length === 1 ? `<button class="h-me" data-act="profile"><span>${kidText(k)}</span></button>`
+      : `<div class="h-kids" role="group" aria-label="Чьи советы показать">${kids().map((x) => `<button data-act="kid" data-arg="${esc(x.id)}" aria-pressed="${x === k}">${kidText(x)}</button>`).join("")}</div>`}</div>`;
     const pram = n != null && n < 12, art = wk != null ? `<div class="art one" aria-hidden="true"><i>${painted("flower-lotus")}</i></div>` : scene(pram ? ["baby-carriage", ...OUTFIT[w.key].slice(0, 3)] : OUTFIT[w.key], "art");
     const hasDress = (api.state.data.tips || []).some((x) => x.topic === "Одежда по погоде" && x.tMin != null);
     const small = wk == null && W.known && W.same > STEADY && !ui.wide, soon = nextText(W);

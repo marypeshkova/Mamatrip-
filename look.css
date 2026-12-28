@@ -172,4 +172,9 @@ body { min-height: 100vh; }
 .s-row .h-ava { width: 42px; height: 42px; font-size: 18px; } .s-row .h-ava.plus { background: var(--bg2); color: var(--ink); } .s-row .plus .i { width: 20px; height: 20px; }
 .s-row > .h-ava { flex: none; overflow: visible; text-align: center; }
 .h-ava { position: relative; } .h-ava img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.s-row .h-ava:not(.plus), .h-other[data-act="kid"] .h-ava { background: #dce8f2; color: #28587f; }
+.s-row .h-ava:not(.plus) { background: #dce8f2; color: #28587f; }
+/* Семья в углу главной: значок и дети с возрастом */
+.h-family .h-other .h-ava { background: var(--ink); color: #fff; box-shadow: none; } .h-ava .family { width: 32px; height: 32px; } .family .kid { stroke: var(--ink); stroke-width: 14; paint-order: stroke; }
+.h-kids { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; } .h-kids::-webkit-scrollbar { display: none; }
+.h-kids button { flex: none; min-height: 48px; padding: 4px 14px; border: 0; border-radius: 18px; background: none; color: var(--ink); text-align: left; font-size: 14px; line-height: 1.25; white-space: nowrap; } .h-kids b { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 600; }
+.h-kids [aria-pressed="true"] { background: rgba(255, 255, 255, .8); }
