@@ -426,7 +426,8 @@
     else { if (d > 0) show.box.close(); return; }
     drawStory();
   }
-  const sourceOf = (s) => (s ? `<p class="src">По материалам: ${api.esc(s)}</p>` : ""); // откуда совет: мелко и серым
+  const SHOW_SOURCE = false; // строка «По материалам» пока скрыта; сами источники хранятся в таблице
+  const sourceOf = (s) => (SHOW_SOURCE && s ? `<p class="src">По материалам: ${api.esc(s)}</p>` : ""); // откуда совет: мелко и серым
   const only = (id) => /^t\d+$/.test(id); // советы из списка прочитанными не отмечаем
   function drawStory() {
     const { esc } = api, x = show.list[show.i], z = x.slides[show.n], sec = Math.round(4 + (z.title.length + z.text.length) / 13);
