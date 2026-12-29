@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T01:48+00:00",
+ "updated": "2026-12-29T14:55+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -659,6 +659,32 @@
    "source": "linkedevents"
   },
   {
+   "id": "helsinki:agrmbpitfe",
+   "title": "Uuden vuoden askartelu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Askartelua kaiken ikäisille lapsille klo 10-11 ja 13-14",
+   "start": "2026-12-30T08:00:00Z",
+   "end": "2026-12-30T12:00:00Z",
+   "place": "Playground Isoneva",
+   "address": "Isonnevantie 16a",
+   "district": "Haaga",
+   "lat": 60.213467,
+   "lon": 24.892067,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agq7gr3xqi",
    "title": "Pihapuuhat leikkipuistossa",
    "city": [
@@ -905,6 +931,32 @@
    "district": "Suutarila",
    "lat": 60.274696,
    "lon": 25.028154,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrmbqeaci",
+   "title": "Lautapelejä ja värityskuvia",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Vietetään mukavaa uuden vuoden aattoa pelaillen ja värittäen!",
+   "start": "2026-12-31T08:00:00Z",
+   "end": "2026-12-31T12:00:00Z",
+   "place": "Playground Isoneva",
+   "address": "Isonnevantie 16a",
+   "district": "Haaga",
+   "lat": 60.213467,
+   "lon": 24.892067,
    "free": true,
    "price": "",
    "ageMin": null,
@@ -1377,6 +1429,32 @@
    ],
    "where": "",
    "url": "https://www.hel.fi/fi/kasvatus-ja-koulutus/leikkipuisto-mellunmaki",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrmbqrmge",
+   "title": "Etsintäleikki",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Etsintäleikki klo 10-11",
+   "start": "2027-01-04T08:00:00Z",
+   "end": "2027-01-04T09:00:00Z",
+   "place": "Playground Isoneva",
+   "address": "Isonnevantie 16a",
+   "district": "Haaga",
+   "lat": 60.213467,
+   "lon": 24.892067,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
    "amenities": [],
    "source": "linkedevents"
   },
@@ -1919,30 +1997,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agrjzjza6y",
    "title": "Torstain touhut",
    "city": [
@@ -2170,6 +2224,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -2907,6 +2985,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrmb2fyj4",
+   "title": "Ukrainian Children's Theater ",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Here you can try, fantasize, show, experiment.",
+   "start": "2027-01-08T15:00:00Z",
+   "end": "2027-01-08T16:30:00Z",
+   "place": "Entresse Library",
+   "address": "Siltakatu 11",
+   "district": "Espoo",
+   "lat": 60.203636,
+   "lon": 24.657864,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "espoo_le:agrj3oknru",
    "title": "Children's Friday movie",
    "city": [
@@ -3031,6 +3133,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "helsinki:agrmc3ya4m",
+   "title": "Perheaamu",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Avoimet perheaamut punaisessa salissa!",
+   "start": "2027-01-11T07:00:00Z",
+   "end": "2027-01-11T10:00:00Z",
+   "place": "Playground Viikkari",
+   "address": "Laivuri Petterin kuja 3",
+   "district": "Viikki",
+   "lat": 60.23004,
+   "lon": 25.033276,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrlxkfrhy",
    "title": "Temppurata pienille Torpparinmäen leikkipuistossa!",
    "city": [
@@ -3075,30 +3201,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrdwottwy",
-   "title": "Family café",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
-   "start": "2027-01-11T08:00:00Z",
-   "end": "2027-01-11T09:30:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3408,6 +3510,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrdwottwy",
+   "title": "Family café",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
+   "start": "2027-01-11T08:00:00Z",
+   "end": "2027-01-11T09:30:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -4259,6 +4385,32 @@
    "source": "linkedevents"
   },
   {
+   "id": "helsinki:agrfbjblgm",
+   "title": "Lukukoira Noppa",
+   "city": [
+    "Vantaa"
+   ],
+   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
+   "start": "2027-01-12T13:30:00Z",
+   "end": "2027-01-12T14:30:00Z",
+   "place": "Myyrmäki Library",
+   "address": "Paalutori 3",
+   "district": "Vantaa",
+   "lat": 60.261337,
+   "lon": 24.853647,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "espoo_le:agrke4whei",
    "title": "Library club",
    "city": [
@@ -4301,32 +4453,6 @@
    "ageMin": null,
    "ageMax": null,
    "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "helsinki:agrfbjblgm",
-   "title": "Lukukoira Noppa",
-   "city": [
-    "Vantaa"
-   ],
-   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
-   "start": "2027-01-12T13:30:00Z",
-   "end": "2027-01-12T14:30:00Z",
-   "place": "Myyrmäki Library",
-   "address": "Paalutori 3",
-   "district": "Vantaa",
-   "lat": 60.261337,
-   "lon": 24.853647,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
    "where": "",
    "url": "",
    "amenities": [],
