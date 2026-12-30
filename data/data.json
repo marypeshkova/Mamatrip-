@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T06:08+00:00",
+ "updated": "2026-12-30T14:09+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -904,6 +904,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "helsinki:agrmnf243q",
+   "title": "Taidenäyttely: Sari Airola – Kaneli-koiria ja eläinystäviä",
+   "city": [
+    "Helsinki"
+   ],
+   "description": "Sari Airolan kuvituksia esillä Kallion kirjaston näyttelytila Vintillä (3. krs).",
+   "start": "2027-01-04T06:00:00Z",
+   "end": "2027-01-31T16:00:00Z",
+   "place": "Kallio Library",
+   "address": "Viides linja 11",
+   "district": "Kallio",
+   "lat": 60.18372,
+   "lon": 24.95356,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrhrd3dhe",
    "title": "Leikkipuisto Hillerin joulunaika",
    "city": [
@@ -1750,30 +1774,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agqchcz5du",
    "title": "Musiikkia perheille leikkipuistossa",
    "city": [
@@ -1873,6 +1873,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3037,30 +3061,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agrdwottwy",
-   "title": "Family café",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
-   "start": "2027-01-11T08:00:00Z",
-   "end": "2027-01-11T09:30:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "helsinki:agqgckwfwe",
    "title": "Musical Monday",
    "city": [
@@ -3133,6 +3133,30 @@
    "langs": [
     "fi"
    ],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "espoo_le:agrdwottwy",
+   "title": "Family café",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
+   "start": "2027-01-11T08:00:00Z",
+   "end": "2027-01-11T09:30:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3958,24 +3982,26 @@
    "source": "linkedevents"
   },
   {
-   "id": "espoo_le:agqfz4kzpe",
-   "title": "Tasty Snack hobby for 3rd-6th graders",
+   "id": "helsinki:agrfbjblgm",
+   "title": "Lukukoira Noppa",
    "city": [
-    "Espoo"
+    "Vantaa"
    ],
-   "description": "Welcome to the Tasty Snack hobby every Tuesday from 15.30 to 17.00 at the Lippulaivan Library.",
+   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
    "start": "2027-01-12T13:30:00Z",
-   "end": "2027-01-12T15:00:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
+   "end": "2027-01-12T14:30:00Z",
+   "place": "Myyrmäki Library",
+   "address": "Paalutori 3",
+   "district": "Vantaa",
+   "lat": 60.261337,
+   "lon": 24.853647,
    "free": true,
    "price": "",
    "ageMin": null,
    "ageMax": null,
-   "langs": [],
+   "langs": [
+    "fi"
+   ],
    "where": "",
    "url": "",
    "amenities": [],
@@ -4006,19 +4032,43 @@
    "source": "linkedevents"
   },
   {
-   "id": "helsinki:agrfbjblgm",
-   "title": "Lukukoira Noppa",
+   "id": "espoo_le:agqfz4kzpe",
+   "title": "Tasty Snack hobby for 3rd-6th graders",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Welcome to the Tasty Snack hobby every Tuesday from 15.30 to 17.00 at the Lippulaivan Library.",
+   "start": "2027-01-12T13:30:00Z",
+   "end": "2027-01-12T15:00:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrmntcjim",
+   "title": "Kivaa tekemistä koululaisille",
    "city": [
     "Vantaa"
    ],
-   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
-   "start": "2027-01-12T13:30:00Z",
-   "end": "2027-01-12T14:30:00Z",
-   "place": "Myyrmäki Library",
-   "address": "Paalutori 3",
+   "description": "Kirjaston vapaaehtoinen järjestää lapsille ohjelmaa.",
+   "start": "2027-01-12T14:00:00Z",
+   "end": "2027-01-12T15:30:00Z",
+   "place": "Lumo Library",
+   "address": "Urpiaisentie 14",
    "district": "Vantaa",
-   "lat": 60.261337,
-   "lon": 24.853647,
+   "lat": 60.352,
+   "lon": 25.076616,
    "free": true,
    "price": "",
    "ageMin": null,
