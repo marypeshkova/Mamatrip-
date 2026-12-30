@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T14:09+00:00",
+ "updated": "2026-12-30T23:32+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -1670,6 +1670,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrj3mla3a",
    "title": "Tänään tavataan -kahvila: vesivärimaalausta",
    "city": [
@@ -1873,30 +1897,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -2983,6 +2983,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrdwottwy",
+   "title": "Family café",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
+   "start": "2027-01-11T08:00:00Z",
+   "end": "2027-01-11T09:30:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agqbrxw2om",
    "title": "Lammen liikuntahetki",
    "city": [
@@ -3133,30 +3157,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrdwottwy",
-   "title": "Family café",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
-   "start": "2027-01-11T08:00:00Z",
-   "end": "2027-01-11T09:30:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3982,6 +3982,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agqfz4kzpe",
+   "title": "Tasty Snack hobby for 3rd-6th graders",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Welcome to the Tasty Snack hobby every Tuesday from 15.30 to 17.00 at the Lippulaivan Library.",
+   "start": "2027-01-12T13:30:00Z",
+   "end": "2027-01-12T15:00:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrfbjblgm",
    "title": "Lukukoira Noppa",
    "city": [
@@ -4021,30 +4045,6 @@
    "district": "Espoo",
    "lat": 60.178085,
    "lon": 24.804646,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agqfz4kzpe",
-   "title": "Tasty Snack hobby for 3rd-6th graders",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Welcome to the Tasty Snack hobby every Tuesday from 15.30 to 17.00 at the Lippulaivan Library.",
-   "start": "2027-01-12T13:30:00Z",
-   "end": "2027-01-12T15:00:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
    "free": true,
    "price": "",
    "ageMin": null,
@@ -4863,6 +4863,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrhjbfcxq",
+   "title": "Warriors Cat Club",
+   "city": [
+    "Espoo"
+   ],
+   "description": "All friends of the Warriors Cat books are welcome to the Club. Expect relaxed socializing, crafting, quizzes, or whatever we come up with together!",
+   "start": "2027-01-13T16:00:00Z",
+   "end": "2027-01-13T17:30:00Z",
+   "place": "Tapiola Library",
+   "address": "Espoon kulttuurikeskus, Kulttuuriaukio 2",
+   "district": "Espoo",
+   "lat": 60.178085,
+   "lon": 24.804646,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agrdxxd6kq",
    "title": "Martinlaakso librarys reading dog Aliina",
    "city": [
@@ -4883,30 +4907,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrhjbfcxq",
-   "title": "Warriors Cat Club",
-   "city": [
-    "Espoo"
-   ],
-   "description": "All friends of the Warriors Cat books are welcome to the Club. Expect relaxed socializing, crafting, quizzes, or whatever we come up with together!",
-   "start": "2027-01-13T16:00:00Z",
-   "end": "2027-01-13T17:30:00Z",
-   "place": "Tapiola Library",
-   "address": "Espoon kulttuurikeskus, Kulttuuriaukio 2",
-   "district": "Espoo",
-   "lat": 60.178085,
-   "lon": 24.804646,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
