@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T06:41+00:00",
+ "updated": "2027-01-01T19:45+00:00",
  "places": [],
  "specialists": [],
  "nannies": [],
@@ -1135,6 +1135,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrir2l3yi",
+   "title": "Storytime in Finnish (every other week)",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
+   "start": "2027-01-07T08:00:00Z",
+   "end": "2027-01-07T08:30:00Z",
+   "place": "Sello Library",
+   "address": "Leppävaarankatu 9",
+   "district": "Espoo",
+   "lat": 60.217506,
+   "lon": 24.80934,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agqgcmyw2q",
    "title": "Let's Play! ",
    "city": [
@@ -1207,30 +1231,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrir2l3yi",
-   "title": "Storytime in Finnish (every other week)",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Every second Thursday, Sello Library organises an open story time in the children's section of the library.",
-   "start": "2027-01-07T08:00:00Z",
-   "end": "2027-01-07T08:30:00Z",
-   "place": "Sello Library",
-   "address": "Leppävaarankatu 9",
-   "district": "Espoo",
-   "lat": 60.217506,
-   "lon": 24.80934,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -2395,6 +2395,30 @@
    "source": "linkedevents"
   },
   {
+   "id": "espoo_le:agrdwottwy",
+   "title": "Family café",
+   "city": [
+    "Espoo"
+   ],
+   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
+   "start": "2027-01-11T08:00:00Z",
+   "end": "2027-01-11T09:30:00Z",
+   "place": "Lippulaiva library",
+   "address": "Espoonlahdenkatu 8",
+   "district": "Espoo",
+   "lat": 60.150066,
+   "lon": 24.652107,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
    "id": "helsinki:agqgckwfwe",
    "title": "Musical Monday",
    "city": [
@@ -2467,30 +2491,6 @@
    "langs": [
     "fi"
    ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
-   "id": "espoo_le:agrdwottwy",
-   "title": "Family café",
-   "city": [
-    "Espoo"
-   ],
-   "description": "Come for a cup of coffee and enjoy the company of other families with children!",
-   "start": "2027-01-11T08:00:00Z",
-   "end": "2027-01-11T09:30:00Z",
-   "place": "Lippulaiva library",
-   "address": "Espoonlahdenkatu 8",
-   "district": "Espoo",
-   "lat": 60.150066,
-   "lon": 24.652107,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [],
    "where": "",
    "url": "",
    "amenities": [],
@@ -3316,32 +3316,6 @@
    "source": "linkedevents"
   },
   {
-   "id": "helsinki:agrfbjblgm",
-   "title": "Lukukoira Noppa",
-   "city": [
-    "Vantaa"
-   ],
-   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
-   "start": "2027-01-12T13:30:00Z",
-   "end": "2027-01-12T14:30:00Z",
-   "place": "Myyrmäki Library",
-   "address": "Paalutori 3",
-   "district": "Vantaa",
-   "lat": 60.261337,
-   "lon": 24.853647,
-   "free": true,
-   "price": "",
-   "ageMin": null,
-   "ageMax": null,
-   "langs": [
-    "fi"
-   ],
-   "where": "",
-   "url": "",
-   "amenities": [],
-   "source": "linkedevents"
-  },
-  {
    "id": "espoo_le:agrke4whei",
    "title": "Library club",
    "city": [
@@ -3384,6 +3358,32 @@
    "ageMin": null,
    "ageMax": null,
    "langs": [],
+   "where": "",
+   "url": "",
+   "amenities": [],
+   "source": "linkedevents"
+  },
+  {
+   "id": "helsinki:agrfbjblgm",
+   "title": "Lukukoira Noppa",
+   "city": [
+    "Vantaa"
+   ],
+   "description": "Opetteletko lukemaan tai kaipaatko varmuutta lukemiseen? Tule lukemaan lukukoiralle.",
+   "start": "2027-01-12T13:30:00Z",
+   "end": "2027-01-12T14:30:00Z",
+   "place": "Myyrmäki Library",
+   "address": "Paalutori 3",
+   "district": "Vantaa",
+   "lat": 60.261337,
+   "lon": 24.853647,
+   "free": true,
+   "price": "",
+   "ageMin": null,
+   "ageMax": null,
+   "langs": [
+    "fi"
+   ],
    "where": "",
    "url": "",
    "amenities": [],
